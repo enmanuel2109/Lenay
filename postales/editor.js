@@ -12,8 +12,6 @@ const card = byId('flip-card');
 const cardStickers = byId('card-stickers');
 const palette = byId('gif-palette');
 const gifStatus = byId('gif-status');
-const customInput = byId('custom-gif');
-const customStickers = byId('custom-stickers');
 const exportStatus = byId('export-status');
 const download = byId('download');
 const share = byId('share');
@@ -54,7 +52,6 @@ let step = 0;
 let side = 'cover';
 let preparedFile;
 let exportRevision = 0;
-let addingFiles = false;
 let cityReady;
 
 function showSide(face) {
@@ -128,28 +125,12 @@ function updateSelection() {
   for (const button of palette.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(selected.some(gif => gif.id === button.dataset.gif)));
   }
-  customStickers.replaceChildren(...selected.filter(gif => gif.file).map(gif => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'postcard-text-button';
-    button.textContent = `Quitar ${gif.name}`;
-    button.addEventListener('click', () => {
-      toggleGif(gif);
-      customInput.focus();
-    });
-    return button;
-  }));
   byId('gif-selection').textContent = `${selected.length} de ${slots.length} GIFs en el anverso`;
-  renderStickers();
 }
 
 function toggleGif(gif) {
   if (selected.includes(gif)) {
     selected = selected.filter(item => item !== gif);
-    if (gif.file) {
-      URL.revokeObjectURL(gif.source);
-      URL.revokeObjectURL(gif.poster);
-    }
   } else if (selected.length < slots.length) {
     selected.push(gif);
   } else {
@@ -159,75 +140,6 @@ function toggleGif(gif) {
   gifStatus.textContent = '';
   showSide('cover');
   updateSelection();
-}
-
-async function customGif(file) {
-  const header = await file.slice(0, 10).arrayBuffer();
-  const version = new TextDecoder().decode(header.slice(0, 6));
-  if (header.byteLength < 10 || !['GIF87a', 'GIF89a'].includes(version)) {
-    throw new Error('Elige un archivo GIF.');
-  }
-  const dimensions = new DataView(header);
-  if (file.size > 8 * 1024 * 1024 || Math.max(dimensions.getUint16(6, true), dimensions.getUint16(8, true)) > 2048) {
-    throw new Error('El GIF debe pesar como máximo 8 MB y medir hasta 2048 px por lado.');
-  }
-
-  const source = URL.createObjectURL(file);
-  try {
-    const image = await loadImage(source);
-    const posterCanvas = document.createElement('canvas');
-    const scale = Math.min(1, 320 / Math.max(image.naturalWidth, image.naturalHeight));
-    posterCanvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    posterCanvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    posterCanvas.getContext('2d').drawImage(image, 0, 0, posterCanvas.width, posterCanvas.height);
-    const poster = await new Promise(resolve => posterCanvas.toBlob(resolve, 'image/png'));
-    if (!poster) throw new Error('El GIF no se pudo abrir.');
-    return { file, source, poster: URL.createObjectURL(poster), name: file.name };
-  } catch (error) {
-    URL.revokeObjectURL(source);
-    throw error;
-  }
-}
-
-async function addCustomFiles() {
-  const files = [...customInput.files].slice(0, slots.length);
-  const clipped = customInput.files.length > slots.length;
-  customInput.value = '';
-  if (!files.length) return;
-
-  addingFiles = true;
-  next.disabled = true;
-  previous.disabled = true;
-  customInput.disabled = true;
-  const notices = new Set();
-
-  try {
-    for (const file of files) {
-      if (selected.length >= slots.length) {
-        notices.add('Quita un GIF de la postal para añadir otro.');
-        break;
-      }
-      try {
-        const gif = await customGif(file);
-        if (selected.length < slots.length) toggleGif(gif);
-        else {
-          URL.revokeObjectURL(gif.source);
-          URL.revokeObjectURL(gif.poster);
-          notices.add('Quita un GIF de la postal para añadir otro.');
-        }
-      } catch (error) {
-        gifStatus.textContent = error.message || 'El GIF no se pudo añadir.';
-        notices.add(gifStatus.textContent);
-      }
-    }
-    if (clipped) notices.add('Puedes colocar hasta tres GIFs.');
-    gifStatus.textContent = [...notices].join(' ');
-  } finally {
-    addingFiles = false;
-    next.disabled = false;
-    previous.disabled = false;
-    customInput.disabled = false;
-  }
 }
 
 async function prepareExport() {
@@ -258,7 +170,6 @@ async function prepareExport() {
 }
 
 function goToStep(index) {
-  if (addingFiles) return;
   exportRevision += 1;
   preparedFile = undefined;
   step = index;
@@ -293,12 +204,8 @@ function savePdf() {
 }
 
 function newPostcard() {
-  if ((wish.value || sender.value || recipient.value || selected.some(gif => gif.file))
+  if ((wish.value || sender.value || recipient.value)
       && !confirm('¿Crear otra postal? Se borrará este borrador.')) return;
-  for (const gif of selected.filter(item => item.file)) {
-    URL.revokeObjectURL(gif.source);
-    URL.revokeObjectURL(gif.poster);
-  }
   wish.value = '';
   recipient.value = '';
   sender.value = '';
@@ -341,7 +248,6 @@ for (const input of [wish, sender, recipient]) {
 
 card.addEventListener('click', flip);
 byId('flip-label').addEventListener('click', flip);
-customInput.addEventListener('change', addCustomFiles);
 next.addEventListener('click', () => {
   if (step === 0 && !wish.value.trim()) {
     wish.setCustomValidity('Escribe tu deseo antes de decorar la postal.');

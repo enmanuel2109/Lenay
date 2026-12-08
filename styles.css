@@ -144,10 +144,13 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   border-radius: .125rem;
   text-decoration: none;
   font: 650 .95rem/1.3 var(--body);
+  cursor: pointer;
   transition: background-color .18s ease, border-color .18s ease;
 }
 .button-pink { border-color: #dcabc0; background: var(--pastel-pink); color: var(--pink-deep); }
 .button-pink:hover { background: #f8d3e2; }
+.button-peach { border-color: #e7bfae; background: var(--pastel-peach); color: #713e35; }
+.button-peach:hover { background: #f8dac8; }
 .button-spotify { border-color: #c9b8de; background: var(--pastel-lilac); color: #523672; }
 .button-spotify:hover { background: #e5d7fa; }
 .button-store { border-color: var(--store-border); background: var(--pastel-mint); color: var(--store-ink); }
@@ -262,20 +265,43 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .quick-link small { margin-top: .2rem; color: var(--muted); font-size: .79rem; line-height: 1.25; }
 .postcard-invite {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
-  gap: .75rem 1rem;
+  gap: clamp(1.05rem, 3.2vw, 2.95rem);
   margin-top: 1.1rem;
-  padding: .8rem 1.15rem;
+  padding: clamp(1rem, 2.5vw, 1.9rem);
   border: 1px solid #e0b0ad;
   background: #fae9e9;
 }
-.postcard-invite img { width: 3.75rem; transform: rotate(-9deg); }
-.postcard-invite h2 { font-size: clamp(1.5rem, 3vw, 2.45rem); }
-.postcard-invite p { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
-@media (max-width: 35rem) {
-  .postcard-invite { grid-template-columns: auto minmax(0, 1fr); }
-  .postcard-invite .button { grid-column: 2; justify-self: start; }
+.postcard-sample {
+  position: relative;
+  width: min(100%, 29.5rem);
+  aspect-ratio: 1.34;
+  margin: .25rem auto;
+}
+.postcard-sample img {
+  position: absolute;
+  height: auto;
+  border: 1px solid var(--line);
+  box-shadow: .2rem .35rem .7rem #7b384727;
+}
+.postcard-sample-front {
+  top: 3%;
+  left: 2%;
+  width: 79%;
+  transform: rotate(-3deg);
+}
+.postcard-sample-back {
+  right: 2%;
+  bottom: 1%;
+  width: 58%;
+  transform: rotate(4deg);
+}
+.postcard-invite h2 { font-size: clamp(1.85rem, 3.8vw, 3.25rem); }
+.postcard-invite p { max-width: 32ch; margin-top: .48rem; color: var(--muted); }
+.postcard-invite .button { margin-top: .95rem; }
+@media (max-width: 42rem) {
+  .postcard-invite { grid-template-columns: minmax(0, 1fr); }
 }
 .quick-icon {
   display: grid;
