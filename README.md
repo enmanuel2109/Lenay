@@ -12,6 +12,6 @@ Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre <ht
 - La galería usa versiones WebP de los 13 GIFs de la carpeta «Gifs Lenay 1111». Cada tarjeta carga una imagen fija y solicita la animación al pulsarla.
 - El pack de stickers contiene los mismos PNG transparentes de 512 × 512 píxeles que se pueden descargar por separado en `assets/stickers/`. Si cambian los diseños, actualiza ambos.
 - El logo, las palmeras, la fotografía de portada y los diseños de los stickers proceden de [Lenay Merch](https://lenay.shop/). Las miniaturas proceden de los vídeos enlazados de [Lenay Music](https://www.youtube.com/@LenayMusic).
-- La licencia de Space Grotesk está en `assets/OFL-SpaceGrotesk.txt`.
+- Las licencias de Space Grotesk y Fraunces están en `assets/OFL-SpaceGrotesk.txt` y `assets/OFL-Fraunces.txt`.
 
 GitHub Pages puede servir los archivos directamente desde la raíz de la rama que se configure como fuente.

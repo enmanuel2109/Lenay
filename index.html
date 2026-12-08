@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fffaf7">
+  <meta name="theme-color" content="#fffaf3">
   <meta name="description" content="Escucha a Lenay, mira sus videoclips, explora los GIFs de 11:11 y descarga stickers para WhatsApp.">
   <meta property="og:title" content="Lenay">
   <meta property="og:description" content="Música, videoclips, GIFs, stickers para WhatsApp y merch de Lenay.">
@@ -37,47 +37,49 @@
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title"><img class="hero-logo" src="assets/logo.webp" alt="Lenay" width="460" height="155"></h1>
-        <p class="hero-description">Música, videoclips y GIFs de Lenay. Descarga stickers para WhatsApp o date una vuelta por la tienda.</p>
-        <a class="button button-pink" href="#videos">
-          <span class="triangle" aria-hidden="true"></span>
-          Ver videoclips
-        </a>
+        <p class="hero-description">Una canción más y un sticker para el chat.</p>
+        <div class="hero-links">
+          <a class="button button-pink" href="#videos">
+            <span class="triangle" aria-hidden="true"></span>
+            Ver videoclips
+          </a>
+          <a class="text-link" href="#musica">Escuchar a Lenay</a>
+        </div>
       </div>
       <div class="hero-art">
         <div class="art-wash" aria-hidden="true"></div>
-        <span class="spark spark-one" aria-hidden="true">✦</span>
-        <span class="spark spark-two" aria-hidden="true">✧</span>
-        <span class="spark spark-three" aria-hidden="true">✦</span>
+        <img class="hero-star" src="assets/gifs/estrella-fugaz-imagen.webp" alt="" width="192" height="192" decoding="async">
         <figure class="photo">
           <img class="hero-photo" src="assets/pink-palmeras.webp" alt="Lenay con una camiseta rosa, rodeada de palmeras dibujadas" width="800" height="800" fetchpriority="high">
-          <figcaption class="photo-caption">No estás invitada <span aria-hidden="true">♡</span></figcaption>
+          <figcaption class="photo-caption"><span>No estás invitada</span><span class="photo-heart" aria-hidden="true">♡</span></figcaption>
         </figure>
-        <img class="hero-dino" src="assets/stickers/boludino.webp" alt="" width="320" height="320">
+        <img class="hero-dino" src="assets/stickers/boludino.webp" alt="" width="320" height="320" decoding="async">
+        <img class="hero-palm" src="assets/gifs/palmera-imagen.webp" alt="" width="192" height="192" decoding="async">
       </div>
     </section>
 
     <nav class="quick-nav wrap" aria-label="Explorar Lenay">
-      <a class="quick-link quick-pink" href="#videos">
+      <a class="quick-link" href="#videos">
         <span class="quick-icon"><span class="icon icon-video" aria-hidden="true"></span></span>
         <span><strong>Videoclips</strong><small>En YouTube</small></span>
       </a>
-      <a class="quick-link quick-blue" href="#musica">
+      <a class="quick-link" href="#musica">
         <span class="quick-icon"><span class="icon icon-music" aria-hidden="true">♫</span></span>
         <span><strong>Música</strong><small>En Spotify</small></span>
       </a>
-      <a class="quick-link quick-yellow" href="#stickers">
+      <a class="quick-link" href="#stickers">
         <span class="quick-icon"><span class="icon icon-sticker" aria-hidden="true">☺</span></span>
         <span><strong>Stickers</strong><small>Para WhatsApp</small></span>
       </a>
-      <a class="quick-link quick-peach" href="#gifs">
+      <a class="quick-link" href="#gifs">
         <span class="quick-icon"><span class="icon icon-glitter" aria-hidden="true">✦</span></span>
         <span><strong>GIFs</strong><small>De 11:11</small></span>
       </a>
-      <a class="quick-link quick-purple" href="#juego">
+      <a class="quick-link" href="#juego">
         <span class="quick-icon"><span class="icon icon-game" aria-hidden="true"></span></span>
         <span><strong>Juego</strong><small>Próximamente</small></span>
       </a>
-      <a class="quick-link quick-mint" href="https://lenay.shop/">
+      <a class="quick-link" href="https://lenay.shop/">
         <span class="quick-icon"><span class="icon icon-bag" aria-hidden="true"></span></span>
         <span><strong>Tienda</strong><small>Merch oficial</small></span>
       </a>
@@ -119,7 +121,7 @@
           <h2 id="music-title">Música</h2>
           <p>This Is Lenay</p>
           <a class="button button-dark" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
-          <img class="music-art" src="assets/gifs/estrella-fugaz-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
+          <img class="music-art" src="assets/gifs/disco-concha-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
         </div>
         <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
           src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
@@ -132,7 +134,7 @@
       <div class="sticker-panel">
         <div class="sticker-copy">
           <h2 id="stickers-title">Stickers para WhatsApp</h2>
-          <p>Descarga tus favoritos y conviértelos en stickers desde WhatsApp.</p>
+          <p>Boludino, Disco Concha y un gorrito de fiesta para el grupo.</p>
           <a class="button button-dark" href="assets/lenay-stickers.zip" download>Descargar pack ZIP</a>
           <details class="sticker-help">
             <summary>Cómo añadirlos a WhatsApp</summary>
@@ -146,21 +148,21 @@
         </div>
         <ul class="sticker-grid">
           <li>
-            <a class="sticker-card sticker-lilac" href="assets/stickers/boludino.png" download aria-label="Descargar Boludino en PNG">
+            <a class="sticker-card" href="assets/stickers/boludino.png" download aria-label="Descargar Boludino en PNG">
               <img src="assets/stickers/boludino.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
               <strong>Boludino</strong>
               <small>Descargar PNG</small>
             </a>
           </li>
           <li>
-            <a class="sticker-card sticker-lemon" href="assets/stickers/disco-concha.png" download aria-label="Descargar Disco Concha en PNG">
+            <a class="sticker-card" href="assets/stickers/disco-concha.png" download aria-label="Descargar Disco Concha en PNG">
               <img src="assets/stickers/disco-concha.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
               <strong>Disco Concha</strong>
               <small>Descargar PNG</small>
             </a>
           </li>
           <li>
-            <a class="sticker-card sticker-blush" href="assets/stickers/fiesta.png" download aria-label="Descargar De fiesta en PNG">
+            <a class="sticker-card" href="assets/stickers/fiesta.png" download aria-label="Descargar De fiesta en PNG">
               <img src="assets/stickers/fiesta.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
               <strong>De fiesta</strong>
               <small>Descargar PNG</small>
@@ -178,7 +180,7 @@
           <a class="text-link" href="https://giphy.com/lenaychantelle">Lenay en GIPHY</a>
         </div>
       </div>
-      <p class="gif-hint">Pulsa un GIF para animarlo o pausarlo.</p>
+      <p class="gif-hint">Toca un dibujo para animarlo. Vuelve a tocarlo para pausarlo.</p>
       <ul class="gif-grid">
         <li class="gif-card">
           <img src="assets/gifs/palmera-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
@@ -287,7 +289,6 @@
         </div>
         <div class="game-art" aria-hidden="true">
           <span class="game-spark">✦</span>
-          <span class="game-spark game-spark-small">✧</span>
           <img src="assets/stickers/boludino.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
         </div>
       </section>
