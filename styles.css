@@ -34,7 +34,23 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--ink); background: var(--canvas); font: 1rem/1.6 var(--body); }
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font: 1rem/1.6 var(--body);
+}
+body::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: url("assets/palmera-fondo.png") repeat center top / 10.1rem;
+  opacity: .28;
+  pointer-events: none;
+}
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid #8846a0; outline-offset: 4px; }
@@ -100,16 +116,6 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   align-items: center;
   gap: 1rem;
   padding-block: 3.15rem 3.65rem;
-}
-.hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: .4rem -1.25rem 0;
-  content: "";
-  background: url("assets/palmera.webp") repeat space 0 0 / 10.1rem;
-  opacity: .43;
-  mask-image: radial-gradient(ellipse at 29% 42%, black 2%, #000a 47%, transparent 76%);
-  pointer-events: none;
 }
 /* El archivo tiene un margen transparente de 39 px a la izquierda. */
 .hero-logo { width: min(100%, 29.5rem); transform: translateX(-8.48%); }
@@ -387,7 +393,6 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 }
 .sticker-copy h2 { max-width: 8em; }
 .sticker-copy .button { margin-top: 1.15rem; }
-.sticker-status { margin-top: .55rem; color: var(--muted); font-size: .9rem; }
 .sticker-grid {
   position: relative;
   display: grid;
@@ -579,7 +584,6 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   .navigation a { font-size: .86rem; }
   .shop-link { min-height: 2.5rem; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; padding-block: 1.4rem 2.1rem; }
-  .hero::before { inset-inline: 0; mask-image: radial-gradient(ellipse at 50% 32%, black 2%, transparent 67%); }
   .hero-copy { padding: 0; text-align: center; }
   .hero-logo { width: min(92%, 23rem); margin: 0 auto; transform: none; }
   .hero-description { margin: .25rem auto .7rem; }
