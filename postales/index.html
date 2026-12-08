@@ -14,8 +14,8 @@
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/pink-palmeras.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=17dfe589272b">
-  <link rel="stylesheet" href="postales.css?v=de053744a376">
-  <script type="module" src="editor.js?v=a527450eab84"></script>
+  <link rel="stylesheet" href="postales.css?v=193a28a8b281">
+  <script type="module" src="editor.js?v=0df20cd1493d"></script>
 </head>
 <body class="postcard-page">
   <a class="skip-link" href="#taller">Saltar al editor</a>
@@ -109,6 +109,17 @@
         </div>
 
         <div data-panel="1" hidden>
+          <fieldset class="postcard-options postcard-photo">
+            <legend>Foto del marco</legend>
+            <div class="postcard-photo-actions">
+              <label class="button button-peach">
+                <input id="frame-photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif">
+                <span>Cambiar foto</span>
+              </label>
+              <button type="button" class="button button-spotify" id="restore-photo" hidden>Usar foto de Lenay</button>
+            </div>
+            <p class="postcard-feedback" id="photo-status" role="status"></p>
+          </fieldset>
           <p id="gif-selection">Elige hasta tres GIFs para el anverso.</p>
           <div class="postcard-palette" id="gif-palette" role="group" aria-label="GIFs de 11:11"></div>
           <p class="postcard-feedback" id="gif-status" role="status"></p>
@@ -125,7 +136,7 @@
 
         <div class="postcard-actions">
           <button type="button" class="button button-peach" id="previous" hidden>Atrás</button>
-          <button type="button" class="button button-pink" id="next">Elegir GIFs</button>
+          <button type="button" class="button button-pink" id="next">Decorar postal</button>
           <button type="button" class="button button-spotify" id="restart" hidden>Otra postal</button>
         </div>
       </section>

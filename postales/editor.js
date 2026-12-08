@@ -1,4 +1,4 @@
-import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=8eac58f34f8c';
+import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=231de18f574d';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
 const byId = id => document.getElementById(id);
@@ -12,6 +12,9 @@ const card = byId('flip-card');
 const cardStickers = byId('card-stickers');
 const palette = byId('gif-palette');
 const gifStatus = byId('gif-status');
+const photoInput = byId('frame-photo');
+const restorePhotoButton = byId('restore-photo');
+const photoStatus = byId('photo-status');
 const exportStatus = byId('export-status');
 const download = byId('download');
 const share = byId('share');
@@ -23,6 +26,7 @@ const panels = [...editor.querySelectorAll('[data-panel]')];
 const steps = [...editor.querySelectorAll('.postcard-steps li')];
 const musicLinks = [...editor.querySelectorAll('.postcard-service')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const photoFormats = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 const gifs = [
   ['palmera', 'Palmera'],
@@ -46,15 +50,19 @@ const gifs = [
 }));
 
 const defaultSelection = () => gifs.slice(0, 2);
-const photos = new Map();
+const designs = new Map();
 let selected = defaultSelection();
 let city = cities.miami;
+let design = {};
+let personalPhoto;
+let photoRevision = 0;
 let step = 0;
 let side = 'cover';
 let preparedFile;
 let exportRevision = 0;
 let cityReady;
 let typefaceReady = Promise.resolve();
+let photoReady = Promise.resolve();
 
 function showSide(face) {
   side = face;
@@ -83,7 +91,7 @@ function paint() {
     wishFont: wish.dataset.typeface,
     recipient: recipient.value,
     sender: sender.value,
-  }, photos.get(city.scene));
+  }, { artwork: design.artwork, photo: personalPhoto ?? design.photo });
 }
 
 function renderStickers() {
@@ -109,6 +117,7 @@ function renderStickers() {
 
 function changeCity(nextCity) {
   city = nextCity;
+  design = designs.get(nextCity) ?? {};
   for (const link of musicLinks) {
     const name = `${city.song} en ${link.dataset.platform}`;
     link.href = city.music[link.dataset.service];
@@ -118,13 +127,62 @@ function changeCity(nextCity) {
   showSide(side);
   paint();
 
-  cityReady = photos.has(nextCity.scene) ? Promise.resolve() : loadImage(nextCity.scene)
-    .catch(() => undefined)
-    .then(photo => {
-      photos.set(nextCity.scene, photo);
-      if (city === nextCity) paint();
-    });
+  cityReady = designs.has(nextCity) ? Promise.resolve() : Promise.all([
+    loadImage(nextCity.artwork).catch(() => undefined),
+    loadImage(nextCity.scene).catch(() => undefined),
+  ]).then(([artwork, photo]) => {
+    const result = { artwork, photo };
+    if (artwork && photo) designs.set(nextCity, result);
+    if (city === nextCity) {
+      design = result;
+      paint();
+    }
+  });
   return cityReady;
+}
+
+async function loadPersonalPhoto(file) {
+  if (file.type && !photoFormats.has(file.type)) throw new Error('Formato de foto incompatible.');
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url);
+    const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+    const photo = document.createElement('canvas');
+    photo.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    photo.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    photo.getContext('2d').drawImage(image, 0, 0, photo.width, photo.height);
+    return photo;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function changePhoto() {
+  const [file] = photoInput.files;
+  photoInput.value = '';
+  if (!file) return;
+
+  const revision = ++photoRevision;
+  showSide('cover');
+  photoStatus.textContent = 'Preparando tu foto…';
+  photoReady = loadPersonalPhoto(file).then(photo => {
+    if (revision !== photoRevision) return;
+    personalPhoto = photo;
+    restorePhotoButton.hidden = false;
+    photoStatus.textContent = 'Tu foto ya está en el marco.';
+    paint();
+  }).catch(() => {
+    if (revision === photoRevision) photoStatus.textContent = 'No se pudo abrir la foto. Prueba con un JPG, PNG, WebP o AVIF.';
+  });
+}
+
+function restorePhoto() {
+  photoRevision += 1;
+  photoReady = Promise.resolve();
+  personalPhoto = undefined;
+  restorePhotoButton.hidden = true;
+  photoStatus.textContent = '';
+  paint();
 }
 
 function changeWishTypeface(id) {
@@ -165,7 +223,7 @@ async function prepareExport() {
   share.hidden = true;
   exportStatus.textContent = 'Preparando el PDF…';
   try {
-    await Promise.all([cityReady, typefaceReady]);
+    await Promise.all([cityReady, typefaceReady, photoReady]);
     const stickers = await Promise.all(selected.map(gif => loadImage(gif.poster)));
     if (revision !== exportRevision) return;
     const exportCover = document.createElement('canvas');
@@ -195,8 +253,8 @@ function goToStep(index) {
     if (position === step) steps[position].setAttribute('aria-current', 'step');
     else steps[position].removeAttribute('aria-current');
   });
-  stepHeading.textContent = ['Tu deseo', 'Los GIFs de 11:11', 'Vista previa'][step];
-  next.textContent = ['Elegir GIFs', 'Vista previa'][step] ?? '';
+  stepHeading.textContent = ['Tu deseo', 'Decora tu postal', 'Vista previa'][step];
+  next.textContent = ['Decorar postal', 'Vista previa'][step] ?? '';
   next.hidden = step === 2;
   previous.hidden = step === 0;
   restart.hidden = step !== 2;
@@ -231,6 +289,7 @@ function newPostcard() {
   editor.querySelector('[name="wish-font"][value="fraunces"]').checked = true;
   wish.dataset.typeface = 'fraunces';
   typefaceReady = Promise.resolve();
+  restorePhoto();
   selected = defaultSelection();
   gifStatus.textContent = '';
   updateSelection();
@@ -271,6 +330,12 @@ for (const input of [wish, sender, recipient]) {
 
 card.addEventListener('click', flip);
 byId('flip-label').addEventListener('click', flip);
+photoInput.addEventListener('change', changePhoto);
+restorePhotoButton.addEventListener('click', () => {
+  restorePhoto();
+  showSide('cover');
+  photoInput.focus();
+});
 next.addEventListener('click', () => {
   if (step === 0 && !wish.value.trim()) {
     wish.setCustomValidity('Escribe tu deseo antes de decorar la postal.');

@@ -144,6 +144,8 @@
 .postcard-options label:has(:checked) { border-color: currentColor; }
 .postcard-options label:has(:focus-visible) { outline: 3px solid #8846a0; outline-offset: 4px; }
 .postcard-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.postcard-photo-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.postcard-photo-actions .button { padding-inline: .75rem; }
 .postcard-destinations label {
   gap: .5rem;
   margin: 0 .3rem .25rem 0;

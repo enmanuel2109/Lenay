@@ -15,7 +15,7 @@ export const cities = {
     tint: '#f5b5c5',
     detail: '#df7997',
     code: 'MIA',
-    title: 'Miami',
+    artwork: '../assets/postal-miami-1111.webp',
     scene: '../assets/miami.webp',
   },
   barcelona: {
@@ -31,15 +31,15 @@ export const cities = {
     tint: '#c4dfc9',
     detail: '#739a89',
     code: 'BCN',
-    title: 'Barcelona',
+    artwork: '../assets/postal-barcelona-1111.webp',
     scene: '../assets/pink-palmeras.webp',
   },
 };
 
 export const slots = [
-  { x: 928, y: 294, size: 176, angle: -12 },
-  { x: 699, y: 448, size: 174, angle: 12 },
-  { x: 957, y: 475, size: 148, angle: 8 },
+  { x: 1021, y: 315, size: 139, angle: -12 },
+  { x: 806, y: 491, size: 149, angle: 12 },
+  { x: 1002, y: 505, size: 134, angle: 8 },
 ];
 
 const border = 28;
@@ -72,9 +72,11 @@ function rule(context, fromX, fromY, toX, toY) {
 }
 
 function confineImage(context, image, x, y, boxWidth, boxHeight, crop = false) {
-  const scale = (crop ? Math.max : Math.min)(boxWidth / image.naturalWidth, boxHeight / image.naturalHeight);
-  const imageWidth = image.naturalWidth * scale;
-  const imageHeight = image.naturalHeight * scale;
+  const sourceWidth = image.naturalWidth ?? image.width;
+  const sourceHeight = image.naturalHeight ?? image.height;
+  const scale = (crop ? Math.max : Math.min)(boxWidth / sourceWidth, boxHeight / sourceHeight);
+  const imageWidth = sourceWidth * scale;
+  const imageHeight = sourceHeight * scale;
   context.save();
   context.beginPath();
   context.rect(x, y, boxWidth, boxHeight);
@@ -83,48 +85,37 @@ function confineImage(context, image, x, y, boxWidth, boxHeight, crop = false) {
   context.restore();
 }
 
-function drawCover(context, city, photo) {
+function drawCover(context, city, { artwork, photo }) {
   context.fillStyle = '#fff9ee';
   context.fillRect(0, 0, width, height);
 
-  const wash = context.createLinearGradient(80, 40, width - 95, height - 90);
-  wash.addColorStop(0, city.paper);
-  wash.addColorStop(.58, city.tint);
-  wash.addColorStop(1, city.paper);
-  context.fillStyle = wash;
-  context.fillRect(border, border, width - 2 * border, height - 2 * border);
+  if (artwork) {
+    confineImage(context, artwork, border, border, width - 2 * border, height - 2 * border, true);
+  } else {
+    const wash = context.createLinearGradient(80, 40, width - 95, height - 90);
+    wash.addColorStop(0, city.paper);
+    wash.addColorStop(.66, city.tint);
+    wash.addColorStop(1, city.paper);
+    context.fillStyle = wash;
+    context.fillRect(border, border, width - 2 * border, height - 2 * border);
+    headline(context, city.name, 75, 414, city.ink, 107);
+    label(context, '11:11 · Lenay', 80, 510, city.ink);
+  }
 
   context.save();
-  context.globalAlpha = .24;
-  context.strokeStyle = city.detail;
-  context.lineWidth = 1;
-  for (let x = 56; x < width - border; x += 38) rule(context, x, border, x, height - border);
-  for (let y = 55; y < height - border; y += 38) rule(context, border, y, width - border, y);
-  context.restore();
-
-  context.save();
-  context.translate(880, 368);
-  context.rotate(.09);
+  context.translate(973, 383);
+  context.rotate(.075);
   context.fillStyle = '#fff9ee';
   context.shadowColor = '#552f3038';
   context.shadowBlur = 20;
   context.shadowOffsetY = 11;
-  context.fillRect(-191, -176, 382, 352);
+  context.fillRect(-160, -152, 320, 304);
   context.shadowColor = 'transparent';
-  if (photo) confineImage(context, photo, -176, -161, 352, 294, true);
-  label(context, city.song + ' · Lenay', -168, 160, city.ink, 17);
+  if (photo) confineImage(context, photo, -146, -139, 292, 248, true);
+  label(context, city.song + ' · Lenay', -139, 136, city.ink, 17);
   context.fillStyle = '#f6e4a8d9';
-  context.fillRect(-59, -193, 128, 34);
+  context.fillRect(-54, -167, 112, 31);
   context.restore();
-
-  label(context, 'LENAY  /  CORREO 11:11', 81, 117, city.ink);
-  headline(context, '11:11', 77, 302, city.detail, 136);
-  headline(context, city.title, 75, 447, city.ink, city.code === 'BCN' ? 111 : 152);
-  label(context, 'PIDE UN DESEO', 84, 502, city.ink, 23);
-  context.strokeStyle = city.ink;
-  context.lineWidth = 2;
-  rule(context, 84, 663, 1114, 663);
-  label(context, city.code + '   ✷   11:11', 84, 718, city.ink, 22);
 }
 
 function drawMatasellos(context, city) {
@@ -225,8 +216,8 @@ function drawLetter(context, city, details) {
   label(context, city.name + ' · Lenay', 80, 726, city.ink, 22);
 }
 
-export function paintPostal(cover, letter, city, details, photo) {
-  drawCover(cover.getContext('2d'), city, photo);
+export function paintPostal(cover, letter, city, details, images) {
+  drawCover(cover.getContext('2d'), city, images);
   drawLetter(letter.getContext('2d'), city, details);
 }
 
