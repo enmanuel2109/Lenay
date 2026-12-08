@@ -5,7 +5,11 @@ export const cities = {
   miami: {
     name: 'Miami',
     song: 'miami',
-    video: 'https://www.youtube.com/watch?v=me9K9opFQrU',
+    music: {
+      youtube: 'https://youtu.be/me9K9opFQrU',
+      spotify: 'https://open.spotify.com/track/6fIx39N69RVwx8PPjxnhXS',
+      itunes: 'https://music.apple.com/es/album/miami/1825331242?i=1825331244&app=itunes',
+    },
     ink: '#8c2350',
     paper: '#fff3de',
     tint: '#f5b5c5',
@@ -17,7 +21,11 @@ export const cities = {
   barcelona: {
     name: 'Barcelona',
     song: 'barcelona',
-    video: 'https://www.youtube.com/@LenayMusic/search?query=barcelona',
+    music: {
+      youtube: 'https://youtu.be/Eav0aV3iIqY',
+      spotify: 'https://open.spotify.com/track/1aF2WoJI9Cj35T8lXreHdE',
+      itunes: 'https://music.apple.com/es/album/barcelona/6788387862?i=6788387967&app=itunes',
+    },
     ink: '#34584b',
     paper: '#f9efdc',
     tint: '#c4dfc9',
@@ -37,6 +45,12 @@ export const slots = [
 const border = 28;
 const serif = 'Fraunces, Georgia, serif';
 const sans = 'Inter, Arial, sans-serif';
+
+export const wishTypefaces = {
+  fraunces: { family: serif, weight: 500, size: 58 },
+  'homemade-apple': { family: '"Homemade Apple", cursive', weight: 400, size: 45, spacing: 1.48 },
+  'shadows-into-light': { family: '"Shadows Into Light", cursive', weight: 400, size: 64 },
+};
 
 function label(context, text, x, y, color, size = 25) {
   context.fillStyle = color;
@@ -166,26 +180,27 @@ function wrapText(context, value, maxWidth) {
   return lines;
 }
 
-function drawTextBlock(context, text, x, y, maxWidth, maxHeight, startSize, family, weight, color) {
+function drawTextBlock(context, text, x, y, maxWidth, maxHeight, typeface) {
+  const { family, weight, size: startSize, spacing = 1.24 } = typeface;
   const value = text.trim().replace(/\n(?:[\t ]*\n){2,}/g, '\n\n');
   let size = startSize;
   let lines;
   do {
     context.font = `${weight} ${size}px ${family}`;
     lines = wrapText(context, value, maxWidth);
-    if (lines.length * size * 1.24 <= maxHeight) break;
+    if (lines.length * size * spacing <= maxHeight) break;
     size -= 1;
   } while (size > 11);
 
   // Los saltos de línea extremos no deben tapar el pie de la postal.
-  if (lines.length * size * 1.24 > maxHeight) {
+  if (lines.length * size * spacing > maxHeight) {
     context.font = `${weight} ${size}px ${family}`;
     lines = wrapText(context, value.replace(/\s+/g, ' '), maxWidth);
   }
 
-  context.fillStyle = color;
+  context.fillStyle = '#352632';
   lines.forEach((line, index) => {
-    context.fillText(line, x, y + size + index * size * 1.24, maxWidth);
+    context.fillText(line, x, y + size + index * size * spacing, maxWidth);
   });
 }
 
@@ -199,12 +214,14 @@ function drawLetter(context, city, details) {
   rule(context, 700, 124, 700, 680);
 
   label(context, 'MI DESEO DE LAS 11:11', 81, 121, city.ink);
-  drawTextBlock(context, details.wish, 81, 160, 574, 477, 58, serif, 500, '#352632');
+  const wishTypeface = wishTypefaces[details.wishFont] ?? wishTypefaces.fraunces;
+  const addressTypeface = { family: sans, weight: 500, size: 32 };
+  drawTextBlock(context, details.wish, 81, 160, 574, 477, wishTypeface);
   drawMatasellos(context, city);
   label(context, 'PARA', 749, 442, city.ink, 17);
-  drawTextBlock(context, details.recipient, 749, 450, 342, 72, 32, sans, 500, '#352632');
+  drawTextBlock(context, details.recipient, 749, 450, 342, 72, addressTypeface);
   label(context, 'DE', 749, 554, city.ink, 17);
-  drawTextBlock(context, details.sender, 749, 562, 342, 72, 32, sans, 500, '#352632');
+  drawTextBlock(context, details.sender, 749, 562, 342, 72, addressTypeface);
   label(context, city.name + ' · Lenay', 80, 726, city.ink, 22);
 }
 

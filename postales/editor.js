@@ -1,4 +1,4 @@
-import { cities, slots, width, height, paintPostal, drawStickers, loadImage } from './postal.js?v=33b50294b34a';
+import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=8eac58f34f8c';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
 const byId = id => document.getElementById(id);
@@ -21,6 +21,7 @@ const restart = byId('restart');
 const stepHeading = byId('postcard-step');
 const panels = [...editor.querySelectorAll('[data-panel]')];
 const steps = [...editor.querySelectorAll('.postcard-steps li')];
+const musicLinks = [...editor.querySelectorAll('.postcard-service')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const gifs = [
@@ -53,6 +54,7 @@ let side = 'cover';
 let preparedFile;
 let exportRevision = 0;
 let cityReady;
+let typefaceReady = Promise.resolve();
 
 function showSide(face) {
   side = face;
@@ -78,6 +80,7 @@ function paint() {
   ].filter(Boolean).join(' ');
   paintPostal(cover, letter, city, {
     wish: wish.value,
+    wishFont: wish.dataset.typeface,
     recipient: recipient.value,
     sender: sender.value,
   }, photos.get(city.scene));
@@ -106,9 +109,12 @@ function renderStickers() {
 
 function changeCity(nextCity) {
   city = nextCity;
-  const song = byId('city-song');
-  song.href = city.video;
-  song.textContent = `Escuchar «${city.song}»`;
+  for (const link of musicLinks) {
+    const name = `${city.song} en ${link.dataset.platform}`;
+    link.href = city.music[link.dataset.service];
+    link.setAttribute('aria-label', name);
+    link.title = name;
+  }
   showSide(side);
   paint();
 
@@ -119,6 +125,17 @@ function changeCity(nextCity) {
       if (city === nextCity) paint();
     });
   return cityReady;
+}
+
+function changeWishTypeface(id) {
+  wish.dataset.typeface = id;
+  showSide('letter');
+  const { weight, family } = wishTypefaces[id];
+  typefaceReady = document.fonts.load(`${weight} 40px ${family}`)
+    .catch(() => undefined)
+    .then(() => {
+      if (wish.dataset.typeface === id) paint();
+    });
 }
 
 function updateSelection() {
@@ -148,7 +165,7 @@ async function prepareExport() {
   share.hidden = true;
   exportStatus.textContent = 'Preparando el PDF…';
   try {
-    await cityReady;
+    await Promise.all([cityReady, typefaceReady]);
     const stickers = await Promise.all(selected.map(gif => loadImage(gif.poster)));
     if (revision !== exportRevision) return;
     const exportCover = document.createElement('canvas');
@@ -211,6 +228,9 @@ function newPostcard() {
   sender.value = '';
   byId('wish-count').textContent = '0/240';
   editor.querySelector('[name="city"][value="miami"]').checked = true;
+  editor.querySelector('[name="wish-font"][value="fraunces"]').checked = true;
+  wish.dataset.typeface = 'fraunces';
+  typefaceReady = Promise.resolve();
   selected = defaultSelection();
   gifStatus.textContent = '';
   updateSelection();
@@ -236,6 +256,9 @@ for (const gif of gifs) {
 
 for (const input of editor.querySelectorAll('[name="city"]')) {
   input.addEventListener('change', () => changeCity(cities[input.value]));
+}
+for (const input of editor.querySelectorAll('[name="wish-font"]')) {
+  input.addEventListener('change', () => changeWishTypeface(input.value));
 }
 for (const input of [wish, sender, recipient]) {
   input.addEventListener('focus', () => showSide('letter'));

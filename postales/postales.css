@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("../assets/homemade-apple.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shadows Into Light";
+  src: url("../assets/shadows-into-light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 .postcard-page [hidden] { display: none !important; }
 .postcard-sr-only {
   position: absolute;
@@ -9,9 +23,7 @@
 .postcard-header {
   min-height: 4.65rem;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
 }
 
 .postcard-main { padding-top: clamp(2.1rem, 5vw, 4.5rem); }
@@ -79,8 +91,18 @@
   color: var(--muted);
   font-size: .88rem;
 }
-.postcard-tools { display: flex; flex-wrap: wrap; gap: .45rem; }
+.postcard-tools, .postcard-services { display: flex; flex-wrap: wrap; gap: .45rem; }
 .postcard-tools .button { padding-inline: .75rem; }
+.postcard-tools .postcard-service { width: 2.85rem; padding: 0; }
+.postcard-service span {
+  width: 1.22rem;
+  height: 1.22rem;
+  background: currentColor;
+  mask: var(--service-icon) center / contain no-repeat;
+}
+.postcard-service[data-service="youtube"] { --service-icon: url("../assets/iconos/youtube.svg"); }
+.postcard-service[data-service="spotify"] { --service-icon: url("../assets/iconos/spotify.svg"); }
+.postcard-service[data-service="itunes"] { --service-icon: url("../assets/iconos/itunes.svg"); }
 
 .postcard-controls {
   min-width: 0;
@@ -116,16 +138,16 @@
 }
 .postcard-controls h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
 .postcard-controls label:not(.button), .postcard-controls legend { display: block; font-size: .88rem; font-weight: 650; }
-.postcard-destinations { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
-.postcard-destinations legend { margin-bottom: .35rem; padding: 0; }
+.postcard-options { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
+.postcard-options legend { margin-bottom: .35rem; padding: 0; }
+.postcard-options label { position: relative; }
+.postcard-options label:has(:checked) { border-color: currentColor; }
+.postcard-options label:has(:focus-visible) { outline: 3px solid #8846a0; outline-offset: 4px; }
+.postcard-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .postcard-destinations label {
-  position: relative;
   gap: .5rem;
   margin: 0 .3rem .25rem 0;
 }
-.postcard-destinations label:has(:checked) { border-color: currentColor; }
-.postcard-destinations label:has(:focus-visible) { outline: 3px solid #8846a0; outline-offset: 4px; }
-.postcard-destinations input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .postcard-destinations span::before {
   content: "";
   display: inline-block;
@@ -136,6 +158,19 @@
   border-radius: 50%;
 }
 .postcard-destinations input:checked + span::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--paper); }
+.postcard-font-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.postcard-font-grid .button {
+  min-width: 0;
+  padding: .38rem .25rem;
+  font: var(--wish-weight, 400) .88rem/1.35 var(--wish-family);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.postcard-font-grid [data-typeface="homemade-apple"] { font-size: .73rem; }
+.postcard-font-grid [data-typeface="shadows-into-light"] { font-size: 1rem; }
+.postcard-page [data-typeface="fraunces"] { --wish-family: var(--display); --wish-weight: 500; }
+.postcard-page [data-typeface="homemade-apple"] { --wish-family: "Homemade Apple", cursive; --wish-leading: 1.7; }
+.postcard-page [data-typeface="shadows-into-light"] { --wish-family: "Shadows Into Light", cursive; --wish-leading: 1.55; }
 .postcard-address input, .postcard-controls textarea {
   display: block;
   width: 100%;
@@ -149,7 +184,12 @@
   color: var(--ink);
   font: 1rem/1.35 var(--body);
 }
-.postcard-controls textarea { resize: vertical; }
+.postcard-controls textarea {
+  resize: vertical;
+  font-family: var(--wish-family);
+  font-weight: var(--wish-weight, 400);
+  line-height: var(--wish-leading, 1.35);
+}
 .postcard-address { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .postcard-count { margin-top: .2rem; color: var(--muted); font-size: .75rem; text-align: right; }
 

@@ -14,8 +14,8 @@
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/pink-palmeras.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=17dfe589272b">
-  <link rel="stylesheet" href="postales.css?v=d69e45acaa37">
-  <script type="module" src="editor.js?v=401d8619a7d5"></script>
+  <link rel="stylesheet" href="postales.css?v=de053744a376">
+  <script type="module" src="editor.js?v=a527450eab84"></script>
 </head>
 <body class="postcard-page">
   <a class="skip-link" href="#taller">Saltar al editor</a>
@@ -24,7 +24,6 @@
       <a class="brand" href="../" aria-label="Lenay, inicio">
         <img src="../assets/logo.webp" alt="" width="110" height="37">
       </a>
-      <a class="text-link" href="../#gifs">GIFs de 11:11</a>
     </div>
   </header>
 
@@ -52,7 +51,17 @@
           <span id="card-side" aria-live="polite">Anverso · Miami</span>
           <div class="postcard-tools">
             <button type="button" class="button button-peach" id="flip-label">Ver reverso</button>
-            <a id="city-song" class="button button-spotify" href="https://www.youtube.com/watch?v=me9K9opFQrU">Escuchar «miami»</a>
+            <div class="postcard-services" role="group" aria-label="Música de la postal">
+              <a class="button button-pink postcard-service" data-service="youtube" data-platform="YouTube" href="https://youtu.be/me9K9opFQrU" aria-label="miami en YouTube" title="miami en YouTube">
+                <span aria-hidden="true"></span>
+              </a>
+              <a class="button button-store postcard-service" data-service="spotify" data-platform="Spotify" href="https://open.spotify.com/track/6fIx39N69RVwx8PPjxnhXS" aria-label="miami en Spotify" title="miami en Spotify">
+                <span aria-hidden="true"></span>
+              </a>
+              <a class="button button-spotify postcard-service" data-service="itunes" data-platform="iTunes" href="https://music.apple.com/es/album/miami/1825331242?i=1825331244&amp;app=itunes" aria-label="miami en iTunes" title="miami en iTunes">
+                <span aria-hidden="true"></span>
+              </a>
+            </div>
           </div>
         </div>
         <p class="postcard-sr-only" id="letter-summary"></p>
@@ -67,7 +76,7 @@
         <h2 id="postcard-step" tabindex="-1">Tu deseo</h2>
 
         <div data-panel="0">
-          <fieldset class="postcard-destinations">
+          <fieldset class="postcard-options postcard-destinations">
             <legend>Sale de</legend>
             <label class="button button-pink">
               <input type="radio" name="city" value="miami" checked><span>Miami</span>
@@ -76,8 +85,22 @@
               <input type="radio" name="city" value="barcelona"><span>Barcelona</span>
             </label>
           </fieldset>
+          <fieldset class="postcard-options postcard-fonts">
+            <legend>Tipo de letra</legend>
+            <div class="postcard-font-grid">
+              <label class="button button-pink" data-typeface="fraunces">
+                <input type="radio" name="wish-font" value="fraunces" checked><span>Fraunces</span>
+              </label>
+              <label class="button button-peach" data-typeface="homemade-apple">
+                <input type="radio" name="wish-font" value="homemade-apple"><span>Homemade Apple</span>
+              </label>
+              <label class="button button-spotify" data-typeface="shadows-into-light">
+                <input type="radio" name="wish-font" value="shadows-into-light"><span>Shadows Into Light</span>
+              </label>
+            </div>
+          </fieldset>
           <label for="wish">¿Qué pides a las 11:11?</label>
-          <textarea id="wish" rows="4" maxlength="240" placeholder="Ojalá…" required></textarea>
+          <textarea id="wish" data-typeface="fraunces" rows="4" maxlength="240" placeholder="Ojalá…" required></textarea>
           <p class="postcard-count" id="wish-count">0/240</p>
           <div class="postcard-address">
             <label>Para <input id="recipient" maxlength="40" type="text"></label>
@@ -92,7 +115,7 @@
         </div>
 
         <div data-panel="2" hidden>
-          <p>Gira la postal para revisar el deseo.</p>
+          <p>Toca la postal para revisar el deseo.</p>
           <div class="postcard-export">
             <button type="button" class="button button-pink" id="download" disabled>Descargar PDF</button>
             <button type="button" class="button button-store" id="share" hidden>Compartir PDF</button>

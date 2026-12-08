@@ -19,10 +19,12 @@ Se revisaron la portada y los primeros controles en el navegador, el HTML y CSS 
 ## Diseño y archivos
 
 - **Miami.** Papel rosa y melocotón, matasellos MIA y miniatura de [«miami»](https://www.youtube.com/watch?v=me9K9opFQrU) ya presente en `assets/miami.webp`.
-- **Barcelona.** Papel menta y crema, matasellos BCN, arte de Pink Palmeras de `assets/pink-palmeras.webp` y acceso a [«barcelona» en el canal de Lenay Music](https://www.youtube.com/@LenayMusic/search?query=barcelona).
+- **Barcelona.** Papel menta y crema, matasellos BCN, arte de Pink Palmeras de `assets/pink-palmeras.webp` y acceso a [«barcelona» en YouTube](https://youtu.be/Eav0aV3iIqY).
 - **GIFs.** Se reutilizan las trece animaciones y sus fotogramas de `assets/gifs/`, detallados en [el contexto del proyecto](CONTEXTO.md#gifs-de-1111). El deseo y la selección se procesan en el navegador.
 - **Ejemplo de portada.** `assets/postal-ejemplo-anverso.webp` y `assets/postal-ejemplo-reverso.webp` muestran las dos caras de una postal de Barcelona generada por el editor con un deseo de muestra.
 - **Controles.** Los botones y los pasos del editor usan la paleta pastel de la portada, con rosa, melocotón, menta y lila.
+- **Música.** Cada ciudad abre su canción en YouTube, Spotify y iTunes. Los iconos de las tres plataformas están en `assets/iconos/` y provienen de [Simple Icons](https://simpleicons.org/).
+- **Tipografía.** El deseo se escribe en Fraunces por defecto. Homemade Apple y Shadows Into Light cambian la vista del reverso y su exportación en PDF. Sus archivos y licencias se guardan en `assets/`.
 - **PDF.** El anverso va en la primera página y el deseo en la segunda. Los GIFs aparecen animados en el anverso del editor y como imágenes fijas en el PDF. El editor usa la misma base gráfica para la vista previa y la exportación.
 - **Código.** `postales/index.html` contiene el editor, `postales/postales.css` su composición, `postales/editor.js` el recorrido y controles, `postales/postal.js` el dibujo de las caras y `postales/pdf.js` la exportación. La opción de compartir usa [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API).
 
