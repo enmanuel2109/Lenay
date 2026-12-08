@@ -1,17 +1,38 @@
 # Lenay
 
-Web estática con videoclips de Lenay Music, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp y acceso a la tienda oficial. La sección **Juego** está reservada para una actualización posterior.
+Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp y acceso a la tienda oficial.
 
-## Vista previa local
+- [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
+- [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 
-Desde la raíz del repositorio, ejecuta `python3 -m http.server 8000` y abre <http://localhost:8000>. También puedes abrir `index.html` directamente. La web no necesita instalar dependencias ni ejecutar una compilación.
+## Trabajar en local
 
-## Contenido
+Abre `index.html` o sirve el proyecto desde la raíz con Python.
 
-- Los enlaces de los videoclips, el reproductor de Spotify y la tienda se editan en `index.html`.
-- La galería usa versiones WebP de los 13 GIFs de la carpeta «Gifs Lenay 1111». Cada tarjeta carga una imagen fija y solicita la animación al pulsarla.
-- Los PNG transparentes de 512 × 512 píxeles para crear el pack están en `assets/stickers/`. Cuando el pack esté publicado en Sticker.ly, sustituye el botón desactivado por un enlace al pack.
-- El logo, las palmeras, la fotografía de portada y los diseños de los stickers proceden de [Lenay Merch](https://lenay.shop/). Las miniaturas proceden de los vídeos enlazados de [Lenay Music](https://www.youtube.com/@LenayMusic).
-- Las licencias de Inter y Fraunces están en `assets/OFL-Inter.txt` y `assets/OFL-Fraunces.txt`.
+```sh
+python3 -m http.server 8000
+```
 
-GitHub Pages puede servir los archivos directamente desde la raíz de la rama que se configure como fuente.
+Abre [localhost:8000](http://localhost:8000/). El sitio usa HTML, CSS y JavaScript sin dependencias de compilación. El reproductor de Spotify y los enlaces externos requieren conexión.
+
+| Archivo | Qué contiene |
+| --- | --- |
+| [index.html](index.html) | Portada, textos, navegación, enlaces, playlist y tarjetas |
+| [styles.css](styles.css) | Paleta, tipografía, fondo de palmeras y estilos para móvil, tableta y escritorio |
+| [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
+| [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
+| [scripts/check_site.py](scripts/check_site.py) | Comprobación de rutas locales, destinos de navegación y versiones de recursos |
+
+## Comprobar y publicar
+
+Si editas los estilos o el script, calcula sus nuevas versiones con `git hash-object styles.css gifs.js`. Pon los primeros doce caracteres de cada resultado en el parámetro `v` de su referencia en `index.html`. Así el navegador solicita la versión que va con el HTML publicado.
+
+```sh
+python3 scripts/check_site.py
+node --check gifs.js
+git diff --check
+```
+
+GitHub Pages publica desde la raíz de la rama `codex/primer-sitio-lenay`. Al subir cambios a esa rama, revisa la ejecución de Pages en [Actions](https://github.com/enmanuel2109/Lenay/actions) y comprueba la [web publicada](https://enmanuel2109.github.io/Lenay/).
+
+El botón de WhatsApp está preparado para el enlace del pack de Lenay en Sticker.ly. El juego tiene su espacio reservado para cuando se defina su diseño. Los detalles para continuar con ambos están en el [documento de contexto](docs/CONTEXTO.md#cómo-continuar).

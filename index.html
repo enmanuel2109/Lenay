@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fffaf3">
   <meta name="description" content="Escucha a Lenay, mira sus videoclips, explora los GIFs de 11:11 y encuentra stickers para WhatsApp.">
+  <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/">
+  <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/">
+  <meta property="og:type" content="website">
   <meta property="og:title" content="Lenay">
   <meta property="og:description" content="Música, videoclips, GIFs, stickers para WhatsApp y merch de Lenay.">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/pink-palmeras.webp">
+  <meta property="og:image:alt" content="Lenay con una camiseta rosa, rodeada de palmeras dibujadas">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=a0c8e8a9cfba">
-  <script src="gifs.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2a9352fd97c0">
+  <script src="gifs.js?v=061e9b2ac340" defer></script>
   <title>Lenay</title>
 </head>
 <body>
@@ -33,11 +38,11 @@
     </div>
   </header>
 
-  <main id="contenido">
+  <main id="contenido" tabindex="-1">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title"><img class="hero-logo" src="assets/logo.webp" alt="Lenay" width="460" height="155"></h1>
-        <p class="hero-description">Música en spanglish y stickers para el chat.</p>
+        <p class="hero-description">ola ke ase!!!</p>
         <div class="hero-links">
           <a class="button button-pink" href="#videos">Ver videoclips</a>
           <a class="text-link" href="#musica">Escuchar la playlist</a>
@@ -56,27 +61,27 @@
     </section>
 
     <nav class="quick-nav wrap" aria-label="Explorar Lenay">
-      <a class="quick-link" href="#videos">
+      <a class="quick-link quick-link--videos" href="#videos">
         <span class="quick-icon"><span class="icon icon-video" aria-hidden="true"></span></span>
         <span><strong>Videoclips</strong><small>En YouTube</small></span>
       </a>
-      <a class="quick-link" href="#musica">
+      <a class="quick-link quick-link--music" href="#musica">
         <span class="quick-icon"><span class="icon icon-music" aria-hidden="true">♫</span></span>
         <span><strong>Música</strong><small>En Spotify</small></span>
       </a>
-      <a class="quick-link" href="#stickers">
+      <a class="quick-link quick-link--stickers" href="#stickers">
         <span class="quick-icon"><span class="icon icon-sticker" aria-hidden="true">☺</span></span>
         <span><strong>Stickers</strong><small>Para WhatsApp</small></span>
       </a>
-      <a class="quick-link" href="#gifs">
+      <a class="quick-link quick-link--gifs" href="#gifs">
         <span class="quick-icon"><span class="icon icon-glitter" aria-hidden="true">✦</span></span>
         <span><strong>GIFs</strong><small>De 11:11</small></span>
       </a>
-      <a class="quick-link" href="#juego">
+      <a class="quick-link quick-link--game" href="#juego">
         <span class="quick-icon"><span class="icon icon-game" aria-hidden="true"></span></span>
         <span><strong>Juego</strong><small>Próximamente</small></span>
       </a>
-      <a class="quick-link" href="https://lenay.shop/">
+      <a class="quick-link quick-link--store" href="https://lenay.shop/">
         <span class="quick-icon"><span class="icon icon-bag" aria-hidden="true"></span></span>
         <span><strong>Tienda</strong><small>Merch oficial</small></span>
       </a>
@@ -163,46 +168,49 @@
           <a class="text-link" href="https://giphy.com/lenaychantelle">Más en GIPHY</a>
         </div>
       </div>
-      <p class="gif-hint">Pulsa un GIF para animarlo o pausarlo.</p>
+      <p class="gif-hint" hidden>Pulsa un GIF para animarlo o pausarlo.</p>
+      <noscript>
+        <p class="gif-hint">Activa JavaScript para reproducir los GIFs.</p>
+      </noscript>
       <ul class="gif-grid">
         <li class="gif-card">
           <img src="assets/gifs/palmera-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/palmera.webp" aria-pressed="false" aria-label="Animación de Palmera">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/palmera.webp" aria-pressed="false" aria-label="Animación de Palmera" disabled>
             <span>Palmera</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
         </li>
         <li class="gif-card">
           <img src="assets/gifs/estrella-fugaz-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/estrella-fugaz.webp" aria-pressed="false" aria-label="Animación de Estrella fugaz">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/estrella-fugaz.webp" aria-pressed="false" aria-label="Animación de Estrella fugaz" disabled>
             <span>Estrella fugaz</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
         </li>
         <li class="gif-card">
           <img src="assets/gifs/iguana-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/iguana.webp" aria-pressed="false" aria-label="Animación de Iguana">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/iguana.webp" aria-pressed="false" aria-label="Animación de Iguana" disabled>
             <span>Iguana</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
         </li>
         <li class="gif-card">
           <img src="assets/gifs/disco-concha-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/disco-concha.webp" aria-pressed="false" aria-label="Animación de Disco Concha">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/disco-concha.webp" aria-pressed="false" aria-label="Animación de Disco Concha" disabled>
             <span>Disco Concha</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
         </li>
         <li class="gif-card">
           <img src="assets/gifs/gato-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/gato.webp" aria-pressed="false" aria-label="Animación de Gato">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/gato.webp" aria-pressed="false" aria-label="Animación de Gato" disabled>
             <span>Gato</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
         </li>
         <li class="gif-card">
           <img src="assets/gifs/saturno-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-          <button type="button" class="gif-toggle" data-animation="assets/gifs/saturno.webp" aria-pressed="false" aria-label="Animación de Saturno">
+          <button type="button" class="gif-toggle" data-animation="assets/gifs/saturno.webp" aria-pressed="false" aria-label="Animación de Saturno" disabled>
             <span>Saturno</span>
             <span class="gif-control" aria-hidden="true"></span>
           </button>
@@ -213,49 +221,49 @@
         <ul class="gif-grid">
           <li class="gif-card">
             <img src="assets/gifs/lenay-imagen.webp" alt="" width="192" height="110" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/lenay.webp" aria-pressed="false" aria-label="Animación de Lenay">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/lenay.webp" aria-pressed="false" aria-label="Animación de Lenay" disabled>
               <span>Lenay</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/camioneta-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/camioneta.webp" aria-pressed="false" aria-label="Animación de Camioneta">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/camioneta.webp" aria-pressed="false" aria-label="Animación de Camioneta" disabled>
               <span>Camioneta</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/caracola-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/caracola.webp" aria-pressed="false" aria-label="Animación de Caracola">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/caracola.webp" aria-pressed="false" aria-label="Animación de Caracola" disabled>
               <span>Caracola</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/flor-rubra-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/flor-rubra.webp" aria-pressed="false" aria-label="Animación de Flor rubra">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/flor-rubra.webp" aria-pressed="false" aria-label="Animación de Flor rubra" disabled>
               <span>Flor rubra</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/hamaca-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/hamaca.webp" aria-pressed="false" aria-label="Animación de Hamaca">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/hamaca.webp" aria-pressed="false" aria-label="Animación de Hamaca" disabled>
               <span>Hamaca</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/iguana-dibujo-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/iguana-dibujo.webp" aria-pressed="false" aria-label="Animación de Iguana dibujada">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/iguana-dibujo.webp" aria-pressed="false" aria-label="Animación de Iguana dibujada" disabled>
               <span>Iguana dibujada</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
           </li>
           <li class="gif-card">
             <img src="assets/gifs/mango-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-            <button type="button" class="gif-toggle" data-animation="assets/gifs/mango.webp" aria-pressed="false" aria-label="Animación de Mango">
+            <button type="button" class="gif-toggle" data-animation="assets/gifs/mango.webp" aria-pressed="false" aria-label="Animación de Mango" disabled>
               <span>Mango</span>
               <span class="gif-control" aria-hidden="true"></span>
             </button>
@@ -266,7 +274,7 @@
 
     <div class="section feature-grid wrap">
       <section id="juego" class="feature game-feature" aria-labelledby="game-title">
-        <div class="feature-copy">
+        <div>
           <h2 id="game-title">El juego</h2>
           <p class="game-status">Próximamente</p>
         </div>
@@ -276,7 +284,7 @@
         </div>
       </section>
       <section id="tienda" class="feature shop-feature" aria-labelledby="shop-title">
-        <div class="feature-copy">
+        <div>
           <h2 id="shop-title">Tienda oficial</h2>
           <p>Camisetas, pósters y stickers.</p>
           <a class="button button-store" href="https://lenay.shop/">Ir a la tienda</a>
