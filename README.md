@@ -4,6 +4,7 @@ Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers 
 
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
+- [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
 
 ## Trabajar en local
 
@@ -20,6 +21,7 @@ Abre [localhost:8000](http://localhost:8000/). El sitio usa HTML, CSS y JavaScri
 | [index.html](index.html) | Portada, textos, navegación, enlaces, playlist y tarjetas |
 | [styles.css](styles.css) | Paleta, tipografía, fondo de palmeras y estilos para móvil, tableta y escritorio |
 | [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
+| [sitemap.xml](sitemap.xml) | URL canónica de la web para buscadores |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
 | [scripts/check_site.py](scripts/check_site.py) | Comprobación de rutas locales, destinos de navegación y versiones de recursos |
 

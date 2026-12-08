@@ -6,6 +6,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - [Repositorio](https://github.com/enmanuel2109/Lenay)
 - [Historial de la rama publicada](https://github.com/enmanuel2109/Lenay/commits/codex/primer-sitio-lenay/)
 - [Pull request del sitio](https://github.com/enmanuel2109/Lenay/pull/1)
+- [Auditoría de SEO e ideas para la web](SEO-E-IDEAS.md)
 
 ## Qué ofrece la web
 
@@ -136,7 +137,8 @@ La palmera de la galería viene de la carpeta de 11:11. El patrón de fondo vien
 | Textos y tipografía `cf245fa` | Frases más cortas, títulos de la música y botones de borde fino |
 | Revisión móvil y escritorio `f625fe8` | Alineación de la portada, vuelta al pastel y botón de WhatsApp preparado para Sticker.ly |
 | Patrón y stickers `f1b321b`, `1feedfd` | Patrón PNG tenue en el fondo, retirada de la nota de Sticker.ly y revisión de caché |
-| Revisión actual | Saludo exacto «ola ke ase!!!», navegación por teclado, recursos versionados y galería que recupera las imágenes fijas al cerrar «Más GIFs» o cambiar de pestaña |
+| Revisión de portada y código `f12c20d` | Saludo exacto «ola ke ase!!!», navegación por teclado, recursos versionados y galería que recupera las imágenes fijas al cerrar «Más GIFs» o cambiar de pestaña |
+| SEO | Título, términos de búsqueda, ficha para compartir y sitemap. La auditoría y las propuestas de interacción están en [SEO e ideas](SEO-E-IDEAS.md) |
 
 Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación del logo, el resultado móvil y la antigua descarga de stickers. La captura `Screenshot_2026-12-08-22-27-27-769_com.android.chrome.webp` sirvió de referencia para mantener los colores pastel al reincorporar el fondo de palmeras. El vídeo de Emilia y estas capturas fueron material de revisión, mientras que los archivos que carga la web están inventariados arriba.
 
