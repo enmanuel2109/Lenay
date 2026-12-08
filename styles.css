@@ -260,6 +260,23 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .quick-link strong, .quick-link small { display: block; }
 .quick-link strong { font: 700 1rem/1.15 var(--body); }
 .quick-link small { margin-top: .2rem; color: var(--muted); font-size: .79rem; line-height: 1.25; }
+.postcard-invite {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1rem;
+  margin-top: 1.1rem;
+  padding: .8rem 1.15rem;
+  border: 1px solid #e0b0ad;
+  background: #fae9e9;
+}
+.postcard-invite img { width: 3.75rem; transform: rotate(-9deg); }
+.postcard-invite h2 { font-size: clamp(1.5rem, 3vw, 2.45rem); }
+.postcard-invite p { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
+@media (max-width: 35rem) {
+  .postcard-invite { grid-template-columns: auto minmax(0, 1fr); }
+  .postcard-invite .button { grid-column: 2; justify-self: start; }
+}
 .quick-icon {
   display: grid;
   place-items: center;

@@ -5,6 +5,7 @@ Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers 
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 - [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
+- [Editor de postales 11:11 y análisis de Digital Postcard](docs/POSTALES-11-11.md)
 
 ## Trabajar en local
 
@@ -14,14 +15,15 @@ Abre `index.html` o sirve el proyecto desde la raíz con Python.
 python3 -m http.server 8000
 ```
 
-Abre [localhost:8000](http://localhost:8000/). El sitio usa HTML, CSS y JavaScript sin dependencias de compilación. El reproductor de Spotify y los enlaces externos requieren conexión.
+Abre [localhost:8000](http://localhost:8000/) para la portada o [localhost:8000/postales/](http://localhost:8000/postales/) para el editor. El sitio usa HTML, CSS y JavaScript sin dependencias de compilación. El reproductor de Spotify y los enlaces externos requieren conexión.
 
 | Archivo | Qué contiene |
 | --- | --- |
 | [index.html](index.html) | Portada, textos, navegación, enlaces, playlist y tarjetas |
 | [styles.css](styles.css) | Paleta, tipografía, fondo de palmeras y estilos para móvil, tableta y escritorio |
 | [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
-| [sitemap.xml](sitemap.xml) | URL canónica de la web para buscadores |
+| [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
+| [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y el editor |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
 | [scripts/check_site.py](scripts/check_site.py) | Comprobación de rutas locales, destinos de navegación y versiones de recursos |
 

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postales de las 11:11 — Lenay</title>
+  <meta name="description" content="Escribe tu deseo de las 11:11 desde Miami o Barcelona, decora tu postal con los GIFs de Lenay y descárgala en PDF.">
+  <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/postales/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lenay">
+  <meta property="og:title" content="Postales de las 11:11 — Lenay">
+  <meta property="og:description" content="Un deseo de las 11:11, un sello de Miami o Barcelona y tus GIFs favoritos de Lenay.">
+  <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/postales/">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/pink-palmeras.webp">
+  <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="../styles.css?v=e5c2d2488fb1">
+  <link rel="stylesheet" href="postales.css?v=c4a3c9c3e2b9">
+  <script type="module" src="editor.js?v=e05f178c97e3"></script>
+</head>
+<body class="postcard-page">
+  <a class="skip-link" href="#taller">Saltar al editor</a>
+  <header class="site-header">
+    <div class="wrap postcard-header">
+      <a class="brand" href="../" aria-label="Lenay, inicio">
+        <img src="../assets/logo.webp" alt="" width="110" height="37">
+      </a>
+      <a class="text-link" href="../#gifs">GIFs de 11:11</a>
+    </div>
+  </header>
+
+  <main class="wrap postcard-main" id="taller" tabindex="-1">
+    <div class="postcard-intro">
+      <h1>Postales de las 11:11</h1>
+      <p>Escribe un deseo. Mándalo desde Miami o Barcelona.</p>
+    </div>
+
+    <noscript><p>Activa JavaScript para crear y descargar tu postal.</p></noscript>
+    <div class="postcard-workshop" id="postcard-editor" hidden>
+      <section class="postcard-preview" aria-label="Tu postal">
+        <button class="postcard-flip" type="button" aria-label="Mostrar el reverso" id="flip-card">
+          <span class="postcard-turn" aria-hidden="true">
+            <span class="postcard-face postcard-face--cover">
+              <canvas id="cover" width="1200" height="800"></canvas>
+              <span id="card-stickers"></span>
+            </span>
+            <span class="postcard-face postcard-face--letter">
+              <canvas id="letter" width="1200" height="800"></canvas>
+            </span>
+          </span>
+        </button>
+        <div class="postcard-caption">
+          <span id="card-side" aria-live="polite">Anverso · Miami</span>
+          <button type="button" class="postcard-text-button" id="flip-label">Ver reverso</button>
+        </div>
+        <p class="postcard-sr-only" id="letter-summary"></p>
+        <a id="city-song" class="text-link" href="https://www.youtube.com/watch?v=me9K9opFQrU">Escuchar «miami»</a>
+      </section>
+
+      <section class="postcard-controls" aria-labelledby="postcard-step">
+        <ol class="postcard-steps" aria-label="Pasos para crear la postal">
+          <li aria-current="step">Escribe</li>
+          <li>Decora</li>
+          <li>Descarga</li>
+        </ol>
+        <h2 id="postcard-step" tabindex="-1">Tu deseo</h2>
+
+        <div data-panel="0">
+          <fieldset class="postcard-destinations">
+            <legend>Sale de</legend>
+            <label><input type="radio" name="city" value="miami" checked><span>Miami</span></label>
+            <label><input type="radio" name="city" value="barcelona"><span>Barcelona</span></label>
+          </fieldset>
+          <label for="wish">¿Qué pides a las 11:11?</label>
+          <textarea id="wish" rows="4" maxlength="240" placeholder="Ojalá…" required></textarea>
+          <p class="postcard-count" id="wish-count">0/240</p>
+          <div class="postcard-address">
+            <label>Para <input id="recipient" maxlength="40" type="text"></label>
+            <label>De <input id="sender" maxlength="40" type="text"></label>
+          </div>
+        </div>
+
+        <div data-panel="1" hidden>
+          <p id="gif-selection">Elige hasta tres GIFs para el anverso.</p>
+          <div class="postcard-palette" id="gif-palette" role="group" aria-label="GIFs de 11:11"></div>
+          <div class="postcard-upload">
+            <label for="custom-gif">Añadir mis GIFs</label>
+            <input id="custom-gif" class="postcard-sr-only" type="file" accept="image/gif,.gif" multiple aria-describedby="gif-limit">
+            <span id="gif-limit">Hasta 8 MB por GIF</span>
+          </div>
+          <div class="postcard-custom" id="custom-stickers"></div>
+          <p class="postcard-feedback" id="gif-status" role="status"></p>
+        </div>
+
+        <div data-panel="2" hidden>
+          <p>Gira la postal para revisar el deseo. El PDF guarda el anverso y el reverso, con los GIFs como imágenes fijas.</p>
+          <div class="postcard-export">
+            <button type="button" class="button button-pink" id="download" disabled>Descargar PDF</button>
+            <button type="button" class="button button-store" id="share" hidden>Compartir PDF</button>
+          </div>
+          <p class="postcard-feedback" id="export-status" role="status"></p>
+        </div>
+
+        <div class="postcard-actions">
+          <button type="button" class="postcard-text-button" id="previous" hidden>Atrás</button>
+          <button type="button" class="button button-pink" id="next">Elegir GIFs</button>
+          <button type="button" class="postcard-text-button" id="restart" hidden>Otra postal</button>
+        </div>
+      </section>
+    </div>
+    <footer class="postcard-footer">
+      <a class="text-link" href="https://www.youtube.com/watch?v=9T7vFBToPtA">Ver 11:11 en YouTube</a>
+      <a class="text-link" href="../">Volver a Lenay</a>
+    </footer>
+  </main>
+</body>
+</html>

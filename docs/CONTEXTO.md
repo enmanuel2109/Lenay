@@ -7,6 +7,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - [Historial de la rama publicada](https://github.com/enmanuel2109/Lenay/commits/codex/primer-sitio-lenay/)
 - [Pull request del sitio](https://github.com/enmanuel2109/Lenay/pull/1)
 - [Auditoría de SEO e ideas para la web](SEO-E-IDEAS.md)
+- [Editor de postales 11:11 y análisis de Digital Postcard](POSTALES-11-11.md)
 
 ## Qué ofrece la web
 
@@ -17,6 +18,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#musica` | Reproductor de This Is Lenay y acceso directo a la playlist de Spotify |
 | `#stickers` | Boludino, Disco Concha y De fiesta, con un botón pendiente del pack de Sticker.ly |
 | `#gifs` | Trece animaciones de 11:11 con controles de reproducción y pausa |
+| `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
 | `#juego` | Espacio para el futuro juego de Lenay |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |

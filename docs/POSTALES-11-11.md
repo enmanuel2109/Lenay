@@ -1,0 +1,27 @@
+# Postales de las 11:11
+
+[Editor de Lenay](https://enmanuel2109.github.io/Lenay/postales/) · [Digital Postcard, referencia](https://digitalpostcard.littleweb.world/)
+
+El encargo fue crear una postal para escribir un deseo de las 11:11, escoger Barcelona o Miami, decorarla con GIFs y exportarla en PDF. La portada de Lenay enlaza al editor justo después de los accesos rápidos.
+
+## Revisión de Digital Postcard
+
+Se revisaron la portada y los primeros controles en el navegador, el HTML y CSS públicos y las seis capturas compartidas por Enmanuel. Las capturas muestran la elección de sello, las dos caras de la vista de envío, el resultado descargado y el panel nativo de compartir en Android.
+
+| Parte | Qué hace Digital Postcard | Cómo se adaptó a Lenay |
+| --- | --- | --- |
+| Entrada | El saludo se escribe letra a letra. Tras la entrada, los ejemplos cambian aproximadamente cada 3,4 s y el sello aparece con una animación de escala | Las dos ciudades se eligen desde el editor. La portada enlaza directamente mediante «Crear mi postal» |
+| Preparación | El primer paso pide una foto y habilita el siguiente botón al elegirla. La foto se puede sustituir y encuadrar. El segundo paso ofrece texto o dibujo, con tipografía, tamaño, color y controles para deshacer y limpiar el dibujo | La tarjeta parte de una edición de Miami o Barcelona. El deseo se escribe con vista previa y campos opcionales «Para» y «De» |
+| Decoración | El tercer paso ofrece países, sellos y emojis, con selección visible. La acción principal avanza a la vista previa y el botón secundario vuelve al paso anterior | La ciudad determina paleta, sello y enlace a su tema. Se pueden colocar hasta tres GIFs, de la colección 11:11, de archivos propios o mezclados |
+| Vista previa | La tarjeta gira en el eje Y con perspectiva y una transición de medio segundo. La acción se puede deshacer volviendo a tocar la tarjeta. «Edit» vuelve al paso de decoración y «Send» lleva a exportar | «Ver reverso» y «Ver anverso» acompañan al mismo gesto. El giro tiene alternativa instantánea cuando el sistema solicita reducir movimiento |
+| Envío | Compone las dos caras en un PNG. Ofrece compartir desde el sistema cuando hay compatibilidad, descargar, regresar y crear otra postal. Los botones primarios son verdes, los secundarios tienen borde y la navegación superior permite retroceder o cerrar | «Descargar PDF» genera dos caras de 6 × 4 pulgadas. «Compartir PDF» aparece en navegadores que admiten compartir ese archivo. «Atrás» conserva el borrador y «Otra postal» permite empezar de nuevo |
+
+## Diseño y archivos
+
+- **Miami.** Papel rosa y melocotón, matasellos MIA y miniatura de [«miami»](https://www.youtube.com/watch?v=me9K9opFQrU) ya presente en `assets/miami.webp`.
+- **Barcelona.** Papel menta y crema, matasellos BCN, arte de Pink Palmeras de `assets/pink-palmeras.webp` y acceso a [«barcelona» en el canal de Lenay Music](https://www.youtube.com/@LenayMusic/search?query=barcelona).
+- **GIFs.** Se reutilizan las trece animaciones y sus fotogramas de `assets/gifs/`, detallados en [el contexto del proyecto](CONTEXTO.md#gifs-de-1111). Se pueden añadir archivos GIF del dispositivo de hasta 8 MB y 2048 px por lado. El deseo y los GIFs propios se procesan en el navegador.
+- **PDF.** El anverso va en la primera página y el deseo en la segunda. Los GIFs aparecen animados en el anverso del editor y como imágenes fijas en el PDF. El editor usa la misma base gráfica para la vista previa y la exportación.
+- **Código.** `postales/index.html` contiene el editor, `postales/postales.css` su composición, `postales/editor.js` el recorrido y controles, `postales/postal.js` el dibujo de las caras y `postales/pdf.js` la exportación. La opción de compartir usa [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API).
+
+El editor se prueba sirviendo la raíz según el [README](../README.md) y abriendo `/postales/`. Los módulos y las hojas de estilo usan versiones en las URLs igual que la portada. Al editarlos, se actualizan de dentro hacia fuera: primero las importaciones de `postal.js` y `pdf.js` en `editor.js`, luego las referencias de `editor.js` y las hojas de estilo en el HTML.

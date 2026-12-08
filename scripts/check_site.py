@@ -8,7 +8,10 @@ import re
 from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONED_FILES = ("styles.css", "gifs.js")
+PAGE_ASSETS = {
+    "index.html": ("styles.css", "gifs.js"),
+    "postales/index.html": ("styles.css", "postales/postales.css", "postales/editor.js"),
+}
 
 
 class Page(HTMLParser):
@@ -36,11 +39,14 @@ def asset_version(path):
     return sha1(header + data).hexdigest()[:12]
 
 
-def check_site():
+def check_page(filename, versioned_files):
+    path = ROOT / filename
     page = Page()
-    page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
-    css = (ROOT / "styles.css").read_text(encoding="utf-8")
-    css_references = re.findall(r'url\("([^"]+)"\)', css)
+    page.feed(path.read_text(encoding="utf-8"))
+    css_references = []
+    if path.parent == ROOT:
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        css_references = re.findall(r'url\("([^"]+)"\)', css)
     errors = []
 
     for identifier, count in page.ids.items():
@@ -61,26 +67,29 @@ def check_site():
             continue
 
         relative_path = Path(unquote(url.path))
-        asset = (ROOT / relative_path).resolve()
+        asset = (path.parent / relative_path).resolve()
         if relative_path.is_absolute() or not asset.is_relative_to(ROOT):
             errors.append(f"Ruta fuera de la raíz del proyecto: {reference}")
             continue
+        if asset.is_dir():
+            asset = asset / "index.html"
         if not asset.is_file():
             errors.append(f"Archivo inexistente: {reference}")
             continue
-        if relative_path.as_posix() in VERSIONED_FILES:
-            versioned[relative_path.as_posix()] = parse_qs(url.query).get("v", [None])[0]
+        name = asset.relative_to(ROOT).as_posix()
+        if name in versioned_files:
+            versioned[name] = parse_qs(url.query).get("v", [None])[0]
 
-    for filename in VERSIONED_FILES:
-        expected = asset_version(ROOT / filename)
-        if versioned.get(filename) != expected:
-            errors.append(f"Actualiza {filename}?v={expected} en index.html")
+    for resource in versioned_files:
+        expected = asset_version(ROOT / resource)
+        if versioned.get(resource) != expected:
+            errors.append(f"Actualiza {resource}?v={expected}")
 
-    return errors
+    return [f"{filename}: {error}" for error in errors]
 
 
 if __name__ == "__main__":
-    problems = check_site()
+    problems = [error for filename, assets in PAGE_ASSETS.items() for error in check_page(filename, assets)]
     if problems:
         raise SystemExit("\n".join(problems))
     print("Rutas, destinos de navegación y versiones de recursos correctos.")

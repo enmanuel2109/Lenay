@@ -1,0 +1,217 @@
+.postcard-page [hidden] { display: none !important; }
+.postcard-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.postcard-header {
+  min-height: 4.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.postcard-main { padding-top: clamp(2.1rem, 5vw, 4.5rem); }
+.postcard-intro { margin-bottom: clamp(1.7rem, 4vw, 3rem); }
+.postcard-intro h1 {
+  font: 600 clamp(2.65rem, 6.5vw, 5.2rem)/.97 var(--display);
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+.postcard-intro p { margin-top: .75rem; color: var(--muted); }
+
+.postcard-workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+  gap: clamp(1.3rem, 4.2vw, 3.8rem);
+  align-items: start;
+}
+.postcard-preview { min-width: 0; position: sticky; top: 1.2rem; }
+.postcard-flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 0;
+  border-radius: .24rem;
+  background: transparent;
+  cursor: pointer;
+  perspective: 80rem;
+}
+.postcard-turn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .53s cubic-bezier(.35,.03,.24,1);
+}
+.postcard-flip[data-side="letter"] .postcard-turn { transform: rotateY(180deg); }
+.postcard-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: .2rem .55rem 1.25rem #66363924;
+}
+.postcard-face--letter { transform: rotateY(180deg); }
+.postcard-face canvas { display: block; width: 100%; height: 100%; }
+#card-stickers { position: absolute; inset: 0; pointer-events: none; }
+.postcard-decal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 .26rem .22rem #6c3a4840);
+}
+.postcard-decal img { width: 100%; height: 100%; object-fit: contain; }
+.postcard-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem .9rem;
+  margin-top: .5rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.postcard-controls {
+  min-width: 0;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: .28rem .3rem #f0d7d0;
+}
+.postcard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  margin: 0 0 .95rem;
+  padding: 0 0 .75rem;
+  border-bottom: 1px dashed var(--line);
+  list-style: none;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.postcard-steps li + li::before { content: "·"; margin-right: .7rem; }
+.postcard-steps [aria-current] { color: var(--pink-deep); font-weight: 700; }
+.postcard-controls h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
+.postcard-controls label, .postcard-controls legend { display: block; font-size: .88rem; font-weight: 650; }
+.postcard-destinations { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
+.postcard-destinations legend { margin-bottom: .35rem; padding: 0; }
+.postcard-destinations label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  margin: 0 .25rem .25rem 0;
+  padding: .3rem .55rem;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  cursor: pointer;
+}
+.postcard-destinations label:has(:checked) { border-color: var(--pink); background: var(--pastel-pink); }
+.postcard-destinations label:has([value="barcelona"]:checked) { border-color: var(--store-border); background: var(--pastel-mint); }
+.postcard-destinations input { margin: 0; accent-color: var(--pink); }
+.postcard-address input, .postcard-controls textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin-top: .27rem;
+  padding: .52rem .6rem;
+  border: 1px solid var(--dark-line);
+  border-radius: .125rem;
+  background: #fff;
+  color: var(--ink);
+  font: 1rem/1.35 var(--body);
+}
+.postcard-controls textarea { resize: vertical; }
+.postcard-address { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.postcard-count { margin-top: .2rem; color: var(--muted); font-size: .75rem; text-align: right; }
+
+.postcard-palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .36rem;
+  margin: .65rem 0 1rem;
+}
+.postcard-gif {
+  min-width: 0;
+  min-height: 2.75rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: .23rem;
+  border: 1px solid var(--line);
+  border-radius: .125rem;
+  background: var(--canvas);
+  cursor: pointer;
+}
+.postcard-gif[aria-pressed="true"] { border-color: var(--pink); background: var(--pastel-pink); box-shadow: inset 0 0 0 1px var(--pink); }
+.postcard-gif img { max-height: 4rem; width: 100%; object-fit: contain; }
+.postcard-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .65rem;
+  color: var(--muted);
+  font-size: .79rem;
+}
+.postcard-upload label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .25rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--pastel-lilac);
+  color: var(--ink);
+  cursor: pointer;
+}
+.postcard-upload:focus-within label { outline: 3px solid #8846a0; outline-offset: 3px; }
+.postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: .85rem; }
+.postcard-feedback:empty { display: none; }
+.postcard-custom { display: flex; flex-wrap: wrap; gap: .15rem .65rem; }
+.postcard-custom button { max-width: 100%; overflow-wrap: anywhere; }
+.postcard-text-button {
+  padding: .3rem 0;
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--pink-deep);
+  background: transparent;
+  font: 650 .88rem var(--body);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.postcard-actions, .postcard-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .85rem;
+  margin-top: 1.18rem;
+}
+.postcard-actions #next, .postcard-actions #restart { margin-left: auto; }
+.postcard-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem 1.4rem;
+  margin: 2.5rem 0 1.7rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 48rem) {
+  .postcard-workshop { grid-template-columns: minmax(0, 1fr); }
+  .postcard-preview { position: static; }
+  .postcard-palette { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcard-turn, .postcard-decal { transition: none; animation: none; }
+}
