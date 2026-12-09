@@ -609,10 +609,33 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .feature p { margin-top: .62rem; color: var(--muted); }
 .feature .button { margin-top: .9rem; }
 .game-feature { --feature-border: #d3bcd5; background: #f0e2f1; }
-.game-feature .game-status { width: fit-content; margin-top: .7rem; color: #5c3a69; font: 700 .91rem/1.4 var(--body); }
-.game-art { position: relative; }
-.game-art img { transform: rotate(12deg); filter: drop-shadow(0 .3rem .24rem #6c4a8739); }
-.game-spark { position: absolute; top: 1%; right: 13%; color: #7e4c8f; font: 2.15rem/1 var(--body); }
+.game-feature h2 { font-size: clamp(1.7rem, 3vw, 2.85rem); }
+.game-art {
+  position: relative;
+  min-height: 7rem;
+  aspect-ratio: 1.15;
+  border: .3rem solid #fff9ee;
+  transform: rotate(4deg);
+  box-shadow: .2rem .32rem .68rem #75486a38;
+}
+.game-art .game-landscape { width: 100%; height: 100%; object-fit: cover; object-position: 22% center; }
+.game-art .game-cat {
+  position: absolute;
+  width: 75%;
+  max-width: 7.5rem;
+  right: -9%;
+  bottom: -7%;
+  filter: drop-shadow(0 .3rem .24rem #482d5d42);
+}
+.game-spark {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  padding: .18rem .34rem;
+  background: #fff0d6;
+  color: #773957;
+  font: 720 clamp(.71rem, 1.6vw, 1.15rem)/1 var(--display);
+}
 .shop-feature { --feature-border: #d7baad; background: #f5dfd3; }
 .merch-art {
   width: 100%;

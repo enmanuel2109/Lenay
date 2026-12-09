@@ -1,4 +1,5 @@
-import { folders, personalFiles } from './archivos.js?v=1b51c44f7ef6';
+import { folders, personalFiles, copitoTapes } from './archivos.js?v=380947771bc1';
+import { readCopitoProgress } from '../recursos/cintas-copito.js?v=cc2ec9a28dc2';
 
 const panels = new Map([
   ['room', document.getElementById('panel-room')],
@@ -15,9 +16,16 @@ const back = document.getElementById('file-back');
 const count = document.getElementById('archive-count');
 const desktop = document.getElementById('desktop-folders');
 
-const folderById = new Map(folders.map(folder => [folder.id, folder]));
+const progress = readCopitoProgress();
+const recovered = copitoTapes.filter(file => Object.hasOwn(progress, file.tape));
+const tapeFolder = {
+  id: 'cintas', title: 'Cintas de Copito', note: `${recovered.length} de 3 recuperadas`,
+  icon: 'record', tone: 'mint', files: recovered,
+};
+const desktopFolders = recovered.length ? [...folders, tapeFolder] : folders;
+const folderById = new Map(desktopFolders.map(folder => [folder.id, folder]));
 const fileById = new Map([
-  ...folders.flatMap(folder => folder.files.map(file => [file.id, { file, folder }])),
+  ...desktopFolders.flatMap(folder => folder.files.map(file => [file.id, { file, folder }])),
   ...personalFiles.map(file => [file.id, { file }]),
 ]);
 const secret = personalFiles.find(file => file.secret);
@@ -67,7 +75,7 @@ function archiveButton(item, kind, icon, tone) {
 }
 
 function renderDesktop() {
-  desktop.append(...folders.map(folder => archiveButton(folder, 'folder', folder.icon, folder.tone)));
+  desktop.append(...desktopFolders.map(folder => archiveButton(folder, 'folder', folder.icon, folder.tone)));
   for (const file of personalFiles) {
     if (!file.secret || seen.has(file.id)) desktop.append(archiveButton(file, 'file', file.icon, file.tone));
   }
@@ -209,3 +217,9 @@ renderDesktop();
 updateReadStates();
 toolbar.hidden = false;
 document.querySelector('.room-objects').hidden = false;
+
+if (new URLSearchParams(location.search).get('archivo') === 'cintas') {
+  view('desk');
+  const trigger = desktop.querySelector('[data-folder="cintas"]');
+  if (trigger) openFolder(tapeFolder, trigger);
+}

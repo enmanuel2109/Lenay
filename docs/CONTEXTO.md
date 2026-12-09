@@ -10,6 +10,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - [Editor de postales 11:11 y análisis de Digital Postcard](POSTALES-11-11.md)
 - [Editor de fotos 11:11 y análisis de Bedazzle](DECORA-1111.md)
 - [El cuarto de Copito y análisis de Party Room y Little USB](CUARTO-DE-COPITO.md)
+- [Copito y la otra cara de las 11:11](JUEGO-DE-COPITO.md)
 
 ## Qué ofrece la web
 
@@ -23,7 +24,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
 | `/decora/` | Decoración de fotos con los GIFs de 11:11 y descarga en PNG o GIF animado |
 | `/cuarto/` | Habitación ilustrada y escritorio para explorar fotos, notas y material del archivo de Lenay |
-| `#juego` | Espacio para el futuro juego de Lenay |
+| `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cintas completadas aparecen en el escritorio |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
 
@@ -152,6 +153,6 @@ Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación 
 
 - **Portada y estilos.** La frase está en `.hero-description` en `index.html`. La paleta vive en `:root` de `styles.css`, con fondo crema `#fffaf3` y rosa, azul, amarillo, melocotón, lila y menta para los accesos. La capa de palmeras va en `body::before`. En escritorio, el logo se desplaza para compensar 39 px transparentes del original. En móvil se centra.
 - **Stickers.** Con el enlace de compartir del pack de Lenay, sustituir el botón desactivado por un enlace con las clases `button button-sticker` y el texto «Añadir a WhatsApp». Comprobar en móvil que Sticker.ly ofrece añadir el pack a WhatsApp.
-- **Juego.** El diseño se definirá en una fase posterior. La navegación ya apunta a `#juego`. A partir de ahí queda por decidir la mecánica, los controles para pantalla táctil y teclado, y el arte.
+- **Juego.** El acceso de la portada apunta a `#juego` y de ahí a `juego/`. Los recorridos están en `juego/niveles.js` y los contenidos de las cintas en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
 - **GIFs.** Cada tarjeta tiene una imagen fija en `src` y la animación en `data-animation` del botón. `gifs.js` habilita los botones, mantiene `aria-pressed` al día y detiene las animaciones al ocultarse la pestaña. Las imágenes fijas y el desplegable siguen disponibles sin JavaScript.
 - **Pruebas.** Seguir el [README](../README.md) para arrancar en local, revisar rutas y publicar. Al cambiar la interfaz, comprobar la portada con teclado, la navegación y el diseño en móvil, tableta y escritorio. Las pruebas de recursos locales se pueden ejecutar sin contactar con las plataformas externas.

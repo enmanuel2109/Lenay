@@ -1,0 +1,172 @@
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.1rem;
+  gap: 1rem;
+}
+.copito-main { max-width: 64rem; padding-block: clamp(1.7rem, 3.8vw, 3.4rem) 2.4rem; }
+.copito-main [hidden] { display: none; }
+.copito-main h1 {
+  margin-bottom: clamp(1.12rem, 2.4vw, 1.75rem);
+  font: 600 clamp(2.4rem, 5.9vw, 4.65rem)/.98 var(--display);
+  letter-spacing: -.055em;
+}
+.copito-main h1 span { color: #854565; white-space: nowrap; }
+.game-cabinet {
+  --city-ink: #6d3452;
+  --city-paper: #fae3ed;
+  --city-deck: #edd4e4;
+  padding: clamp(.52rem, 1.55vw, 1rem);
+  color: #4a2d42;
+  border: 1px solid #d5afb9;
+  background: #fffaf7;
+  box-shadow: .24rem .28rem 0 #e7cbd3;
+}
+.game-cabinet[data-city="barcelona"] {
+  --city-ink: #295743;
+  --city-paper: #e1f3ea;
+  --city-deck: #d3e6db;
+}
+.game-toolbar, .game-controls, .game-tools, .game-movement {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.game-toolbar { justify-content: space-between; margin-bottom: .48rem; }
+.chapter-title { font-weight: 720; line-height: 1.18; }
+.game-tool, .game-key {
+  border: 1px solid #cfaec1;
+  border-radius: .2rem;
+  background: #ffeef6;
+  color: #70274d;
+  font: 700 .88rem/1.1 var(--body);
+  cursor: pointer;
+}
+.game-tool {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  width: 2.75rem;
+}
+.game-tool svg { width: 1.25rem; height: 1.25rem; }
+.game-tool[aria-pressed="false"] .audible, .game-tool[aria-pressed="true"] .muted { display: none; }
+.game-tool:disabled, .game-key:disabled { opacity: .46; cursor: default; }
+.game-screen {
+  position: relative;
+  aspect-ratio: 960 / 520;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #b88e9c;
+  background: #744761 url("assets/miami.webp") center / cover no-repeat;
+}
+.game-screen:focus-visible { outline-offset: 3px; }
+#game-viewport { position: absolute; inset: 0; }
+#game-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
+.game-hud {
+  position: absolute;
+  inset: .55rem .55rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .28rem;
+  pointer-events: none;
+  color: var(--city-ink);
+  font-size: clamp(.67rem, 1.6vw, .89rem);
+  font-weight: 740;
+}
+.game-hud > span {
+  padding: .18rem .58rem;
+  background: #fff9ef;
+  border: 1px solid currentColor;
+  border-radius: 1.15rem;
+}
+.game-hud > span:first-child { background: var(--city-paper); }
+.game-tape-icon { margin-right: .11em; }
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: .62rem;
+  background: #3a183164;
+}
+.game-note {
+  width: min(100%, 30rem);
+  padding: clamp(.9rem, 3.2vw, 1.8rem);
+  color: var(--ink);
+  border: 1px solid #d5a5b2;
+  background: #fff7ec;
+  box-shadow: .24rem .24rem 0 #632b4c58, .6rem .65rem 2rem #4c284a48;
+}
+.note-clock {
+  margin-bottom: .33rem;
+  color: #94496c;
+  font: 650 clamp(.75rem, 1.8vw, 1.07rem)/1 var(--display);
+  letter-spacing: .14em;
+}
+.game-note h2 { font-size: clamp(1.6rem, 4vw, 3rem); }
+.game-note h2:focus { outline: none; }
+.game-note p:not(.note-clock) { margin-top: .5rem; color: var(--muted); line-height: 1.42; }
+.game-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.game-actions .button { min-height: 2.75rem; }
+.game-actions #secondary { background: var(--pastel-lilac); border-color: #cab8db; color: #513367; }
+.game-controls { justify-content: space-between; margin-top: .52rem; }
+.game-key {
+  min-height: 2.85rem;
+  min-width: 2.85rem;
+  padding: .31rem .55rem;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.game-key[data-control="left"], .game-key[data-control="right"] { font-size: 1.35rem; }
+.game-jump { background: var(--pastel-peach); border-color: #dfb4a1; color: #713e35; }
+.game-shift { background: var(--city-paper); border-color: #b6a098; color: var(--city-ink); }
+.game-shift.is-ready { outline: 2px solid #a87b41; outline-offset: -3px; }
+.game-shift span:first-child { font: 700 .99rem/1 var(--display); letter-spacing: -.04em; }
+.game-key.is-held, .game-tool:active { background: var(--city-deck); box-shadow: inset 0 2px 3px #4d33412c; }
+.game-message { min-height: 2.25em; padding: .37rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.35; }
+.game-below { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.2rem, 4vw, 3.2rem); margin-top: clamp(1.75rem, 4vw, 3.1rem); }
+.game-below h2 { margin-bottom: .65rem; font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
+.chapter-list { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.chapter-list button {
+  display: grid;
+  grid-template-columns: 1.65rem 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 3rem;
+  gap: .42rem;
+  padding: .45rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  color: var(--ink);
+  font: 650 .85rem/1.3 var(--body);
+  cursor: pointer;
+}
+.chapter-list button .chapter-number { color: #8c4f6c; font: 650 1.22rem/1 var(--display); }
+.chapter-list button small { font-size: .75rem; font-weight: 550; color: var(--muted); }
+.chapter-list button:disabled { color: #66504d; cursor: default; background: #f7eee7; }
+.chapter-list button[aria-current="true"] { border-color: #d7acc4; background: #f8e6ee; }
+.game-help p, .game-help dl { font-size: .85rem; color: var(--muted); }
+.game-help dl { margin: .52rem 0 0; }
+.game-help dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem; padding: .19rem 0; border-top: 1px dashed var(--line); }
+.game-help dd { margin: 0; }
+.game-help kbd { font: 650 .79rem/1 var(--body); }
+.game-dedication { margin-top: 1.8rem; color: #824563; font: italic 550 1.06rem/1.5 var(--display); }
+@media (max-width: 680px) {
+  .copito-main { width: calc(100% - 1.2rem); }
+  .game-header { min-height: 3.5rem; }
+  .game-screen { aspect-ratio: 580 / 520; }
+  .game-below { grid-template-columns: 1fr; }
+  .game-tools { gap: .25rem; }
+}
+@media (max-width: 360px) {
+  .game-key { min-width: 2.75rem; padding-inline: .33rem; font-size: .77rem; }
+  .game-controls, .game-movement { gap: .23rem; }
+  .game-shift span:first-child { display: none; }
+}

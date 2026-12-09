@@ -101,3 +101,33 @@ export const personalFiles = [
     text: 'Miraste el reloj. Son las 11:11 en alguna parte. Pide un deseo y quédate un ratito más, si quieres.',
   },
 ];
+
+export const copitoTapes = [
+  {
+    tape: 'ventana',
+    id: 'cinta-ventana',
+    title: 'La cinta de la ventana',
+    format: 'Ilustración',
+    text: 'Copito cruzó de una ciudad a otra por esta ventana. En el juego, el paseo de Miami reúne fachadas art déco, palmeras y un cielo que se queda a medio atardecer.',
+    media: { type: 'image', src: '../juego/assets/miami.webp', alt: 'Ilustración de Miami con palmeras frente a la bahía', width: 1536, height: 512 },
+    links: [{ label: 'Ver «miami» en YouTube', href: 'https://youtu.be/me9K9opFQrU' }],
+  },
+  {
+    tape: 'toldo',
+    id: 'cinta-toldo',
+    title: 'Debajo del toldo',
+    format: 'Ilustración',
+    text: 'En Barcelona, Copito siguió los balcones hasta el mar. Si miras el fondo de cerca, entre las azoteas asoman las torres de la Sagrada Família.',
+    media: { type: 'image', src: '../juego/assets/barcelona.webp', alt: 'Ilustración de Barcelona desde los balcones hasta el mar', width: 1536, height: 512 },
+    links: [{ label: 'Ver «barcelona» en YouTube', href: 'https://youtu.be/Eav0aV3iIqY' }],
+  },
+  {
+    tape: 'minuto',
+    id: 'cinta-minuto',
+    title: 'Un minuto más',
+    format: 'Dedicatoria',
+    text: 'En el lado B, cerca del final, se oye un pequeño clic. Copito ya encontró el camino de vuelta y tiene su sitio junto al escritorio.',
+    media: { type: 'image', src: '../assets/cuarto-copito-672.webp', alt: 'Copito descansando en la alfombra del cuarto de Lenay', width: 672, height: 448 },
+    links: [{ label: 'Escuchar 11:11', href: 'https://ffm.to/lenay_11' }],
+  },
+];
