@@ -4,10 +4,16 @@
   --chat-cream: #fffaf5;
   --chat-received: #ffe2ee;
   --chat-sent: #e8e7fc;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: var(--boluda-viewport-height, 100dvh);
+  overflow: hidden;
+  container: boluda-page / size;
 }
 .boluda-page [hidden] { display: none; }
 .boluda-header {
-  min-height: 4.1rem;
+  min-height: 3.65rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15,40 +21,40 @@
 }
 .boluda-layout {
   display: grid;
-  grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(.48rem, 1.45dvh, .85rem);
+  min-height: 0;
+  max-height: 55rem;
+  width: min(52rem, calc(100% - clamp(1rem, 3.8vw, 3rem)));
+  padding-block: clamp(.48rem, 1.45dvh, 1rem) .65rem;
+}
+.boluda-intro {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
   align-items: center;
-  gap: clamp(1.7rem, 5vw, 5.2rem);
-  max-width: 62rem;
-  padding-block: clamp(1.35rem, 3.75vw, 3.5rem);
+  justify-content: center;
+  gap: clamp(.38rem, 2.3vw, 1.25rem);
 }
 .boluda-intro h1 {
-  font: 660 clamp(2.85rem, 6.7vw, 5.65rem)/.92 var(--display);
-  letter-spacing: -.061em;
+  font: 660 clamp(1.12rem, 5.2vw, 2.85rem)/1.02 var(--display);
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
 }
-.boluda-intro em { display: block; color: var(--chat-rose); font-style: normal; }
-.boluda-visualizer {
-  display: grid;
-  justify-items: center;
-  gap: .95rem;
-  margin-top: 1.35rem;
-}
-.boluda-sticker {
-  width: min(74%, 14.5rem);
-  height: auto;
-  transform: rotate(-8deg);
-  filter: drop-shadow(.25rem .4rem .04rem #7b36572b);
-}
-.boluda-intro .button {
-  background: #fae3ee;
+.boluda-intro em { color: var(--chat-rose); font-style: normal; }
+.boluda-intro .boluda-visualizer {
   min-height: 2.75rem;
+  padding-inline: clamp(.65rem, 2vw, 1.13rem);
+  border-radius: 2rem;
+  background: #fae3ee;
+  white-space: nowrap;
+  font-size: clamp(.7rem, 2.6vw, .92rem);
 }
 .chat-shell {
   min-width: 0;
-  height: clamp(33rem, 78vh, 47rem);
-  height: clamp(33rem, 78dvh, 47rem);
+  min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: .5rem;
+  padding: clamp(.3rem, 1.1vw, .5rem);
   background: #f5dbe8;
   border: 1px solid #ca97af;
   border-radius: 1.3rem;
@@ -85,13 +91,15 @@
   border-radius: 50%;
   background: #ffecf4;
   box-shadow: .12rem .19rem 0 #d9acc5;
-  isolation: isolate;
+  overflow: hidden;
 }
 .chat-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: inherit;
+  transform-origin: 50% 78%;
+  animation: avatar-glance 12.5s ease-in-out 2.9s infinite;
 }
 .chat-name {
   margin-top: .23rem;
@@ -104,7 +112,6 @@
   color: #735263;
   font: 570 .73rem/1.38 var(--body);
 }
-.chat-shell[data-state="typing"] .chat-avatar { animation: avatar-thinking .82s ease-in-out infinite alternate; }
 .chat-shell[data-state="typing"] .chat-presence { color: var(--chat-rose); }
 .chat-icon-button {
   min-width: 2.75rem;
@@ -335,9 +342,11 @@
 .chat-dialog-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
 .chat-dialog-actions .button:not(.button-pink) { border-color: #d9bdc9; color: #613751; background: #fffdfa; }
 
-@keyframes avatar-thinking {
-  from { transform: translateY(0) rotate(-3deg); }
-  to { transform: translateY(-.21rem) rotate(5deg); }
+@keyframes avatar-glance {
+  0%, 15%, 100% { transform: none; }
+  4% { transform: translate(.06rem, -.14rem) rotate(9deg); }
+  8% { transform: translateX(-.05rem) rotate(-8deg); }
+  11% { transform: translateY(-.06rem) rotate(3deg); }
 }
 @keyframes typing-dot {
   0%, 62%, 100% { transform: translateY(0); opacity: .65; }
@@ -348,31 +357,25 @@
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 @media (max-width: 700px) {
-  .boluda-header { min-height: 3.35rem; }
-  .boluda-layout {
-    width: min(35rem, calc(100% - 1rem));
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    padding-block: .58rem 1.65rem;
-  }
-  .chat-shell {
-    grid-row: 1;
-    min-height: 16rem;
-    height: min(43rem, calc(100vh - 4.7rem));
-    height: min(43rem, calc(100dvh - 4.7rem));
-    padding: .32rem;
-  }
-  .boluda-intro { padding: .25rem .45rem; text-align: center; }
-  .boluda-intro h1 { font-size: clamp(2rem, 9.5vw, 2.9rem); }
-  .boluda-intro em { display: inline; }
-  .boluda-visualizer { gap: .7rem; margin-top: .9rem; }
-  .boluda-sticker { width: min(45%, 8rem); }
+  .boluda-header { min-height: 3.15rem; }
 }
-@media (max-height: 520px) {
-  .chat-topbar { padding-block: .35rem; }
-  .chat-avatar { width: 2.7rem; }
-  .chat-name { font-size: 1.16rem; }
-  .chat-presence { font-size: .7rem; }
+@container boluda-page (max-height: 520px) {
+  .boluda-header { min-height: 2.7rem; }
+  .boluda-header .brand img { width: 5.2rem; }
+  .boluda-layout { padding-block-start: .28rem; gap: .32rem; }
+  .boluda-intro h1 { font-size: clamp(1.08rem, 4.65vw, 1.95rem); }
+  .chat-topbar { padding-block: .28rem; }
+  .chat-contact {
+    grid-template-columns: auto 1fr;
+    column-gap: .55rem;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+  .chat-avatar { grid-row: 1 / span 2; width: 2.55rem; }
+  .chat-name { align-self: end; margin: 0; font-size: 1.16rem; }
+  .chat-presence { align-self: start; margin: .1rem 0 0; font-size: .7rem; }
+  .chat-compose { padding-block: .31rem; }
 }
 @media (max-width: 380px) {
   .chat-send span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -255,5 +255,18 @@ resetDialog.addEventListener('close', () => {
   }
 });
 
+// Ajusta la página cuando el teclado reduce solo la parte visible del navegador.
+const viewport = window.visualViewport;
+if (viewport) {
+  const updateChatHeight = () => {
+    const pinned = atEnd();
+    const height = viewport.scale === 1 ? `${viewport.height}px` : '';
+    document.body.style.setProperty('--boluda-viewport-height', height);
+    if (pinned) scrollToEnd();
+  };
+  viewport.addEventListener('resize', updateChatHeight);
+  updateChatHeight();
+}
+
 input.disabled = false;
 resetChat();
