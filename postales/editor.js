@@ -1,6 +1,6 @@
-import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=177f95991e60';
+import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=9faa2bf3b1d7';
 import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
-import { readPhoto } from '../recursos/imagen-local.js?v=1877ebad6a15';
+import { readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
 const byId = id => document.getElementById(id);

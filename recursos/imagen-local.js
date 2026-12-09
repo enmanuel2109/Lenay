@@ -1,10 +1,19 @@
 const photoFormats = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
-export async function readPhoto(file, maxEdge) {
+export async function openPhoto(file) {
   if (file.type && !photoFormats.has(file.type)) throw new Error('Formato de foto incompatible.');
   const url = URL.createObjectURL(file);
   try {
-    const image = await loadImage(url);
+    return await loadImage(url);
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
+export async function readPhoto(file, maxEdge) {
+  const image = await openPhoto(file);
+  try {
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const photo = document.createElement('canvas');
     photo.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -12,7 +21,7 @@ export async function readPhoto(file, maxEdge) {
     photo.getContext('2d').drawImage(image, 0, 0, photo.width, photo.height);
     return photo;
   } finally {
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(image.src);
   }
 }
 

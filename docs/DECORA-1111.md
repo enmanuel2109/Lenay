@@ -14,7 +14,7 @@ En Lenay, la foto y los controles usan el fondo de papel, Fraunces para los tít
 - **GIFs.** Toca uno para añadirlo o arrástralo desde la bandeja con el ratón. Después puedes moverlo sobre la foto, cambiar su tamaño y giro, traerlo al frente, quitarlo, limpiar todos los adornos y deshacer los cambios.
 - **Zoom.** Usa los botones, el deslizador o la pinza con dos dedos. Puedes desplazar la foto al ampliarla. El tamaño de la descarga corresponde a la foto completa.
 - **Teclado.** Al enfocar un GIF colocado, las flechas lo mueven y Mayús amplía el desplazamiento. Supr o Retroceso quitan el GIF enfocado.
-- **Descarga.** El PNG incluye los GIFs como imágenes fijas y conserva hasta 2.400 píxeles en el lado mayor. El GIF animado conserva el movimiento, se reproduce en bucle y tiene un máximo de 600 píxeles en el lado mayor para controlar el peso del archivo.
+- **Descarga.** El PNG guarda la composición con compresión sin pérdida, conserva la transparencia y usa la resolución original hasta 32 megapíxeles y 8.192 píxeles en el lado mayor. Si el navegador no puede crear un lienzo tan grande, el editor vuelve a probar hasta 16 megapíxeles y 4.096 píxeles. El GIF animado se reproduce en bucle y conserva la resolución hasta 1.920 píxeles en el lado mayor y 3 megapíxeles. Usa una paleta común con tramado para suavizar los degradados dentro de los 256 colores por fotograma que admite el formato. Después de cada descarga se muestran las dimensiones del archivo.
 
 ## Archivos
 
@@ -28,4 +28,4 @@ En Lenay, la foto y los controles usan el fondo de papel, Fraunces para los tít
 | [`assets/pink-palmeras.webp`](../assets/pink-palmeras.webp) | Foto de Lenay de la muestra del editor y de la portada |
 | [`index.html`](../index.html), [`styles.css`](../styles.css) y [`sitemap.xml`](../sitemap.xml) | Acceso al editor desde la portada e inclusión de su URL |
 
-El GIF descargable se codifica con `gifenc` 1.0.3. El módulo y su licencia MIT están en [`decora/vendor/`](../decora/vendor/). El editor carga el codificador al pedir la descarga animada. Para usar los recursos de 11:11 en esa descarga, cada bloque `ANMF` del WebP se vuelve a componer con la posición y duración que indica el archivo. [gifenc](https://www.npmjs.com/package/gifenc/v/1.0.3) · [Especificación del contenedor WebP](https://developers.google.com/speed/webp/docs/riff_container)
+El GIF descargable se codifica con `gifenc` 1.0.3. El módulo y su licencia MIT están en [`decora/vendor/`](../decora/vendor/). El editor carga el codificador al pedir la descarga animada. Cada bloque `ANMF` de los WebP de 11:11 se recompone con la posición y duración que indica el archivo. En el GIF final, el primer fotograma contiene toda la composición y los siguientes actualizan solo los píxeles que cambian. [gifenc](https://www.npmjs.com/package/gifenc/v/1.0.3) · [Especificación del contenedor WebP](https://developers.google.com/speed/webp/docs/riff_container)

@@ -1,5 +1,5 @@
 import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
-import { readPhoto, loadImage } from '../recursos/imagen-local.js?v=1877ebad6a15';
+import { openPhoto, loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
 
 const byId = id => document.getElementById(id);
 const viewport = byId('viewport');
@@ -19,9 +19,9 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const catalog = new Map(gifs.map(gif => [gif.id, gif]));
 
 let photo;
-let photoUrl;
 let demo = true;
 let photoRevision = 0;
+let openingPhoto = false;
 let stickers = [];
 let selectedId;
 let nextId = 0;
@@ -57,8 +57,9 @@ function syncControls() {
   byId('undo').disabled = !history.length;
   byId('clear').disabled = !stickers.length;
   byId('bring-front').disabled = !sticker || stickers.at(-1)?.id === selectedId;
-  pngButton.disabled = exporting;
-  gifButton.disabled = exporting || !stickers.length;
+  pngButton.disabled = openingPhoto || exporting;
+  gifButton.disabled = pngButton.disabled || !stickers.length;
+  photoInput.disabled = exporting;
 }
 
 function positionSticker(node, sticker) {
@@ -335,26 +336,23 @@ zoomInput.addEventListener('input', () => zoomTo(Number(zoomInput.value) / 100))
 byId('zoom-out').addEventListener('click', () => zoomTo(view.zoom - .25));
 byId('zoom-in').addEventListener('click', () => zoomTo(view.zoom + .25));
 
-function imageBlob(canvas) {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo preparar la imagen.')), 'image/png');
-  });
-}
-
 photoInput.addEventListener('change', async () => {
   const [file] = photoInput.files;
   photoInput.value = '';
   if (!file) return;
   const revision = ++photoRevision;
+  openingPhoto = true;
+  syncControls();
   status.textContent = 'Abriendo la foto…';
   try {
-    const next = await readPhoto(file, 2400);
-    const blob = await imageBlob(next);
-    if (revision !== photoRevision) return;
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(blob);
+    const next = await openPhoto(file);
+    if (revision !== photoRevision) {
+      URL.revokeObjectURL(next.src);
+      return;
+    }
+    if (!demo) URL.revokeObjectURL(photo.src);
     photo = next;
-    photoImage.src = photoUrl;
+    photoImage.src = next.src;
     photoImage.alt = 'Tu foto';
     byId('photo-label').textContent = 'Cambiar foto';
     if (demo) {
@@ -370,19 +368,24 @@ photoInput.addEventListener('change', async () => {
     status.textContent = '';
   } catch {
     if (revision === photoRevision) status.textContent = 'No se pudo abrir la foto. Prueba con un JPG, PNG, WebP o AVIF.';
+  } finally {
+    if (revision === photoRevision) {
+      openingPhoto = false;
+      syncControls();
+    }
   }
 });
 
 async function download(format) {
-  if (exporting) return;
+  if (openingPhoto || exporting) return;
   exporting = true;
   gesture = undefined;
   syncControls();
   const snapshot = { photo, ...dimensions(), stickers: stickers.map(sticker => ({ ...sticker, asset: catalog.get(sticker.gif) })) };
   status.textContent = format === 'gif' ? 'Preparando el GIF animado…' : 'Preparando la imagen…';
   try {
-    const { exportComposition } = await import('./exportar.js?v=14e1e4aee501');
-    const blob = await exportComposition(snapshot, format, percent => {
+    const { exportComposition } = await import('./exportar.js?v=48efcfaecd8a');
+    const { blob, width, height } = await exportComposition(snapshot, format, percent => {
       status.textContent = `Preparando el GIF animado… ${percent}%`;
     });
     const url = URL.createObjectURL(blob);
@@ -393,7 +396,7 @@ async function download(format) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    status.textContent = 'Descarga preparada.';
+    status.textContent = `Descarga preparada · ${width} × ${height} px.`;
   } catch {
     status.textContent = 'No se pudo preparar el archivo. Vuelve a intentarlo.';
   } finally {

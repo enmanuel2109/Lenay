@@ -233,4 +233,4 @@ export function drawStickers(canvas, images) {
   });
 }
 
-export { loadImage } from '../recursos/imagen-local.js?v=1877ebad6a15';
+export { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
