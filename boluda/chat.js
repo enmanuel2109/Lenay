@@ -52,7 +52,8 @@ picker.setAttribute('aria-label', 'Elegir una reacción');
 
 let deck = [];
 let lastReply = opening;
-let pendingReplies = 0;
+const pendingReplies = [];
+let repliesUntilReaction;
 let replyTimer;
 let reactionOpener;
 
@@ -101,8 +102,31 @@ function addMessage(text, sent = false, animate = true) {
   reaction.append(icon);
   reaction.addEventListener('click', () => openPicker(reaction));
 
-  item.append(bubble, reaction);
+  const reactions = document.createElement('div');
+  reactions.className = 'chat-message-reactions';
+  reactions.append(reaction);
+  item.append(bubble, reactions);
   messages.append(item);
+  return reactions;
+}
+
+function reactionInterval() {
+  return 2 + Math.floor(Math.random() * 3);
+}
+
+function addBoludaReaction(reactions) {
+  repliesUntilReaction--;
+  if (repliesUntilReaction) return;
+  repliesUntilReaction = reactionInterval();
+
+  const [emoji, label] = emojis[Math.floor(Math.random() * emojis.length)];
+  const badge = document.createElement('span');
+  badge.className = 'chat-auto-reaction';
+  badge.textContent = emoji;
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', `Boluda reaccionó. ${label}`);
+  badge.title = 'Reacción de Boluda';
+  reactions.prepend(badge);
 }
 
 function setTyping(active) {
@@ -113,7 +137,7 @@ function setTyping(active) {
 }
 
 function queueReply() {
-  if (replyTimer !== undefined || !pendingReplies) return;
+  if (replyTimer !== undefined || !pendingReplies.length) return;
   const text = drawReply();
   const delay = Math.min(1650, 570 + text.length * 9) + Math.random() * 200;
   const pinned = atEnd();
@@ -123,8 +147,8 @@ function queueReply() {
   replyTimer = window.setTimeout(() => {
     const follow = atEnd() && !reactionOpener;
     setTyping(false);
+    addBoludaReaction(pendingReplies.shift());
     addMessage(text);
-    pendingReplies--;
     replyTimer = undefined;
     if (follow) scrollToEnd();
     queueReply();
@@ -168,7 +192,7 @@ function openPicker(trigger) {
     button.addEventListener('click', () => react(emoji, label));
     return button;
   }));
-  trigger.after(picker);
+  trigger.closest('.chat-item').append(picker);
   const clipped = picker.getBoundingClientRect().bottom - history.getBoundingClientRect().bottom;
   if (clipped > 0) history.scrollTop += clipped + 8;
   const nextFocus = picker.querySelector('[aria-pressed="true"]') ?? picker.firstElementChild;
@@ -182,7 +206,8 @@ function updateSend() {
 function resetChat() {
   window.clearTimeout(replyTimer);
   replyTimer = undefined;
-  pendingReplies = 0;
+  pendingReplies.length = 0;
+  repliesUntilReaction = reactionInterval();
   deck = [];
   lastReply = opening;
   setTyping(false);
@@ -200,13 +225,12 @@ form.addEventListener('submit', event => {
   const text = input.value.trim();
   if (!text) return;
   closePicker();
-  addMessage(text, true);
+  pendingReplies.push(addMessage(text, true));
   input.value = '';
   updateSend();
   input.focus({ preventScroll: true });
   restart.disabled = false;
   scrollToEnd();
-  pendingReplies++;
   queueReply();
 });
 input.addEventListener('input', updateSend);

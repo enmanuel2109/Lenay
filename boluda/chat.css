@@ -26,11 +26,15 @@
   letter-spacing: -.061em;
 }
 .boluda-intro em { display: block; color: var(--chat-rose); font-style: normal; }
-.boluda-intro p { margin-top: .9rem; color: var(--muted); line-height: 1.45; }
+.boluda-visualizer {
+  display: grid;
+  justify-items: center;
+  gap: .95rem;
+  margin-top: 1.35rem;
+}
 .boluda-sticker {
   width: min(74%, 14.5rem);
   height: auto;
-  margin: 1.25rem 0 1.55rem .7rem;
   transform: rotate(-8deg);
   filter: drop-shadow(.25rem .4rem .04rem #7b36572b);
 }
@@ -79,7 +83,7 @@
   padding: .15rem;
   border: 1px solid #cb8ca7;
   border-radius: 50%;
-  background: #fff6f1;
+  background: #ffecf4;
   box-shadow: .12rem .19rem 0 #d9acc5;
   isolation: isolate;
 }
@@ -173,12 +177,30 @@
   background: var(--chat-sent);
   color: #382747;
 }
+.chat-message-reactions {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  min-height: 2.75rem;
+  margin-top: -.22rem;
+}
+.chat-auto-reaction {
+  display: grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.45rem;
+  padding-inline: .22rem;
+  border: 1px solid #ca87a9;
+  border-radius: 1rem;
+  background: #ffdce9;
+  font: .99rem/1 var(--body);
+  animation: bubble-arrive 215ms ease-out both;
+}
 .chat-reaction {
   display: grid;
   place-items: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  margin-top: -.22rem;
   padding: .1rem;
   border: 0;
   border-radius: .6rem;
@@ -340,17 +362,11 @@
     height: min(43rem, calc(100dvh - 4.7rem));
     padding: .32rem;
   }
-  .boluda-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(4rem, .34fr);
-    gap: .4rem;
-    padding: .25rem .45rem;
-  }
+  .boluda-intro { padding: .25rem .45rem; text-align: center; }
   .boluda-intro h1 { font-size: clamp(2rem, 9.5vw, 2.9rem); }
   .boluda-intro em { display: inline; }
-  .boluda-intro p { grid-column: 1; margin: 0; }
-  .boluda-intro .button { grid-column: 1; justify-self: start; }
-  .boluda-sticker { grid-area: 1 / 2 / span 3; align-self: center; width: 100%; margin: 0; }
+  .boluda-visualizer { gap: .7rem; margin-top: .9rem; }
+  .boluda-sticker { width: min(45%, 8rem); }
 }
 @media (max-height: 520px) {
   .chat-topbar { padding-block: .35rem; }

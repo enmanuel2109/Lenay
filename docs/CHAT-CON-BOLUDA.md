@@ -8,15 +8,14 @@ El chat está inspirado en la conversación con Boluda de «no estás invitada»
 
 - `boluda/chat.js` contiene las 20 frases entregadas por Enmanuel. Cada ronda las baraja y usa una por respuesta. El orden cambia al terminar la ronda. Si llegan varios mensajes seguidos, Boluda responde una vez por cada mensaje.
 - El indicador «escribiendo…» anima el retrato y muestra tres puntos. El ritmo de aparición varía ligeramente con la longitud de la frase.
-- Para reaccionar, toca el botón debajo de cualquier mensaje. Toca otra reacción para cambiarla o la misma para quitarla.
+- Para reaccionar, toca el botón debajo de cualquier mensaje. Toca otra reacción para cambiarla o la misma para quitarla. Boluda también elige un emoji al azar cada dos a cuatro respuestas. Su reacción queda junto a la tuya si ambas están en el mismo mensaje.
 - La conversación se conserva en la memoria de la pestaña. Se restablece al recargar la página o al confirmar «Reiniciar conversación». Las respuestas se eligen con JavaScript local.
 
 ## Material de referencia
 
 | Archivo original | Uso en la web |
 | --- | --- |
-| `Contacto.png` | El retrato dibujado se recorta y se sirve como `boluda/avatar.webp` |
-| `boludino_white.png` | El recorte de Boludino se sirve como `boluda/boludino.webp` en la portada y en la ficha del chat |
+| `boludino_white.png` | El recorte completo de Boludino se sirve como `boluda/boludino.webp`. Su cabeza y el lazo se recortan para `boluda/avatar.webp` |
 | `VID_20261210_001705.mp4` | Referencia para la posición del avatar, el indicador de escritura y las reacciones |
 | `Celular 1.mp4`, `Portada.jpeg` y las demás capas del videoclip | Referencia para los detalles de 11:11, las burbujas rosas y el personaje |
 

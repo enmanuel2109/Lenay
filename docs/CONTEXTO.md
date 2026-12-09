@@ -30,7 +30,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 ## Chat con Boluda
 
-En `/boluda/` se puede escribirle a Boluda y reaccionar con emojis. La conversación usa las frases de Enmanuel, el retrato del videoclip «no estás invitada» y una animación de escritura basada en el video de referencia. [Contexto y archivos del chat](CHAT-CON-BOLUDA.md).
+En `/boluda/` se puede escribirle a Boluda y reaccionar con emojis. La conversación usa las frases de Enmanuel, el dibujo de Boludino con su lazo rosa y una animación de escritura basada en el video de referencia. [Contexto y archivos del chat](CHAT-CON-BOLUDA.md).
 
 ## La referencia de Emilia en 2024
 
