@@ -57,6 +57,7 @@ function syncControls() {
   byId('undo').disabled = !history.length;
   byId('clear').disabled = !stickers.length;
   byId('bring-front').disabled = !sticker || stickers.at(-1)?.id === selectedId;
+  byId('remove-sticker').disabled = !sticker;
   pngButton.disabled = openingPhoto || exporting;
   gifButton.disabled = pngButton.disabled || !stickers.length;
   photoInput.disabled = exporting;
