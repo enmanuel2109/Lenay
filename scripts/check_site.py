@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_ASSETS = {
     "index.html": ("styles.css", "gifs.js"),
+    "boluda/index.html": ("styles.css", "boluda/chat.css", "boluda/chat.js"),
     "postales/index.html": ("styles.css", "postales/postales.css", "postales/editor.js"),
     "decora/index.html": ("styles.css", "decora/decora.css", "decora/editor.js"),
     "juego/index.html": ("styles.css", "juego/juego.css", "juego/juego.js"),

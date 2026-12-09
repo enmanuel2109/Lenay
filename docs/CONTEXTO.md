@@ -28,6 +28,10 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
 
+## Chat con Boluda
+
+En `/boluda/` se puede escribirle a Boluda y reaccionar con emojis. La conversación usa las frases de Enmanuel, el retrato del videoclip «no estás invitada» y una animación de escritura basada en el video de referencia. [Contexto y archivos del chat](CHAT-CON-BOLUDA.md).
+
 ## La referencia de Emilia en 2024
 
 La primera referencia fue la [captura del 20 de mayo de 2024 en Wayback Machine](https://web.archive.org/web/20240520205654/https://www.emiliamp3.com/). La [consulta de disponibilidad](https://archive.org/wayback/available?url=www.emiliamp3.com&timestamp=20240520205654) confirmó la captura. El reproductor del archivo devolvió HTTP 503 durante la consulta, así que la revisión de la interfaz se hizo con el recorrido de pantalla `VID_20261208_213503.mp4` que compartió Enmanuel.

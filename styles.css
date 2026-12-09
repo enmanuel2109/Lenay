@@ -311,6 +311,51 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   transform: rotate(-2deg);
 }
 .room-invite-art img { width: 100%; }
+.chat-invite { border-color: #dbb2c7; background: #fae7ee; }
+.chat-invite-sample {
+  position: relative;
+  width: min(81%, 21rem);
+  margin: .25rem auto .65rem;
+  padding: .67rem 1rem .97rem;
+  border: 1px solid #d5a5bf;
+  border-radius: .62rem;
+  background: #fff9f4;
+  box-shadow: .2rem .25rem 0 #d9acc6;
+  transform: rotate(-3deg);
+}
+.chat-sample-contact {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: #682b4a;
+  font: 650 1.13rem/1.1 var(--display);
+}
+.chat-sample-contact img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  border: 1px solid #d3acbb;
+  border-radius: 50%;
+}
+.chat-invite-sample p {
+  width: fit-content;
+  max-width: 80%;
+  padding: .38rem .55rem;
+  border: 1px solid #db9eb9;
+  border-radius: .7rem .7rem .7rem .17rem;
+  background: var(--pastel-pink);
+  color: #4f2537;
+  font-size: .79rem;
+  line-height: 1.4;
+}
+.chat-sample-sticker {
+  position: absolute;
+  right: -14%;
+  bottom: -19%;
+  width: clamp(3.55rem, 11vw, 6.7rem);
+  transform: rotate(12deg);
+  filter: drop-shadow(.11rem .19rem .08rem #7131503d);
+}
 .decorate-invite { border-color: var(--store-border); background: var(--pastel-mint); }
 .decorate-sample {
   position: relative;
