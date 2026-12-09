@@ -300,6 +300,17 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .postcard-invite h2 { font-size: clamp(1.85rem, 3.8vw, 3.25rem); }
 .postcard-invite p { max-width: 32ch; margin-top: .48rem; color: var(--muted); }
 .postcard-invite .button { margin-top: .95rem; }
+.room-invite { border-color: #cbb8de; background: #f3e9f9; }
+.room-invite-art {
+  width: min(94%, 27rem);
+  margin: .35rem auto;
+  padding: .38rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: .2rem .35rem .7rem #61405a35;
+  transform: rotate(-2deg);
+}
+.room-invite-art img { width: 100%; }
 .decorate-invite { border-color: var(--store-border); background: var(--pastel-mint); }
 .decorate-sample {
   position: relative;

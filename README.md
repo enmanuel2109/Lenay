@@ -1,12 +1,13 @@
 # Lenay
 
-Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp, postales, un editor de fotos y acceso a la tienda oficial.
+Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp, postales, un editor de fotos, el cuarto de Copito y acceso a la tienda oficial.
 
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 - [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
 - [Editor de postales 11:11 y análisis de Digital Postcard](docs/POSTALES-11-11.md)
 - [Editor de fotos 11:11 y análisis de Bedazzle](docs/DECORA-1111.md)
+- [El cuarto de Copito y análisis de Party Room y Little USB](docs/CUARTO-DE-COPITO.md)
 
 ## Trabajar en local
 
@@ -25,6 +26,7 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
+| [cuarto/](cuarto/) | Habitación de Copito, escritorio y archivo de Lenay |
 | [recursos/](recursos/) | Catálogo de GIFs y carga de fotos compartidos por los editores |
 | [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y los editores |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El cuarto de Copito — Lenay</title>
+  <meta name="description" content="Explora el cuarto de Copito y abre el archivo de Lenay. Hay fotos, notas y pequeños detalles de los videoclips.">
+  <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/cuarto/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lenay">
+  <meta property="og:title" content="El cuarto de Copito — Lenay">
+  <meta property="og:description" content="Una habitación para curiosear entre las fotos y los archivos de Lenay.">
+  <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/cuarto/">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/cuarto-copito.webp">
+  <meta property="og:image:alt" content="Un gato negro en una habitación ilustrada con un ordenador antiguo">
+  <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="../styles.css?v=096571caa583">
+  <link rel="stylesheet" href="cuarto.css?v=48e24e52014e">
+  <script type="module" src="cuarto.js?v=e99ee8517136"></script>
+</head>
+<body class="room-page">
+  <a class="skip-link" href="#cuarto">Saltar a la habitación</a>
+  <header class="site-header">
+    <div class="wrap room-header">
+      <a class="brand" href="../" aria-label="Lenay, inicio">
+        <img src="../assets/logo.webp" alt="" width="110" height="37">
+      </a>
+      <a class="text-link" href="../">Volver a Lenay</a>
+    </div>
+  </header>
+
+  <main class="wrap room-main" id="cuarto" tabindex="-1">
+    <div class="room-intro">
+      <h1>El cuarto de Copito</h1>
+      <p>Toca lo que te llame la atención.</p>
+    </div>
+
+    <div class="room-explorer">
+      <div class="room-toolbar" hidden>
+        <div class="room-tabs" role="tablist" aria-label="Vistas del cuarto">
+          <button type="button" id="tab-room" role="tab" aria-selected="true" aria-controls="panel-room">Habitación</button>
+          <button type="button" id="tab-desk" role="tab" aria-selected="false" aria-controls="panel-desk" tabindex="-1">Escritorio</button>
+        </div>
+        <span id="archive-count" class="room-count" aria-live="polite"></span>
+      </div>
+
+      <section id="panel-room" class="room-panel">
+        <figure class="room-scene">
+          <img class="room-art" src="../assets/cuarto-copito.webp"
+               srcset="../assets/cuarto-copito-672.webp 672w, ../assets/cuarto-copito.webp 1536w"
+               sizes="(max-width: 42rem) calc(100vw - 32px), (max-width: 66rem) calc(100vw - 64px), 62rem"
+               width="1536" height="1024" fetchpriority="high"
+               alt="Una habitación ilustrada con una cámara lila, un tocadiscos, un ordenador y un gato negro sobre la alfombra">
+          <div class="room-objects" hidden>
+            <button type="button" class="room-object object-frame" data-folder="cuadro" aria-haspopup="dialog"><span>Cuadro</span></button>
+            <button type="button" class="room-object object-camera" data-folder="camara" aria-haspopup="dialog"><span>Cámara</span></button>
+            <button type="button" class="room-object object-record" data-folder="tocadiscos" aria-haspopup="dialog"><span>Tocadiscos</span></button>
+            <button type="button" class="room-object object-computer" id="open-desktop"><span>Ordenador</span></button>
+            <button type="button" class="room-object object-cat" data-file="copito" aria-haspopup="dialog"><span>Copito</span></button>
+            <button type="button" class="room-object object-clock" data-file="once" aria-label="Reloj de pared" aria-haspopup="dialog"></button>
+          </div>
+        </figure>
+      </section>
+
+      <section id="panel-desk" class="room-panel room-desktop" role="tabpanel" aria-labelledby="tab-desk" hidden>
+        <div class="desktop-frame">
+          <div class="desktop-bar">
+            <h2>Archivos de Lenay</h2>
+            <span class="desktop-drive">USB conectado</span>
+          </div>
+          <div class="desktop-body">
+            <div class="desktop-folders" id="desktop-folders"></div>
+          </div>
+        </div>
+      </section>
+      <noscript><p>Activa JavaScript para explorar los objetos del cuarto.</p></noscript>
+    </div>
+  </main>
+
+  <dialog class="room-dialog" id="file-dialog" aria-labelledby="file-title">
+    <div class="file-header">
+      <button class="file-back" id="file-back" type="button" hidden>← Carpeta</button>
+      <p class="file-location" id="file-location"></p>
+      <form method="dialog">
+        <button type="submit" class="file-close" aria-label="Cerrar archivo">×</button>
+      </form>
+    </div>
+    <div class="file-body" id="file-body">
+      <h2 id="file-title" tabindex="-1"></h2>
+      <div id="file-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>
