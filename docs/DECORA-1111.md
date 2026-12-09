@@ -25,7 +25,7 @@ En Lenay, la foto y los controles usan el fondo de papel, Fraunces para el títu
 | [`decora/exportar.js`](../decora/exportar.js) | Compone el PNG y lee los fotogramas de las animaciones para el GIF descargable |
 | [`recursos/gifs-1111.js`](../recursos/gifs-1111.js) | Trece animaciones WebP y sus imágenes fijas, compartidas con Postales |
 | [`recursos/imagen-local.js`](../recursos/imagen-local.js) | Carga y ajuste de fotos en el navegador, compartidos con Postales |
-| [`assets/pink-palmeras.webp`](../assets/pink-palmeras.webp) | Foto de Lenay de la muestra del editor y de la portada |
+| [`assets/decora-lenay-deja-vu.webp`](../assets/decora-lenay-deja-vu.webp) | Miniatura de «deja vu» recortada a 960 × 720 para la muestra en portada y la foto inicial del editor. [Videoclip](https://www.youtube.com/watch?v=inDd7he_A4Q) · [Miniatura original](https://i.ytimg.com/vi/inDd7he_A4Q/maxresdefault.jpg) |
 | [`index.html`](../index.html), [`styles.css`](../styles.css) y [`sitemap.xml`](../sitemap.xml) | Acceso al editor desde la portada e inclusión de su URL |
 
 El GIF descargable se codifica con `gifenc` 1.0.3. El módulo y su licencia MIT están en [`decora/vendor/`](../decora/vendor/). El editor carga el codificador al pedir la descarga animada. Cada bloque `ANMF` de los WebP de 11:11 se recompone con la posición y duración que indica el archivo. En el GIF final, el primer fotograma contiene toda la composición y los siguientes actualizan solo los píxeles que cambian. [gifenc](https://www.npmjs.com/package/gifenc/v/1.0.3) · [Especificación del contenedor WebP](https://developers.google.com/speed/webp/docs/riff_container)

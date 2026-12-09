@@ -32,7 +32,7 @@ export const cities = {
     detail: '#739a89',
     code: 'BCN',
     artwork: '../assets/postal-barcelona-1111.webp',
-    scene: '../assets/pink-palmeras.webp',
+    scene: '../assets/postal-barcelona-cafe.webp',
   },
 };
 

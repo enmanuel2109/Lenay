@@ -82,7 +82,7 @@ También se tuvieron como referencias los perfiles facilitados por Enmanuel sobr
 | `assets/miami.webp` | [miami](https://www.youtube.com/watch?v=me9K9opFQrU) | [YouTube](https://i.ytimg.com/vi/me9K9opFQrU/maxresdefault.jpg) |
 | `assets/heavy.webp` | [heavy](https://www.youtube.com/watch?v=zb3QswJ-WQ8) | [YouTube](https://i.ytimg.com/vi/zb3QswJ-WQ8/maxresdefault.jpg) |
 
-Las tarjetas usan miniaturas WebP de 640 × 360 píxeles. La reproducción de esos vídeos se hace en YouTube.
+Las tarjetas usan miniaturas WebP de 640 × 360 píxeles. La reproducción de esos vídeos se hace en YouTube. Las muestras de los editores usan el retrato con café y la miniatura de «deja vu». [Postales](POSTALES-11-11.md#diseño-y-archivos) · [Decora tu foto](DECORA-1111.md#archivos)
 
 ### Tienda, portada y stickers
 
