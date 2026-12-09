@@ -1,4 +1,6 @@
-import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=a1b09f8d7156';
+import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=177f95991e60';
+import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
+import { readPhoto } from '../recursos/imagen-local.js?v=1877ebad6a15';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
 const byId = id => document.getElementById(id);
@@ -26,28 +28,6 @@ const panels = [...editor.querySelectorAll('[data-panel]')];
 const steps = [...editor.querySelectorAll('.postcard-steps li')];
 const musicLinks = [...editor.querySelectorAll('.postcard-service')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const photoFormats = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
-
-const gifs = [
-  ['palmera', 'Palmera'],
-  ['estrella-fugaz', 'Estrella fugaz'],
-  ['iguana', 'Iguana'],
-  ['disco-concha', 'Disco Concha'],
-  ['gato', 'Gato'],
-  ['saturno', 'Saturno'],
-  ['lenay', 'Lenay'],
-  ['camioneta', 'Camioneta'],
-  ['caracola', 'Caracola'],
-  ['flor-rubra', 'Flor rubra'],
-  ['hamaca', 'Hamaca'],
-  ['iguana-dibujo', 'Iguana dibujada'],
-  ['mango', 'Mango'],
-].map(([id, name]) => ({
-  id,
-  name,
-  poster: `../assets/gifs/${id}-imagen.webp`,
-  source: `../assets/gifs/${id}.webp`,
-}));
 
 const defaultSelection = () => gifs.slice(0, 2);
 const designs = new Map();
@@ -141,22 +121,6 @@ function changeCity(nextCity) {
   return cityReady;
 }
 
-async function loadPersonalPhoto(file) {
-  if (file.type && !photoFormats.has(file.type)) throw new Error('Formato de foto incompatible.');
-  const url = URL.createObjectURL(file);
-  try {
-    const image = await loadImage(url);
-    const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
-    const photo = document.createElement('canvas');
-    photo.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    photo.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    photo.getContext('2d').drawImage(image, 0, 0, photo.width, photo.height);
-    return photo;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 function changePhoto() {
   const [file] = photoInput.files;
   photoInput.value = '';
@@ -165,7 +129,7 @@ function changePhoto() {
   const revision = ++photoRevision;
   showSide('cover');
   photoStatus.textContent = 'Preparando tu foto…';
-  photoReady = loadPersonalPhoto(file).then(photo => {
+  photoReady = readPhoto(file, 1400).then(photo => {
     if (revision !== photoRevision) return;
     personalPhoto = photo;
     restorePhotoButton.hidden = false;

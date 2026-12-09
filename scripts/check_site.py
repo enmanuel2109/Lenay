@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE_ASSETS = {
     "index.html": ("styles.css", "gifs.js"),
     "postales/index.html": ("styles.css", "postales/postales.css", "postales/editor.js"),
+    "decora/index.html": ("styles.css", "decora/decora.css", "decora/editor.js"),
 }
 
 

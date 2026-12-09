@@ -1,0 +1,20 @@
+export const gifs = [
+  ['palmera', 'Palmera'],
+  ['estrella-fugaz', 'Estrella fugaz'],
+  ['iguana', 'Iguana'],
+  ['disco-concha', 'Disco Concha'],
+  ['gato', 'Gato'],
+  ['saturno', 'Saturno'],
+  ['lenay', 'Lenay'],
+  ['camioneta', 'Camioneta'],
+  ['caracola', 'Caracola'],
+  ['flor-rubra', 'Flor rubra'],
+  ['hamaca', 'Hamaca'],
+  ['iguana-dibujo', 'Iguana dibujada'],
+  ['mango', 'Mango'],
+].map(([id, name]) => ({
+  id,
+  name,
+  poster: new URL(`../assets/gifs/${id}-imagen.webp`, import.meta.url).href,
+  source: new URL(`../assets/gifs/${id}.webp`, import.meta.url).href,
+}));

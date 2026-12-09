@@ -300,6 +300,22 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .postcard-invite h2 { font-size: clamp(1.85rem, 3.8vw, 3.25rem); }
 .postcard-invite p { max-width: 32ch; margin-top: .48rem; color: var(--muted); }
 .postcard-invite .button { margin-top: .95rem; }
+.decorate-invite { border-color: var(--store-border); background: var(--pastel-mint); }
+.decorate-sample {
+  position: relative;
+  width: min(91%, 19.5rem);
+  margin: .5rem auto;
+  padding: .5rem .5rem .95rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: .2rem .35rem .7rem #41715a2b;
+  transform: rotate(-3deg);
+}
+.decorate-sample-photo { width: 100%; aspect-ratio: 1.4; object-fit: cover; object-position: center 38%; }
+.decorate-sample-star, .decorate-sample-shell, .decorate-sample-palm { position: absolute; width: 31%; }
+.decorate-sample-star { top: -12%; right: -9%; transform: rotate(12deg); }
+.decorate-sample-shell { bottom: -7%; left: -9%; transform: rotate(-8deg); }
+.decorate-sample-palm { bottom: -7%; right: -8%; transform: rotate(8deg); }
 @media (max-width: 42rem) {
   .postcard-invite { grid-template-columns: minmax(0, 1fr); }
 }

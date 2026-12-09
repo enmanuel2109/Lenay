@@ -233,9 +233,4 @@ export function drawStickers(canvas, images) {
   });
 }
 
-export async function loadImage(source) {
-  const image = new Image();
-  image.src = source;
-  await image.decode();
-  return image;
-}
+export { loadImage } from '../recursos/imagen-local.js?v=1877ebad6a15';

@@ -1,0 +1,31 @@
+# Decora tu foto
+
+La portada muestra un ejemplo con la foto de Lenay y un acceso al editor, junto a las postales. La persona puede experimentar con la foto de ejemplo o elegir una propia. [Editor publicado](https://enmanuel2109.github.io/Lenay/decora/)
+
+## Qué se estudió en Bedazzle
+
+Se revisaron el catálogo, la captura móvil de Enmanuel, la pantalla de entrada y el HTML, CSS y JavaScript públicos del editor. La referencia presenta la foto y una bandeja desplazable de joyas dentro de un marco rosa. El código coloca adornos al arrastrarlos desde la bandeja, permite seleccionar los que ya están en la foto y ofrece zoom del 100 al 300 % con botones, deslizador y gesto de pinza. El botón de papelera elimina la selección. Los otros botones limpian los adornos, cambian la foto y descargan un PNG compuesto en un lienzo. [Bedazzle](https://bedazzle.littleweb.world/) · [Little Web World](https://www.littleweb.world/)
+
+En Lenay, la foto y los controles usan el fondo de papel, Fraunces para los títulos, Inter para los controles y los botones pastel de la portada. El panel de GIFs queda al lado de la foto en escritorio y debajo en pantallas estrechas. La colección de 11:11 sustituye las joyas de la referencia. La rotación, el orden de capas, deshacer y la descarga animada son opciones del editor de Lenay.
+
+## Uso del editor
+
+- **Foto.** JPG, PNG, WebP o AVIF. La primera foto propia empieza con el lienzo libre de los GIFs de ejemplo. Cambiar una foto propia por otra conserva los GIFs colocados y reinicia el zoom. La foto y las ediciones se procesan en el navegador.
+- **GIFs.** Toca uno para añadirlo o arrástralo desde la bandeja con el ratón. Después puedes moverlo sobre la foto, cambiar su tamaño y giro, traerlo al frente, quitarlo, limpiar todos los adornos y deshacer los cambios.
+- **Zoom.** Usa los botones, el deslizador o la pinza con dos dedos. Puedes desplazar la foto al ampliarla. El tamaño de la descarga corresponde a la foto completa.
+- **Teclado.** Al enfocar un GIF colocado, las flechas lo mueven y Mayús amplía el desplazamiento. Supr o Retroceso quitan el GIF enfocado.
+- **Descarga.** El PNG incluye los GIFs como imágenes fijas y conserva hasta 2.400 píxeles en el lado mayor. El GIF animado conserva el movimiento, se reproduce en bucle y tiene un máximo de 600 píxeles en el lado mayor para controlar el peso del archivo.
+
+## Archivos
+
+| Archivo | Función |
+| --- | --- |
+| [`decora/index.html`](../decora/index.html) y [`decora.css`](../decora/decora.css) | Página, botones, controles y adaptación a pantallas estrechas |
+| [`decora/editor.js`](../decora/editor.js) | Foto, selección, capas, historial, zoom y descargas |
+| [`decora/exportar.js`](../decora/exportar.js) | Compone el PNG y lee los fotogramas de las animaciones para el GIF descargable |
+| [`recursos/gifs-1111.js`](../recursos/gifs-1111.js) | Trece animaciones WebP y sus imágenes fijas, compartidas con Postales |
+| [`recursos/imagen-local.js`](../recursos/imagen-local.js) | Carga y ajuste de fotos en el navegador, compartidos con Postales |
+| [`assets/pink-palmeras.webp`](../assets/pink-palmeras.webp) | Foto de Lenay de la muestra del editor y de la portada |
+| [`index.html`](../index.html), [`styles.css`](../styles.css) y [`sitemap.xml`](../sitemap.xml) | Acceso al editor desde la portada e inclusión de su URL |
+
+El GIF descargable se codifica con `gifenc` 1.0.3. El módulo y su licencia MIT están en [`decora/vendor/`](../decora/vendor/). El editor carga el codificador al pedir la descarga animada. Para usar los recursos de 11:11 en esa descarga, cada bloque `ANMF` del WebP se vuelve a componer con la posición y duración que indica el archivo. [gifenc](https://www.npmjs.com/package/gifenc/v/1.0.3) · [Especificación del contenedor WebP](https://developers.google.com/speed/webp/docs/riff_container)

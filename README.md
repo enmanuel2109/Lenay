@@ -1,11 +1,12 @@
 # Lenay
 
-Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp y acceso a la tienda oficial.
+Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp, postales, un editor de fotos y acceso a la tienda oficial.
 
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 - [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
 - [Editor de postales 11:11 y análisis de Digital Postcard](docs/POSTALES-11-11.md)
+- [Editor de fotos 11:11 y análisis de Bedazzle](docs/DECORA-1111.md)
 
 ## Trabajar en local
 
@@ -15,7 +16,7 @@ Abre `index.html` o sirve el proyecto desde la raíz con Python.
 python3 -m http.server 8000
 ```
 
-Abre [localhost:8000](http://localhost:8000/) para la portada o [localhost:8000/postales/](http://localhost:8000/postales/) para el editor. El sitio usa HTML, CSS y JavaScript sin dependencias de compilación. El reproductor de Spotify y los enlaces externos requieren conexión.
+La portada y los editores están en [localhost:8000](http://localhost:8000/), [Postales](http://localhost:8000/postales/) y [Decora tu foto](http://localhost:8000/decora/). El sitio usa HTML, CSS y JavaScript sin dependencias de compilación. El reproductor de Spotify y los enlaces externos requieren conexión.
 
 | Archivo | Qué contiene |
 | --- | --- |
@@ -23,13 +24,15 @@ Abre [localhost:8000](http://localhost:8000/) para la portada o [localhost:8000/
 | [styles.css](styles.css) | Paleta, tipografía, fondo de palmeras y estilos para móvil, tableta y escritorio |
 | [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
-| [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y el editor |
+| [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
+| [recursos/](recursos/) | Catálogo de GIFs y carga de fotos compartidos por los editores |
+| [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y los editores |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
 | [scripts/check_site.py](scripts/check_site.py) | Comprobación de rutas locales, destinos de navegación y versiones de recursos |
 
 ## Comprobar y publicar
 
-Si editas los estilos o el script, calcula sus nuevas versiones con `git hash-object styles.css gifs.js`. Pon los primeros doce caracteres de cada resultado en el parámetro `v` de su referencia en `index.html`. Así el navegador solicita la versión que va con el HTML publicado.
+Cuando edites una hoja de estilo o un módulo con parámetro `v`, calcula su versión con `git hash-object` y pon los primeros doce caracteres en las referencias que lo cargan. Empieza por los recursos compartidos y sigue con sus módulos y páginas para que el navegador cargue las versiones correspondientes al sitio publicado.
 
 ```sh
 python3 scripts/check_site.py
