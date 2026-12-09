@@ -28,7 +28,7 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
 | [cuarto/](cuarto/) | Habitación de Copito, escritorio y archivo de Lenay |
-| [juego/](juego/) | Plataformas en Phaser, ilustraciones animadas y tres cintas que se abren en el cuarto |
+| [juego/](juego/) | Plataformas en Phaser, ilustraciones animadas y cinco cintas que se abren en el cuarto |
 | [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y progreso de Copito |
 | [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y los editores |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |

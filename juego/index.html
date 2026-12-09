@@ -2,22 +2,22 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Copito y la otra cara de las 11:11 | Lenay</title>
-  <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera tres cintas que podrás abrir en el cuarto de Lenay.">
+  <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera cinco cintas que podrás abrir en el cuarto de Lenay.">
   <meta name="theme-color" content="#fcf8ee">
   <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/juego/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Copito y la otra cara de las 11:11">
-  <meta property="og:description" content="Un gato negro, dos ciudades y tres cintas perdidas a las 11:11.">
+  <meta property="og:description" content="Un gato negro, dos ciudades y cinco cintas perdidas a las 11:11.">
   <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/juego/">
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=7f9236d1b2ce">
-  <link rel="stylesheet" href="juego.css?v=da651f2ea782">
+  <link rel="stylesheet" href="juego.css?v=a074f8097300">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=a98f482103b6"></script>
+  <script type="module" src="juego.js?v=9680a5fe1db6"></script>
 </head>
 <body>
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -36,6 +36,12 @@
           <button type="button" class="game-tool" id="sound" aria-pressed="false" aria-label="Activar sonido">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
           </button>
+          <button type="button" class="game-tool" id="fullscreen" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path class="expand-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+              <path class="exit-icon" d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/>
+            </svg>
+          </button>
           <button type="button" class="game-tool" id="pause" aria-label="Pausar partida" disabled>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5H6v14h3zm9 0h-3v14h3z"/></svg>
           </button>
@@ -46,8 +52,17 @@
         <div class="game-hud" id="hud" hidden>
           <span id="city-name">Miami</span>
           <span><span class="game-tape-icon" aria-hidden="true">▣</span> <span id="tape-status">Busca la cinta</span></span>
+          <span id="lives" class="game-lives" aria-label="7 vidas"><span aria-hidden="true">♥</span> <span id="life-count" aria-hidden="true">7</span></span>
           <span aria-label="Estrellas"><span aria-hidden="true">✦</span> <span id="spark-score">0/3</span></span>
         </div>
+        <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" hidden>
+          <div class="game-movement">
+            <button type="button" class="game-key" data-control="left" aria-label="Mover a la izquierda"><span aria-hidden="true">←</span></button>
+            <button type="button" class="game-key" data-control="right" aria-label="Mover a la derecha"><span aria-hidden="true">→</span></button>
+          </div>
+          <button type="button" class="game-key game-jump" data-control="jump" aria-label="Saltar"><span aria-hidden="true">↑</span><span aria-hidden="true">Saltar</span></button>
+        </div>
+        <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
         <div class="game-overlay" id="overlay" aria-labelledby="overlay-title">
           <div class="game-note">
             <p class="note-clock" aria-hidden="true">11:11</p>
@@ -62,26 +77,16 @@
           </div>
         </div>
       </div>
-      <div class="game-controls" aria-label="Controles del juego">
-        <div class="game-movement">
-          <button type="button" class="game-key" data-control="left" aria-label="Mover a la izquierda" disabled><span aria-hidden="true">←</span></button>
-          <button type="button" class="game-key" data-control="right" aria-label="Mover a la derecha" disabled><span aria-hidden="true">→</span></button>
-        </div>
-        <div class="game-movement">
-          <button type="button" class="game-key game-jump" data-control="jump" disabled>Saltar <span aria-hidden="true">↑</span></button>
-          <button type="button" class="game-key game-shift" data-control="shift" disabled><span aria-hidden="true">11:11</span> <span>Cambiar ciudad</span></button>
-        </div>
-      </div>
       <p class="game-message" id="game-message" role="status">Usa los relojes para abrir camino entre las dos ciudades.</p>
     </div>
     <div class="game-below">
       <section aria-labelledby="chapters-title">
-        <h2 id="chapters-title">Las tres cintas</h2>
+        <h2 id="chapters-title">Las cinco cintas</h2>
         <ol class="chapter-list" id="chapter-list"></ol>
       </section>
       <aside class="game-help" aria-labelledby="controls-title">
         <h2 id="controls-title">Cómo jugar</h2>
-        <p>Recupera la cinta y busca la puerta. Las estrellas son opcionales.</p>
+        <p>Tienes siete vidas por nivel. Recupera la cinta y busca la puerta. Las estrellas son opcionales.</p>
         <dl>
           <div><dt>Mover a Copito</dt><dd><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></dd></div>
           <div><dt>Saltar</dt><dd><kbd>↑</kbd> o <kbd>Espacio</kbd></dd></div>

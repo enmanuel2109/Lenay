@@ -1,6 +1,6 @@
-import { chapters, cities } from './niveles.js?v=95dfcfbfcae0';
-import { createSound } from './sonido.js?v=19409a931d9d';
-import { readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=cc2ec9a28dc2';
+import { chapters, cities } from './niveles.js?v=98ffe139c935';
+import { createSound } from './sonido.js?v=96ecb62f641c';
+import { readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=2e6c39b6591a';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -14,11 +14,18 @@ const description = byId('overlay-body');
 const hud = byId('hud');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
+const fullscreenButton = byId('fullscreen');
+const touchControls = byId('touch-controls');
 const chapterList = byId('chapter-list');
 const shiftButton = document.querySelector('[data-control="shift"]');
 const controls = [...document.querySelectorAll('[data-control]')];
 const audio = createSound();
 const narrow = matchMedia('(max-width: 680px)');
+const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
+const outsideCabinet = [
+  ...[...cabinet.parentElement.children].filter(element => element !== cabinet),
+  ...[...document.body.children].filter(element => element !== cabinet.parentElement),
+];
 const keyboard = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'jump', Space: 'jump', KeyW: 'jump',
@@ -30,6 +37,52 @@ let index = 0;
 let state = 'loading';
 let scene;
 let game;
+let gameHeight;
+let autoPlay = false;
+let expanded = false;
+
+function sceneWidth() {
+  if (expanded && shortLandscape.matches) return 1170;
+  return narrow.matches ? 580 : 960;
+}
+
+function resizeGame() {
+  const width = sceneWidth();
+  cabinet.style.setProperty('--game-width', width);
+  if (game && game.scale.gameSize.width !== width) game.scale.setGameSize(width, gameHeight);
+}
+
+function syncFullscreen() {
+  const fallback = cabinet.classList.contains('is-expanded');
+  expanded = document.fullscreenElement === cabinet || fallback;
+  document.documentElement.classList.toggle('copito-expanded', expanded);
+  outsideCabinet.forEach(element => { element.inert = fallback; });
+  fullscreenButton.setAttribute('aria-pressed', String(expanded));
+  const label = expanded ? 'Salir de pantalla completa' : 'Pantalla completa';
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenButton.title = label;
+  resizeGame();
+}
+
+async function toggleFullscreen() {
+  clearInput();
+  if (document.fullscreenElement === cabinet) {
+    await document.exitFullscreen();
+    return;
+  }
+  if (cabinet.classList.contains('is-expanded')) {
+    cabinet.classList.remove('is-expanded');
+  } else {
+    try {
+      await cabinet.requestFullscreen({ navigationUI: 'hide' });
+      syncFullscreen();
+      return;
+    } catch {
+      cabinet.classList.add('is-expanded');
+    }
+  }
+  syncFullscreen();
+}
 
 function message(text) {
   const status = byId('game-message');
@@ -75,7 +128,8 @@ function showOverlay(title, text, action, { replay = false, tapes = false, focus
 function updateControls() {
   const playing = state === 'playing';
   pauseButton.disabled = !playing;
-  controls.forEach(button => { button.disabled = !playing; });
+  touchControls.hidden = !playing;
+  if (!playing) shiftButton.hidden = true;
 }
 
 function clearInput() {
@@ -105,6 +159,15 @@ function pause() {
   showOverlay('Pausa', 'Copito se queda aquí.', 'Continuar', { replay: true });
 }
 
+function gameOver() {
+  state = 'gameover';
+  updateControls();
+  audio.ambience(false);
+  clearInput();
+  message('Se acabaron las siete vidas.');
+  showOverlay('Se acabaron las vidas', 'Vuelve a empezar este nivel con siete vidas.', 'Reintentar nivel');
+}
+
 function finish(score) {
   const chapter = chapters[index];
   saveCopitoProgress(chapter.id, score);
@@ -116,13 +179,13 @@ function finish(score) {
   const last = index === chapters.length - 1;
   showOverlay(
     last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-    last ? 'Ya puedes abrir las tres cintas en el cuarto de Lenay.' : `«${chapter.name}» ya está en el cuarto. Estrellas de este recorrido: ${score}/3.`,
+    last ? 'Ya puedes abrir las cinco cintas en el cuarto de Lenay.' : `«${chapter.name}» ya está en el cuarto. Estrellas de este recorrido: ${score}/3.`,
     last ? '' : 'Siguiente cinta',
     { replay: true, tapes: true },
   );
 }
 
-function openChapter(position) {
+function openChapter(position, startNow = false) {
   const progress = readCopitoProgress();
   if (position > 0 && !Object.hasOwn(progress, chapters[position - 1].id)) return;
   clearInput();
@@ -130,9 +193,10 @@ function openChapter(position) {
   scene.setRunning(false);
   state = 'loading';
   index = position;
+  autoPlay = startNow;
   updateControls();
   scene.scene.restart({ index });
-  cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
 function use(action) {
@@ -165,13 +229,25 @@ const handlers = {
   },
   message,
   finish,
+  gameOver,
   error,
   city(city) {
     cabinet.dataset.city = city;
     byId('city-name').textContent = cities[city].name;
   },
-  nearClock(near) {
-    shiftButton.classList.toggle('is-ready', near);
+  clockPosition(point) {
+    if (!point) {
+      if (document.activeElement === shiftButton) screen.focus({ preventScroll: true });
+      shiftButton.hidden = true;
+      return;
+    }
+    shiftButton.style.setProperty('--clock-x', `${point.x}%`);
+    shiftButton.style.setProperty('--clock-y', `${point.y}%`);
+    shiftButton.hidden = false;
+  },
+  lives(lives) {
+    byId('life-count').textContent = lives;
+    byId('lives').setAttribute('aria-label', lives === 1 ? '1 vida' : `${lives} vidas`);
   },
   tape() {
     byId('tape-status').textContent = 'Cinta encontrada';
@@ -189,10 +265,14 @@ const handlers = {
     byId('tape-status').textContent = 'Busca la cinta';
     message('Usa los relojes para abrir camino entre las dos ciudades.');
     handlers.score(0);
-    handlers.nearClock(false);
+    handlers.lives(current.lives);
+    handlers.clockPosition(null);
     updateControls();
     renderChapters();
-    if (initial) {
+    if (autoPlay) {
+      autoPlay = false;
+      play();
+    } else if (initial) {
       primary.textContent = 'Jugar';
       primary.disabled = false;
     } else {
@@ -204,10 +284,15 @@ const handlers = {
 
 primary.addEventListener('click', () => {
   if (state === 'finished' && index + 1 < chapters.length) openChapter(index + 1);
+  else if (state === 'gameover') openChapter(index, true);
   else if (state === 'ready' || state === 'paused') play();
 });
 secondary.addEventListener('click', () => openChapter(index));
 pauseButton.addEventListener('click', pause);
+fullscreenButton.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreen);
+narrow.addEventListener('change', resizeGame);
+shortLandscape.addEventListener('change', resizeGame);
 soundButton.addEventListener('click', async () => {
   try {
     const enabled = await audio.toggle(state === 'playing');
@@ -246,6 +331,13 @@ for (const button of controls) {
 }
 
 window.addEventListener('keydown', event => {
+  if (event.code === 'Escape' && expanded) {
+    if (cabinet.classList.contains('is-expanded')) {
+      event.preventDefault();
+      toggleFullscreen();
+    }
+    return;
+  }
   const action = keyboard[event.code];
   if (!action || (state !== 'playing' && !(state === 'paused' && action === 'pause'))) return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
@@ -266,12 +358,14 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=6b15e42b87c0');
+    const { CopitoScene, height } = await import('./escena.js?v=81eae6bb98f3');
     const { Phaser } = window;
+    gameHeight = height;
+    resizeGame();
     game = new Phaser.Game({
       type: Phaser.CANVAS,
       parent: 'game-viewport',
-      width: narrow.matches ? 580 : 960,
+      width: sceneWidth(),
       height,
       scale: { mode: Phaser.Scale.FIT },
       physics: { default: 'arcade', arcade: { gravity: { y: 1300 }, fps: 60 } },
@@ -281,7 +375,6 @@ if (!window.Phaser) {
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       backgroundColor: '#f2bcaf',
     });
-    narrow.addEventListener('change', () => game.scale.setGameSize(narrow.matches ? 580 : 960, height));
   } catch {
     error('Recarga la página para volver a intentar.');
   }

@@ -1,5 +1,5 @@
-import { folders, personalFiles, copitoTapes } from './archivos.js?v=380947771bc1';
-import { readCopitoProgress } from '../recursos/cintas-copito.js?v=cc2ec9a28dc2';
+import { folders, personalFiles, copitoTapes } from './archivos.js?v=0701a0ffa94d';
+import { readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=2e6c39b6591a';
 
 const panels = new Map([
   ['room', document.getElementById('panel-room')],
@@ -19,7 +19,7 @@ const desktop = document.getElementById('desktop-folders');
 const progress = readCopitoProgress();
 const recovered = copitoTapes.filter(file => Object.hasOwn(progress, file.tape));
 const tapeFolder = {
-  id: 'cintas', title: 'Cintas de Copito', note: `${recovered.length} de 3 recuperadas`,
+  id: 'cintas', title: 'Cintas de Copito', note: `${recovered.length} de ${tapeIds.length} recuperadas`,
   icon: 'record', tone: 'mint', files: recovered,
 };
 const desktopFolders = recovered.length ? [...folders, tapeFolder] : folders;

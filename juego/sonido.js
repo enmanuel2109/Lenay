@@ -1,5 +1,6 @@
 // Melodías originales generadas por el navegador. El sonido se activa desde el altavoz.
 const effects = {
+  fall: [[312, 0, .13], [234, .09, .18]],
   jump: [[330, 0, .07], [495, .035, .09]],
   shift: [[440, 0, .22], [554.37, .1, .27], [659.26, .19, .45]],
   spark: [[783.99, 0, .19], [1046.5, .075, .27]],

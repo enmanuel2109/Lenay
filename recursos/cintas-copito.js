@@ -1,5 +1,5 @@
 const key = 'lenay.copito.cintas';
-export const tapeIds = ['ventana', 'toldo', 'minuto'];
+export const tapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
 const session = {};
 
 export function readCopitoProgress() {

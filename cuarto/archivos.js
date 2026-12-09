@@ -130,4 +130,20 @@ export const copitoTapes = [
     media: { type: 'image', src: '../assets/cuarto-copito-672.webp', alt: 'Copito descansando en la alfombra del cuarto de Lenay', width: 672, height: 448 },
     links: [{ label: 'Escuchar 11:11', href: 'https://ffm.to/lenay_11' }],
   },
+  {
+    tape: 'marea',
+    id: 'cinta-marea',
+    title: 'Cuando sube la marea',
+    format: 'Nota',
+    text: 'Las tablas del muelle nunca estaban quietas. Copito se quedaba en la orilla hasta que una llegaba lo bastante cerca como para apoyar las patas.',
+    media: { type: 'image', src: '../assets/gifs/disco-concha-imagen.webp', alt: 'Una concha dibujada con una bola de discoteca en el centro', width: 192, height: 192, compact: true },
+  },
+  {
+    tape: 'doce',
+    id: 'cinta-doce',
+    title: 'Antes de las doce',
+    format: 'Dedicatoria',
+    text: 'Al darle la vuelta a la última cinta, el reloj volvió a andar. Copito se acurrucó junto al escritorio. Todavía daba el sol en ese rincón.',
+    links: [{ label: 'Escuchar 11:11', href: 'https://ffm.to/lenay_11' }],
+  },
 ];

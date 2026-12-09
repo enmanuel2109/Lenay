@@ -1,11 +1,15 @@
-import { chapters, cities } from './niveles.js?v=95dfcfbfcae0';
+import { chapters, cities } from './niveles.js?v=98ffe139c935';
 
 const Phaser = window.Phaser;
 export const height = 520;
+export const startingLives = 7;
 const speed = 264;
 const jumpSpeed = 560;
 const catWidth = 52;
 const catHeight = 32;
+const spawn = [89, 440];
+const crumbleDelay = 690;
+const rebuildDelay = 2200;
 
 function star(graphics, x, y, radius) {
   graphics.beginPath();
@@ -29,7 +33,8 @@ export class CopitoScene extends Phaser.Scene {
   init({ index = 0 }) {
     this.level = chapters[index];
     this.city = this.level.city;
-    this.checkpoint = [89, 440];
+    this.checkpoint = spawn;
+    this.lives = startingLives;
     this.tapeTaken = false;
     this.score = 0;
     this.clock = null;
@@ -73,7 +78,10 @@ export class CopitoScene extends Phaser.Scene {
     this.scale.on('resize', this.resizeScenery, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.resizeScenery, this));
     this.platforms = this.physics.add.staticGroup();
+    this.ferries = this.physics.add.group({ allowGravity: false, immovable: true, frictionX: 1 });
     this.surfaces = this.level.platforms.map(data => this.buildPlatform(...data));
+    this.moving = this.surfaces.filter(platform => platform.travel);
+    this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
     this.door = this.buildDoor(...this.level.exit);
     this.sparks = this.level.sparks.map(([x, y]) => this.buildSpark(x, y));
@@ -84,6 +92,7 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.existing(this.cat);
     this.cat.body.setCollideWorldBounds(true);
     this.physics.add.collider(this.cat, this.platforms);
+    this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
     this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
     this.cameraTarget = { x, y: height / 2 };
@@ -107,16 +116,59 @@ export class CopitoScene extends Phaser.Scene {
     this.scenery.setX((this.scenery.displayWidth / 2) - travel * (.06 + progress * .72));
   }
 
-  buildPlatform(x, y, width, city) {
+  buildPlatform(x, y, width, city, { travel = 0, pace = 0, fragile = false } = {}) {
     const thickness = y >= 425 ? height - y + 5 : 20;
     const surface = this.add.rectangle(x + width / 2, y + thickness / 2, width, thickness).setVisible(false);
-    this.platforms.add(surface);
-    return { x, y, width, thickness, city, surface, art: this.add.graphics().setDepth(1) };
+    const group = travel ? this.ferries : this.platforms;
+    group.add(surface);
+    if (travel) {
+      const rail = this.add.graphics().setDepth(0);
+      rail.lineStyle(2, 0x56364b, .44);
+      rail.lineBetween(surface.x, y + 16, surface.x + travel, y + 16);
+      rail.fillStyle(0xffe6a3, .92).fillCircle(surface.x, y + 16, 5);
+      rail.fillCircle(surface.x + travel, y + 16, 5);
+    }
+    return {
+      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile,
+      crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1),
+    };
+  }
+
+  updateTerrain(delta, foot, grounded) {
+    for (const platform of this.moving) {
+      const { surface, x, width, travel, pace } = platform;
+      const position = surface.x - x - width / 2;
+      platform.art.x = position;
+      if (!surface.body.enable) continue;
+      if (position >= travel) platform.direction = -1;
+      else if (position <= 0) platform.direction = 1;
+      surface.body.setVelocityX(platform.direction * pace);
+    }
+
+    for (const platform of this.fragile) {
+      const { x, y, width, missing, crumbling } = platform;
+      if (missing > 0) {
+        platform.missing = Math.max(0, missing - delta);
+        if (!platform.missing) this.paintPlatform(platform);
+      } else if (crumbling > 0) {
+        platform.crumbling = Math.max(0, crumbling - delta);
+        if (!platform.crumbling) {
+          platform.missing = rebuildDelay;
+          this.paintPlatform(platform);
+        }
+      } else if (
+        platform.surface.body.enable && grounded && Math.abs(foot - y) < 2 &&
+        this.cat.x + catWidth / 2 > x && this.cat.x - catWidth / 2 < x + width
+      ) {
+        platform.crumbling = crumbleDelay;
+        this.paintPlatform(platform);
+      }
+    }
   }
 
   paintPlatform(platform) {
     const { city, x, y, width, thickness, art, surface } = platform;
-    const active = !city || city === this.city;
+    const active = (!city || city === this.city) && !platform.missing;
     surface.body.enable = active;
     const palette = cities[city ?? this.city];
     art.clear();
@@ -137,6 +189,17 @@ export class CopitoScene extends Phaser.Scene {
     art.lineStyle(1, palette.edge, .32);
     for (let mark = x + 10; mark < x + width - 6; mark += 15) {
       art.lineBetween(mark, y + 10, mark - 4, y + 16);
+    }
+    if (platform.fragile) {
+      art.lineStyle(2, platform.crumbling ? 0xffe19a : palette.ink, .95);
+      for (let mark = x + 23; mark < x + width - 8; mark += 30) {
+        art.beginPath();
+        art.moveTo(mark, y + 4);
+        art.lineTo(mark - 5, y + 10);
+        art.lineTo(mark + 1, y + 13);
+        art.lineTo(mark - 3, y + thickness - 2);
+        art.strokePath();
+      }
     }
     if (!city) {
       art.fillStyle(0xfff3cf, .85);
@@ -167,7 +230,7 @@ export class CopitoScene extends Phaser.Scene {
     art.fillStyle(0x87516d).fillCircle(x, y - 52, 2.7);
     art.lineStyle(2, 0x87516d).lineBetween(x, y - 52, x - 7, y - 62);
     art.lineBetween(x, y - 52, x + 5, y - 65);
-    label.setY(y - 29).setAlpha(near ? 1 : .92);
+    label.setY(y - 29).setVisible(!near);
   }
 
   buildDoor(x, y) {
@@ -257,6 +320,18 @@ export class CopitoScene extends Phaser.Scene {
     this.handlers.sound('shift');
   }
 
+  loseLife() {
+    this.lives -= 1;
+    this.handlers.lives(this.lives);
+    this.handlers.sound('fall');
+    if (!this.lives) {
+      this.setRunning(false);
+      this.handlers.gameOver();
+      return;
+    }
+    this.respawn();
+  }
+
   respawn() {
     const [x, y] = this.checkpoint;
     this.cat.body.reset(x, y - catHeight / 2 - 1);
@@ -264,7 +339,13 @@ export class CopitoScene extends Phaser.Scene {
     this.cameras.main.centerOn(x, height / 2);
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
-    this.handlers.message(x === 89 ? 'De vuelta al punto de partida.' : 'De vuelta al último reloj.');
+    for (const platform of this.fragile) {
+      platform.crumbling = 0;
+      platform.missing = 0;
+      this.paintPlatform(platform);
+    }
+    const place = this.checkpoint === spawn ? 'al inicio' : 'al último reloj';
+    this.handlers.message(`Vuelves ${place}. ${this.lives === 1 ? 'Te queda una vida.' : `Te quedan ${this.lives} vidas.`}`);
   }
 
   collect(item) {
@@ -272,7 +353,7 @@ export class CopitoScene extends Phaser.Scene {
     item.art.destroy();
   }
 
-  update(time) {
+  update(time, delta) {
     if (!this.running) return;
     const { cat, handlers } = this;
     const { body } = cat;
@@ -288,8 +369,12 @@ export class CopitoScene extends Phaser.Scene {
       handlers.sound('jump');
     }
 
-    if (cat.y > height + 95) this.respawn();
+    if (cat.y > height + 95) {
+      this.loseLife();
+      return;
+    }
     const foot = cat.y + catHeight / 2;
+    this.updateTerrain(delta, foot, grounded);
     this.cameraTarget.x = cat.x;
     this.moveScenery();
     this.paws.setPosition(cat.x, foot).setVisible(grounded);
@@ -304,20 +389,24 @@ export class CopitoScene extends Phaser.Scene {
 
     const clock = grounded
       ? this.clocks.find(item => Math.abs(cat.x - item.x) < 48 && Math.abs(foot - item.y) < 16)
-      : undefined;
+      : null;
     if (clock !== this.clock) {
       if (this.clock) this.paintClock(this.clock, false);
       this.clock = clock;
-      handlers.nearClock(Boolean(clock));
       if (clock) {
         this.paintClock(clock, true);
         if (clock.x !== this.checkpoint[0]) {
           this.checkpoint = [clock.x, clock.y];
-          handlers.message('Reloj guardado. Pulsa 11:11 o X para cambiar de ciudad.');
+          handlers.message('Toca el reloj 11:11 o pulsa X para cambiar de ciudad.');
         }
       }
     }
 
+    const camera = this.cameras.main;
+    handlers.clockPosition(clock && {
+      x: 100 * (clock.x + 82 - camera.scrollX) / camera.width,
+      y: 100 * (clock.y - 89) / camera.height,
+    });
     const overlaps = item => Math.abs(cat.x - item.art.x) < 39 && Math.abs(cat.y - item.art.y) < 36;
     this.sparks = this.sparks.filter(spark => {
       if (!overlaps(spark)) return true;

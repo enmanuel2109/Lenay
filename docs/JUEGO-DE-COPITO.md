@@ -8,9 +8,13 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | --- | --- | --- |
 | La cinta de la ventana | Aprende a saltar y a usar los relojes en un primer cruce de Miami a Barcelona | El paseo ilustrado de Miami y su visualizer |
 | Debajo del toldo | Sales de Barcelona y usas varios relojes para subir hacia la segunda cinta | El paseo ilustrado de Barcelona y su visualizer |
-| Un minuto más | Encadena subidas y bajadas en las dos ciudades antes de volver al cuarto | Una dedicatoria a Copito y el enlace de 11:11 |
+| Un minuto más | Encadena subidas y bajadas en las dos ciudades | Una dedicatoria a Copito y el enlace de 11:11 |
+| Cuando sube la marea | Espera a que las plataformas móviles alcancen cada orilla antes de saltar | Una nota del muelle y el dibujo Disco Concha |
+| Antes de las doce | Combina las plataformas móviles con balcones que ceden poco después de pisarlos | La última cinta y el enlace de 11:11 |
 
-En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. Los botones de pantalla admiten pulsar a la vez una dirección y el salto. Al caer se vuelve al último reloj alcanzado y se conservan las estrellas y la cinta de esa partida. Los niveles se abren en orden y se pueden repetir para mejorar el número de estrellas.
+En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. En pantallas táctiles, las flechas quedan abajo a la izquierda y el salto abajo a la derecha. Cuando Copito está al alcance de un reloj, aparece sobre él el botón 11:11. El botón de pantalla completa amplía el juego en vertical u horizontal. Los botones admiten pulsar a la vez una dirección y el salto.
+
+Cada nivel empieza con siete vidas. Al caer se gasta una vida y se vuelve al último reloj alcanzado con la cinta y las estrellas de esa partida. La séptima caída reinicia el intento completo al tocar «Reintentar nivel». Las cintas ya recuperadas y sus puntuaciones permanecen guardadas. Los niveles se abren en orden y se pueden repetir para mejorar el número de estrellas.
 
 ## Referencias y archivos
 
@@ -25,7 +29,7 @@ En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para 
 ## Mantenimiento
 
 - `juego/index.html` y `juego/juego.css` definen la interfaz y los controles. `juego/juego.js` inicia Phaser y conecta los botones, el teclado y el selector de recorridos.
-- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad]`. Omite la ciudad para una plataforma compartida. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
+- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad, opciones]`. Omite la ciudad para una plataforma compartida. Usa `{ travel, pace }` para el desplazamiento horizontal y su velocidad, o `{ fragile: true }` para un balcón que se recompone tras unos segundos. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
 - `recursos/cintas-copito.js` usa `localStorage` con la clave `lenay.copito.cintas` y guarda la mejor puntuación de cada cinta. El cuarto consulta esa misma clave al abrirse. Si el navegador bloquea el almacenamiento, el progreso se conserva mientras siga abierta la partida.
 - `cuarto/archivos.js` contiene los textos, medios y enlaces de las cintas. Para incorporar material de rodaje cuando esté disponible, actualiza la entrada con el identificador de su cinta. El cuarto admite imágenes, vídeo y audio.
-- Sirve el repositorio desde la raíz con `python3 -m http.server 8000` y abre [el juego local](http://localhost:8000/juego/). Comprueba los saltos en ambas ciudades, los botones pulsados a la vez, la vuelta al reloj y los tres archivos en el escritorio. Cambia las versiones `?v=` de los archivos editados antes de publicar y ejecuta `python3 scripts/check_site.py`.
+- Sirve el repositorio desde la raíz con `python3 -m http.server 8000` y abre [el juego local](http://localhost:8000/juego/). Comprueba los saltos en ambas ciudades, los botones pulsados a la vez, la vuelta al reloj, la séptima caída y los cinco archivos en el escritorio. Cambia las versiones `?v=` de los archivos editados antes de publicar y ejecuta `python3 scripts/check_site.py`.

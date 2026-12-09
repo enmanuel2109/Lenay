@@ -14,6 +14,7 @@
 }
 .copito-main h1 span { color: #854565; white-space: nowrap; }
 .game-cabinet {
+  --game-width: 960;
   --city-ink: #6d3452;
   --city-paper: #fae3ed;
   --city-deck: #edd4e4;
@@ -28,7 +29,7 @@
   --city-paper: #e1f3ea;
   --city-deck: #d3e6db;
 }
-.game-toolbar, .game-controls, .game-tools, .game-movement {
+.game-toolbar, .game-tools, .game-movement {
   display: flex;
   align-items: center;
   gap: .45rem;
@@ -50,11 +51,12 @@
   width: 2.75rem;
 }
 .game-tool svg { width: 1.25rem; height: 1.25rem; }
-.game-tool[aria-pressed="false"] .audible, .game-tool[aria-pressed="true"] .muted { display: none; }
+.game-tool[aria-pressed="false"] :is(.audible, .exit-icon),
+.game-tool[aria-pressed="true"] :is(.muted, .expand-icon) { display: none; }
 .game-tool:disabled, .game-key:disabled { opacity: .46; cursor: default; }
 .game-screen {
   position: relative;
-  aspect-ratio: 960 / 520;
+  aspect-ratio: var(--game-width) / 520;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid #b88e9c;
@@ -82,6 +84,7 @@
   border-radius: 1.15rem;
 }
 .game-hud > span:first-child { background: var(--city-paper); }
+.game-hud .game-lives { color: #842d52; background: #ffe5ee; }
 .game-tape-icon { margin-right: .11em; }
 .game-overlay {
   position: absolute;
@@ -112,23 +115,73 @@
 .game-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
 .game-actions .button { min-height: 2.75rem; }
 .game-actions #secondary { background: var(--pastel-lilac); border-color: #cab8db; color: #513367; }
-.game-controls { justify-content: space-between; margin-top: .52rem; }
+.game-controls {
+  position: absolute;
+  inset: auto clamp(.43rem, 1.7vw, 1rem) clamp(.43rem, 1.7vw, 1rem);
+  display: none;
+  align-items: end;
+  justify-content: space-between;
+  pointer-events: none;
+}
 .game-key {
-  min-height: 2.85rem;
-  min-width: 2.85rem;
-  padding: .31rem .55rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: .3rem .46rem;
   white-space: nowrap;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.game-controls .game-key {
+  pointer-events: auto;
+  border-color: #71405b9e;
+  border-radius: .75rem;
+  box-shadow: 0 .16rem .25rem #47203750;
+  background: #fff1f4d9;
+}
 .game-key[data-control="left"], .game-key[data-control="right"] { font-size: 1.35rem; }
-.game-jump { background: var(--pastel-peach); border-color: #dfb4a1; color: #713e35; }
-.game-shift { background: var(--city-paper); border-color: #b6a098; color: var(--city-ink); }
-.game-shift.is-ready { outline: 2px solid #a87b41; outline-offset: -3px; }
-.game-shift span:first-child { font: 700 .99rem/1 var(--display); letter-spacing: -.04em; }
-.game-key.is-held, .game-tool:active { background: var(--city-deck); box-shadow: inset 0 2px 3px #4d33412c; }
+.game-controls .game-jump {
+  display: grid;
+  place-content: center;
+  min-width: 3.46rem;
+  min-height: 3.46rem;
+  border-color: #946253;
+  border-radius: 50%;
+  color: #713e35;
+  background: #ffe8d9ed;
+  font-size: .64rem;
+  line-height: 1.02;
+}
+.game-jump span:first-child { font-size: 1.33rem; }
+.game-shift {
+  position: absolute;
+  z-index: 1;
+  left: clamp(1.7rem, var(--clock-x), calc(100% - 1.7rem));
+  top: max(3.2rem, var(--clock-y));
+  transform: translate(-50%, -50%);
+  min-width: 2.9rem;
+  min-height: 2.9rem;
+  border: 2px solid #986434;
+  border-radius: 50%;
+  color: #652e48;
+  background: #fff0bc;
+  box-shadow: 0 0 0 .29rem #fff0bc66, 0 .17rem .4rem #7136515c;
+  font: 720 .9rem/1 var(--display);
+}
+.game-shift::after {
+  position: absolute;
+  left: .02rem;
+  bottom: .1rem;
+  width: .48rem;
+  height: .48rem;
+  content: "";
+  background: inherit;
+  border: solid #986434;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-15deg);
+}
+.game-controls .game-key.is-held, .game-tool:active { background: var(--city-deck); box-shadow: inset 0 2px 3px #4d33412c; }
 .game-message { min-height: 2.25em; padding: .37rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.35; }
 .game-below { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.2rem, 4vw, 3.2rem); margin-top: clamp(1.75rem, 4vw, 3.1rem); }
 .game-below h2 { margin-bottom: .65rem; font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
@@ -161,12 +214,52 @@
 @media (max-width: 680px) {
   .copito-main { width: calc(100% - 1.2rem); }
   .game-header { min-height: 3.5rem; }
-  .game-screen { aspect-ratio: 580 / 520; }
+  .game-hud > span { padding-inline: .35rem; }
   .game-below { grid-template-columns: 1fr; }
   .game-tools { gap: .25rem; }
 }
+@media (any-pointer: coarse), (max-width: 680px) {
+  .game-controls { display: flex; }
+}
 @media (max-width: 360px) {
-  .game-key { min-width: 2.75rem; padding-inline: .33rem; font-size: .77rem; }
-  .game-controls, .game-movement { gap: .23rem; }
-  .game-shift span:first-child { display: none; }
+  .game-hud { inset-inline: .3rem; gap: .13rem; }
+  .game-hud > span { padding-inline: .25rem; }
+}
+
+html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
+.game-cabinet:is(:fullscreen, .is-expanded) {
+  --frame-margins: calc(6.4rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(.45rem, env(safe-area-inset-top)) max(.45rem, env(safe-area-inset-right))
+    max(.45rem, env(safe-area-inset-bottom)) max(.45rem, env(safe-area-inset-left));
+  border: 0;
+  box-shadow: none;
+  background: #3b263d;
+  color: #fff6ee;
+}
+.game-cabinet.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.game-cabinet:is(:fullscreen, .is-expanded) > * {
+  flex: 0 0 auto;
+  width: min(100%, calc((100vh - var(--frame-margins)) * var(--game-width) / 520));
+  width: min(100%, calc((100dvh - var(--frame-margins)) * var(--game-width) / 520));
+}
+.game-cabinet:is(:fullscreen, .is-expanded) .game-message {
+  color: #fff6ee;
+  max-height: 2.8rem;
+  overflow: auto;
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .game-cabinet:is(:fullscreen, .is-expanded) { --frame-margins: calc(5.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .game-cabinet:is(:fullscreen, .is-expanded) .game-toolbar { margin-bottom: .28rem; }
+  .game-cabinet:is(:fullscreen, .is-expanded) .game-message { min-height: 1.55rem; }
 }

@@ -9,7 +9,7 @@ export const cities = {
   },
 };
 
-// Cada plataforma indica izquierda, altura, anchura y, si cambia entre ciudades, cuál la contiene.
+// Plataformas [x, y, anchura, ciudad, opciones]. Sin ciudad son compartidas.
 export const chapters = [
   {
     id: 'ventana',
@@ -48,7 +48,7 @@ export const chapters = [
   {
     id: 'minuto',
     name: 'Un minuto más',
-    intro: 'La última cinta tiene el lado B en blanco. O eso parecía.',
+    intro: 'Esta cinta tiene el lado B en blanco. O eso parecía.',
     width: 2410,
     city: 'miami',
     platforms: [
@@ -63,5 +63,50 @@ export const chapters = [
     sparks: [[414, 246], [850, 303], [1903, 188]],
     tape: [1453, 139],
     exit: [2350, 440],
+  },
+  {
+    id: 'marea',
+    name: 'Cuando sube la marea',
+    intro: 'Las plataformas flotantes van y vienen. Espera a que se acerquen para cruzar.',
+    width: 2715,
+    city: 'barcelona',
+    platforms: [
+      [0, 440, 210], [234, 361, 110, 'barcelona'], [364, 284, 138],
+      [558, 261, 96, 'miami', { travel: 157, pace: 108 }], [846, 223, 105, 'miami'],
+      [984, 286, 130], [1139, 215, 97, 'barcelona'], [1260, 150, 104, 'barcelona'],
+      [1392, 220, 135], [1604, 272, 95, 'miami', { travel: 175, pace: 119 }],
+      [1900, 218, 102, 'miami'], [2027, 287, 146], [2205, 358, 111, 'barcelona'],
+      [2350, 398, 113, 'barcelona'], [2508, 440, 207],
+    ],
+    clocks: [[431, 284], [1049, 286], [1456, 220], [2098, 287]],
+    sparks: [[287, 316], [1314, 105], [2262, 314]],
+    tape: [1952, 174],
+    exit: [2637, 440],
+  },
+  {
+    id: 'doce',
+    name: 'Antes de las doce',
+    intro: 'Mira dónde caes. Los balcones agrietados ceden si Copito se queda demasiado tiempo.',
+    width: 3240,
+    city: 'miami',
+    platforms: [
+      [0, 440, 200], [228, 350, 91, 'miami', { fragile: true }],
+      [356, 259, 84, 'miami', { fragile: true }], [474, 177, 127],
+      [635, 246, 78, 'barcelona', { fragile: true }],
+      [758, 303, 88, 'barcelona', { fragile: true }], [882, 368, 120],
+      [1050, 328, 85, 'miami', { travel: 147, pace: 143 }],
+      [1309, 246, 89, 'miami', { fragile: true }], [1434, 161, 125],
+      [1592, 237, 82, 'barcelona'],
+      [1758, 283, 88, 'barcelona', { travel: 90, pace: 148 }],
+      [1937, 203, 87, 'barcelona', { fragile: true }], [2037, 255, 130],
+      [2197, 173, 90, 'miami', { fragile: true }],
+      [2335, 239, 79, 'miami', { fragile: true }], [2465, 308, 125],
+      [2644, 358, 82, 'barcelona', { fragile: true }],
+      [2777, 419, 88, 'barcelona', { fragile: true }], [2930, 440, 310],
+    ],
+    clocks: [[539, 177], [944, 368], [1495, 161], [2100, 255], [2524, 308]],
+    sparks: [[395, 215], [1629, 192], [2819, 375]],
+    tape: [2243, 131],
+    exit: [3115, 440],
   },
 ];
