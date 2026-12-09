@@ -37,9 +37,9 @@ export const cities = {
 };
 
 export const slots = [
-  { x: 1021, y: 315, size: 139, angle: -12 },
-  { x: 806, y: 491, size: 149, angle: 12 },
-  { x: 1002, y: 505, size: 134, angle: 8 },
+  { x: 792, y: 190, size: 112, angle: -10 },
+  { x: 1080, y: 195, size: 108, angle: 8 },
+  { x: 1049, y: 491, size: 116, angle: 8 },
 ];
 
 const border = 28;
