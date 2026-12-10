@@ -28,6 +28,14 @@
   cursor: grab;
 }
 .decorate-viewport:active { cursor: grabbing; }
+.decorate-empty {
+  display: grid;
+  height: 100%;
+  padding: .6rem;
+  place-items: center;
+  color: var(--muted);
+  text-align: center;
+}
 .decorate-surface { position: absolute; overflow: hidden; background: var(--canvas); }
 .decorate-surface > img {
   width: 100%;

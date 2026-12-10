@@ -1,6 +1,6 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
 import { createSound } from './sonido.js?v=a9f3cf4f702f';
-import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=48bdc02227c4';
+import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=0d05a0fdefa6';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -104,6 +104,7 @@ function message(text) {
 
 function renderChapters() {
   const progress = readCopitoProgress();
+  const activeRun = readCopitoRun();
   const unlocked = hasUnlockedCopitoRoom(progress);
   roomReward.hidden = !unlocked;
   roomGoal.hidden = unlocked;
@@ -117,7 +118,7 @@ function renderChapters() {
     number.textContent = String(position + 1).padStart(2, '0');
     title.textContent = name;
     const locked = position > 0 && !Object.hasOwn(progress, chapters[position - 1].id);
-    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3` : 'Jugar';
+    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3` : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
     button.type = 'button';
     button.disabled = locked || state === 'loading' || state === 'error';
     if (position === index) button.setAttribute('aria-current', 'true');
@@ -215,9 +216,21 @@ function finish(score) {
   );
 }
 
-function openChapter(position, startNow = false) {
+function showCabinet() {
+  if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+function openChapter(position, { startNow = false, restart = false } = {}) {
+  if (state === 'loading' || state === 'error') return;
   const progress = readCopitoProgress();
   if (position > 0 && !Object.hasOwn(progress, chapters[position - 1].id)) return;
+  if (!restart && position === index && (state === 'ready' || state === 'playing' || state === 'paused')) {
+    showCabinet();
+    return;
+  }
+  const run = readCopitoRun();
+  const isSavedChapter = run?.chapter === chapters[position].id;
+  if (restart && isSavedChapter) saveCopitoRun(null);
   clearInput();
   audio.ambience(false);
   scene.setRunning(false);
@@ -225,8 +238,9 @@ function openChapter(position, startNow = false) {
   index = position;
   autoPlay = startNow;
   updateControls();
-  scene.scene.restart({ index });
-  if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  renderChapters();
+  scene.scene.restart({ index, resume: !restart && isSavedChapter ? run : null });
+  showCabinet();
 }
 
 function use(action) {
@@ -321,14 +335,13 @@ const handlers = {
     if (autoPlay) {
       autoPlay = false;
       play();
-    } else if (initial && savedChapter >= 0) {
-      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: true, focus: false });
+    } else if (current.resumed) {
+      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: true, focus: !initial });
     } else if (initial && index === 0) {
       primary.textContent = 'Jugar';
       primary.disabled = false;
     } else {
       const chapter = chapters[index];
-      if (!initial) current.saveRun();
       showOverlay(chapter.name, chapter.intro, 'Jugar');
     }
   },
@@ -336,10 +349,10 @@ const handlers = {
 
 primary.addEventListener('click', () => {
   if (state === 'finished' && index + 1 < chapters.length) openChapter(index + 1);
-  else if (state === 'gameover') openChapter(index, true);
+  else if (state === 'gameover') openChapter(index, { startNow: true, restart: true });
   else if (state === 'ready' || state === 'paused') play();
 });
-secondary.addEventListener('click', () => openChapter(index));
+secondary.addEventListener('click', () => openChapter(index, { restart: true }));
 pauseButton.addEventListener('click', pause);
 fullscreenButton.addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', syncFullscreen);
@@ -413,7 +426,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=750171776e0d');
+    const { CopitoScene, height } = await import('./escena.js?v=62eb20248334');
     const { Phaser } = window;
     gameHeight = height;
     resizeGame();

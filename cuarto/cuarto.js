@@ -1,18 +1,26 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=48bdc02227c4';
+import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=0d05a0fdefa6';
+import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=6e34496acb21';
 
 const progress = readCopitoProgress();
 const lock = document.getElementById('room-lock');
 const unlocked = hasUnlockedCopitoRoom(progress);
 
 if (unlocked) {
-  const [{ secrets }, { initRoomPlayer }] = await Promise.all([
-    import('./archivos.js?v=8a4a168fc96d'),
-    import('./reproductor.js?v=3b017def68e7'),
-  ]);
-  const template = document.getElementById('room-template');
-  document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
-  lock.hidden = true;
-  initRoom(secrets, initRoomPlayer());
+  try {
+    const [{ secrets }, { initRoomPlayer }] = await Promise.all([
+      import('./archivos.js?v=8a4a168fc96d'),
+      import('./reproductor.js?v=08f7eb4e0711'),
+    ]);
+    const template = document.getElementById('room-template');
+    document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
+    lock.hidden = true;
+    initRoom(secrets, initRoomPlayer());
+  } catch {
+    document.getElementById('room-content').replaceChildren();
+    lock.hidden = false;
+    document.getElementById('lock-title').textContent = 'El cuarto no pudo abrirse';
+    document.getElementById('lock-requirement').textContent = 'Tu progreso está guardado. Recarga la página para volver a intentar.';
+  }
 } else {
   const tapes = document.getElementById('lock-tapes');
   const indicator = document.getElementById('lock-progress');
@@ -35,7 +43,9 @@ window.addEventListener('pageshow', event => {
 function initRoom(secrets, player) {
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
-  const found = new Set();
+  const saved = ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, foundKey));
+  const found = new Set(saved.flatMap(ids => Array.isArray(ids) ? ids : [])
+    .filter(id => typeof id === 'string' && Object.hasOwn(secrets, id)));
   const objects = [...document.querySelectorAll('.room-object')];
   const indicator = document.getElementById('room-progress');
   const hint = document.getElementById('hint-dialog');
@@ -45,17 +55,6 @@ function initRoom(secrets, player) {
   const clue = document.getElementById('secret-clue');
   const icon = document.getElementById('secret-icon');
   let opener;
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(foundKey));
-    if (Array.isArray(saved)) {
-      for (const id of saved) {
-        if (typeof id === 'string' && Object.hasOwn(secrets, id)) found.add(id);
-      }
-    }
-  } catch {
-    // Los descubrimientos siguen funcionando si el navegador bloquea el almacenamiento.
-  }
 
   function renderDiscovery() {
     indicator.textContent = `${found.size} de ${objects.length} secretos`;
@@ -73,7 +72,8 @@ function initRoom(secrets, player) {
     dialog.showModal();
     player.open(id);
     found.add(id);
-    try { localStorage.setItem(foundKey, JSON.stringify([...found])); } catch {}
+    const discovery = JSON.stringify([...found]);
+    if (!writeStored('localStorage', foundKey, discovery)) writeStored('sessionStorage', foundKey, discovery);
     renderDiscovery();
   }
 
@@ -84,11 +84,9 @@ function initRoom(secrets, player) {
   });
   hintButton.addEventListener('click', () => hint.showModal());
   hint.addEventListener('close', () => {
-    try { sessionStorage.setItem(hintKey, 'seen'); } catch {}
+    writeStored('sessionStorage', hintKey, 'seen');
     hintButton.focus({ preventScroll: true });
   });
   renderDiscovery();
-  let showHint = true;
-  try { showHint = !sessionStorage.getItem(hintKey); } catch {}
-  if (showHint) hint.showModal();
+  if (!readStored('sessionStorage', hintKey)) hint.showModal();
 }

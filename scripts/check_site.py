@@ -1,99 +1,149 @@
-"""Comprueba rutas y versiones de recursos para GitHub Pages."""
+"""Comprueba los recursos locales que publica GitHub Pages."""
 
+from base64 import b64encode
 from collections import Counter
-from hashlib import sha1
+from functools import cache
+from hashlib import sha1, sha384
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 from urllib.parse import parse_qs, unquote, urlsplit
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE_ASSETS = {
-    "index.html": ("styles.css", "gifs.js"),
-    "boluda/index.html": ("styles.css", "boluda/chat.css", "boluda/chat.js"),
-    "postales/index.html": ("styles.css", "postales/postales.css", "postales/editor.js"),
-    "decora/index.html": ("styles.css", "decora/decora.css", "decora/editor.js"),
-    "juego/index.html": ("styles.css", "juego/juego.css", "juego/juego.js"),
-    "cuarto/index.html": ("styles.css", "cuarto/cuarto.css", "cuarto/cuarto.js"),
-}
+BASE_URL = 'https://enmanuel2109.github.io/Lenay/'
+PAGES = ('index.html', *(f'{folder}/index.html' for folder in ('boluda', 'cuarto', 'decora', 'juego', 'postales')))
+CSS_URL = re.compile(r'''url\(\s*["']?([^\s"')]+)["']?\s*\)''')
+JS_URL = re.compile(r'''(?:\bimport\s*(?:\(\s*)?|\bfrom\s+|\bnew URL\(\s*)["'](\.{1,2}/[^"'\n]+)["']''')
 
 
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.ids = Counter()
         self.references = []
         self.labels = []
+        self.canonicals = []
+        self.images_without_alt = []
 
     def handle_starttag(self, tag, attributes):
-        attributes = dict(attributes)
-        if "id" in attributes:
-            self.ids[attributes["id"]] += 1
-        for attribute in ("src", "href", "data-animation"):
-            if attribute in attributes:
-                self.references.append(attributes[attribute])
-        for attribute in ("aria-labelledby", "aria-describedby"):
-            if attribute in attributes:
-                self.labels.extend(attributes[attribute].split())
+        attrs = dict(attributes)
+        if 'id' in attrs:
+            self.ids[attrs['id']] += 1
+        for attribute in ('src', 'href', 'poster', 'data-animation'):
+            if attrs.get(attribute):
+                self.references.append((attrs[attribute], attrs.get('integrity') if attribute == 'src' else None))
+        for entry in attrs.get('srcset', '').split(','):
+            fields = entry.split()
+            if fields:
+                self.references.append((fields[0], None))
+        for attribute in ('aria-labelledby', 'aria-describedby', 'aria-controls', 'for'):
+            if attrs.get(attribute):
+                self.labels.extend(attrs[attribute].split())
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonicals.append(attrs.get('href'))
+        if tag == 'img' and 'alt' not in attrs:
+            self.images_without_alt.append(attrs.get('src') or f'línea {self.getpos()[0]}')
 
 
+@cache
+def read_page(path):
+    page = Page()
+    page.feed(path.read_text(encoding='utf-8'))
+    page.close()
+    return page
+
+
+@cache
 def asset_version(path):
     data = path.read_bytes()
-    header = f"blob {len(data)}\0".encode()
-    return sha1(header + data).hexdigest()[:12]
+    return sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()[:12]
 
 
-def check_page(filename, versioned_files):
-    path = ROOT / filename
-    page = Page()
-    page.feed(path.read_text(encoding="utf-8"))
-    css_references = []
-    if path.parent == ROOT:
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        css_references = re.findall(r'url\("([^"]+)"\)', css)
-    errors = []
+def local_file(source, url):
+    path = Path(unquote(url.path))
+    asset = (source.parent / path).resolve() if url.path else source
+    if path.is_absolute() or not asset.is_relative_to(ROOT):
+        raise ValueError('Ruta fuera de la raíz del proyecto')
+    if asset.is_dir():
+        asset /= 'index.html'
+    if not asset.is_file():
+        raise ValueError('Archivo inexistente')
+    return asset
 
-    for identifier, count in page.ids.items():
-        if count > 1:
-            errors.append(f"ID duplicado: {identifier}")
-    for label in page.labels:
-        if label not in page.ids:
-            errors.append(f"Referencia de accesibilidad inexistente: {label}")
 
-    versioned = {}
-    for reference in dict.fromkeys(page.references + css_references):
+def check_references(source, references, *, versioned):
+    for reference, integrity in dict.fromkeys(references):
         url = urlsplit(reference)
         if url.scheme or url.netloc:
             continue
-        if not url.path:
-            if url.fragment and unquote(url.fragment) not in page.ids:
-                errors.append(f"Destino de navegación inexistente: {reference}")
+        try:
+            asset = local_file(source, url)
+        except ValueError as error:
+            yield f'{error}: {reference}'
             continue
-
-        relative_path = Path(unquote(url.path))
-        asset = (path.parent / relative_path).resolve()
-        if relative_path.is_absolute() or not asset.is_relative_to(ROOT):
-            errors.append(f"Ruta fuera de la raíz del proyecto: {reference}")
-            continue
-        if asset.is_dir():
-            asset = asset / "index.html"
-        if not asset.is_file():
-            errors.append(f"Archivo inexistente: {reference}")
-            continue
-        name = asset.relative_to(ROOT).as_posix()
-        if name in versioned_files:
-            versioned[name] = parse_qs(url.query).get("v", [None])[0]
-
-    for resource in versioned_files:
-        expected = asset_version(ROOT / resource)
-        if versioned.get(resource) != expected:
-            errors.append(f"Actualiza {resource}?v={expected}")
-
-    return [f"{filename}: {error}" for error in errors]
+        if url.fragment and asset.suffix == '.html' and unquote(url.fragment) not in read_page(asset).ids:
+            yield f'Destino de navegación inexistente: {reference}'
+        version = parse_qs(url.query, keep_blank_values=True).get('v')
+        if version is not None or asset.suffix == '.css' or (versioned and asset.suffix == '.js' and not integrity):
+            expected = asset_version(asset)
+            if version != [expected]:
+                yield f'Actualiza {reference.split("?", 1)[0]}?v={expected}'
+        if integrity is not None:
+            expected = 'sha384-' + b64encode(sha384(asset.read_bytes()).digest()).decode('ascii')
+            if expected not in integrity.split():
+                yield f'La integridad no coincide con {reference}'
 
 
-if __name__ == "__main__":
-    problems = [error for filename, assets in PAGE_ASSETS.items() for error in check_page(filename, assets)]
+def check_page(path):
+    page = read_page(path)
+    yield from (f'ID duplicado: {id}' for id, count in page.ids.items() if count > 1)
+    yield from (f'Referencia de accesibilidad inexistente: {id}' for id in set(page.labels) if id not in page.ids)
+    yield from (f'Imagen sin atributo alt: {image}' for image in page.images_without_alt)
+    canonical = canonical_url(path.relative_to(ROOT).as_posix())
+    if page.canonicals != [canonical]:
+        yield f'URL canónica esperada: {canonical}'
+    yield from check_references(path, page.references, versioned=True)
+
+
+def canonical_url(filename):
+    return BASE_URL + filename.removesuffix('index.html')
+
+
+def check_sitemap(path):
+    namespace = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+    try:
+        locations = ElementTree.parse(path).findall('./s:url/s:loc', namespace)
+    except (OSError, ElementTree.ParseError) as error:
+        yield f'No se pudo leer el mapa del sitio: {error}'
+        return
+    actual = Counter(loc.text for loc in locations)
+    expected = Counter(canonical_url(page) for page in PAGES)
+    for url in sorted((expected - actual).elements()):
+        yield f'Falta la URL canónica: {url}'
+    for url in (actual - expected).elements():
+        yield f'URL duplicada o ajena al sitio: {url}'
+
+
+def main():
+    problems = []
+
+    def report(path, errors):
+        problems.extend(f'{path.relative_to(ROOT)}: {error}' for error in errors)
+
+    for filename in PAGES:
+        report(ROOT / filename, check_page(ROOT / filename))
+    for pattern, expression in (('*.css', CSS_URL), ('*.js', JS_URL)):
+        for path in sorted(ROOT.rglob(pattern)):
+            if any(part in ('vendor', 'node_modules', '.git') for part in path.relative_to(ROOT).parts):
+                continue
+            references = ((url, None) for url in expression.findall(path.read_text(encoding='utf-8')))
+            report(path, check_references(path, references, versioned=path.suffix == '.js'))
+    report(ROOT / 'sitemap.xml', check_sitemap(ROOT / 'sitemap.xml'))
     if problems:
-        raise SystemExit("\n".join(problems))
-    print("Rutas, destinos de navegación y versiones de recursos correctos.")
+        raise SystemExit('\n'.join(problems))
+    print('Páginas, mapa del sitio, accesibilidad de referencias y versiones de recursos correctos.')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,6 +1,6 @@
-import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers, loadImage } from './postal.js?v=85e61498a66b';
+import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers } from './postal.js?v=151c8060ee3e';
 import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
-import { readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
+import { loadImage, readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
 const byId = id => document.getElementById(id);
@@ -31,6 +31,10 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const defaultSelection = () => gifs.slice(0, 2);
 const designs = new Map();
+const baseFonts = Promise.allSettled([
+  document.fonts.load('600 111px Fraunces'),
+  document.fonts.load('650 25px Inter'),
+]);
 let selected = defaultSelection();
 let city = cities.miami;
 let design = {};
@@ -41,7 +45,7 @@ let side = 'cover';
 let preparedFile;
 let exportRevision = 0;
 let cityReady;
-let typefaceReady = Promise.resolve();
+let typefaceReady = baseFonts;
 let photoReady = Promise.resolve();
 
 function showSide(face) {
@@ -153,8 +157,7 @@ function changeWishTypeface(id) {
   wish.dataset.typeface = id;
   showSide('letter');
   const { weight, family } = wishTypefaces[id];
-  typefaceReady = document.fonts.load(`${weight} 40px ${family}`)
-    .catch(() => undefined)
+  typefaceReady = Promise.allSettled([baseFonts, document.fonts.load(`${weight} 40px ${family}`)])
     .then(() => {
       if (wish.dataset.typeface === id) paint();
     });
@@ -184,6 +187,7 @@ function toggleGif(gif) {
 async function prepareExport() {
   const revision = ++exportRevision;
   download.disabled = true;
+  download.textContent = 'Descargar PDF';
   share.hidden = true;
   exportStatus.textContent = 'Preparando el PDF…';
   try {
@@ -204,6 +208,7 @@ async function prepareExport() {
   } catch {
     if (revision !== exportRevision) return;
     exportStatus.textContent = 'No se pudo preparar el PDF. Vuelve a intentarlo.';
+    download.textContent = 'Reintentar PDF';
   }
   download.disabled = false;
 }
@@ -252,7 +257,7 @@ function newPostcard() {
   editor.querySelector('[name="city"][value="miami"]').checked = true;
   editor.querySelector('[name="wish-font"][value="fraunces"]').checked = true;
   wish.dataset.typeface = 'fraunces';
-  typefaceReady = Promise.resolve();
+  typefaceReady = baseFonts;
   restorePhoto();
   selected = defaultSelection();
   gifStatus.textContent = '';
@@ -323,11 +328,7 @@ share.addEventListener('click', async () => {
 motion.addEventListener('change', renderStickers);
 document.addEventListener('visibilitychange', renderStickers);
 
-await document.fonts.ready;
-await Promise.all([
-  document.fonts.load('600 111px Fraunces'),
-  document.fonts.load('650 25px Inter'),
-]).catch(() => {});
-await changeCity(city);
+changeCity(city);
+baseFonts.then(paint);
 updateSelection();
 editor.hidden = false;

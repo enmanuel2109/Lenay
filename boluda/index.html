@@ -47,7 +47,9 @@
 
       <div class="chat-history" id="chat-history" role="region" aria-label="Historial de conversación" tabindex="0">
         <div class="chat-day">Hoy</div>
-        <ol class="chat-messages" id="chat-messages" role="log" aria-label="Mensajes" aria-live="polite" aria-relevant="additions"></ol>
+        <div role="log" aria-label="Mensajes" aria-relevant="additions">
+          <ol class="chat-messages" id="chat-messages" role="list"></ol>
+        </div>
         <div class="chat-typing" id="chat-typing" aria-hidden="true" hidden>
           <span></span><span></span><span></span>
         </div>

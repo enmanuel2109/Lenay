@@ -15,8 +15,8 @@ export const cities = {
     tint: '#f5b5c5',
     detail: '#df7997',
     code: 'MIA',
-    artwork: '../assets/postal-miami-1111.webp',
-    scene: '../assets/miami.webp',
+    artwork: new URL('../assets/postal-miami-1111.webp', import.meta.url).href,
+    scene: new URL('../assets/miami.webp', import.meta.url).href,
   },
   barcelona: {
     name: 'Barcelona',
@@ -31,8 +31,8 @@ export const cities = {
     tint: '#c4dfc9',
     detail: '#739a89',
     code: 'BCN',
-    artwork: '../assets/postal-barcelona-1111.webp',
-    scene: '../assets/postal-barcelona-cafe.webp',
+    artwork: new URL('../assets/postal-barcelona-1111.webp', import.meta.url).href,
+    scene: new URL('../assets/postal-barcelona-cafe.webp', import.meta.url).href,
   },
 };
 
@@ -232,5 +232,3 @@ export function drawStickers(canvas, images) {
     context.restore();
   });
 }
-
-export { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';

@@ -13,7 +13,7 @@ Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers 
 
 ## Trabajar en local
 
-Abre `index.html` o sirve el proyecto desde la raíz con Python.
+Sirve el proyecto desde la raíz para que el navegador pueda cargar los módulos y medios locales.
 
 ```sh
 python3 -m http.server 8000
@@ -30,11 +30,11 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
 | [cuarto/](cuarto/) | Habitación de Copito con tres vídeos ocultos que se desbloquean al completar el juego |
 | [boluda/](boluda/) | Chat ficticio con Boluda, respuestas al azar y reacciones |
-| [juego/](juego/) | Plataformas en Phaser, ilustraciones animadas y cinco cintas que se abren en el cuarto |
-| [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y progreso de Copito |
-| [sitemap.xml](sitemap.xml) | URLs canónicas de la portada y los editores |
+| [juego/](juego/) | Plataformas en Phaser y cinco cintas que desbloquean el cuarto |
+| [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y almacenamiento del progreso |
+| [sitemap.xml](sitemap.xml) | URLs canónicas de las seis páginas |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
-| [scripts/check_site.py](scripts/check_site.py) | Comprobación de rutas locales, destinos de navegación y versiones de recursos |
+| [scripts/check_site.py](scripts/check_site.py) | Valida el mapa del sitio, referencias HTML, módulos, estilos, integridad y versiones de recursos |
 
 ## Comprobar y publicar
 
@@ -42,10 +42,10 @@ Cuando edites una hoja de estilo o un módulo con parámetro `v`, calcula su ver
 
 ```sh
 python3 scripts/check_site.py
-node --check gifs.js
+git ls-files -z -- '*.js' ':!:**/vendor/**' | xargs -0 -n 1 node --check
 git diff --check
 ```
 
 GitHub Pages publica desde la raíz de la rama `codex/primer-sitio-lenay`. Al subir cambios a esa rama, revisa la ejecución de Pages en [Actions](https://github.com/enmanuel2109/Lenay/actions) y comprueba la [web publicada](https://enmanuel2109.github.io/Lenay/).
 
-El botón de WhatsApp está preparado para el enlace del pack de Lenay en Sticker.ly. Los detalles para actualizar el sitio están en el [documento de contexto](docs/CONTEXTO.md#cómo-continuar).
+El botón de WhatsApp abre [el pack de Lenay en Sticker.ly](https://sticker.ly/s/9T891K). Los detalles para actualizar el sitio están en el [documento de contexto](docs/CONTEXTO.md#cómo-continuar).

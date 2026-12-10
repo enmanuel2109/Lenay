@@ -7,6 +7,7 @@ const surface = byId('surface');
 const layer = byId('sticker-layer');
 const photoImage = byId('photo');
 const photoInput = byId('photo-input');
+const emptyPreview = byId('decorate-empty');
 const palette = byId('palette');
 const zoomInput = byId('zoom');
 const sizeInput = byId('size');
@@ -17,6 +18,7 @@ const gifButton = byId('export-gif');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const catalog = new Map(gifs.map(gif => [gif.id, gif]));
+const paletteButtons = [];
 
 let photo;
 let demo = true;
@@ -58,9 +60,13 @@ function syncControls() {
   byId('clear').disabled = !stickers.length;
   byId('bring-front').disabled = !sticker || stickers.at(-1)?.id === selectedId;
   byId('remove-sticker').disabled = !sticker;
-  pngButton.disabled = openingPhoto || exporting;
+  pngButton.disabled = !photo || openingPhoto || exporting;
   gifButton.disabled = pngButton.disabled || !stickers.length;
   photoInput.disabled = exporting;
+  zoomInput.disabled = !photo;
+  byId('zoom-out').disabled = !photo || view.zoom <= 1;
+  byId('zoom-in').disabled = !photo || view.zoom >= 3;
+  for (const button of paletteButtons) button.disabled = !photo;
 }
 
 function positionSticker(node, sticker) {
@@ -81,6 +87,7 @@ function syncSelection() {
 function renderStickers() {
   const animated = !document.hidden && !motion.matches;
   const nodes = new Map([...layer.children].map(node => [Number(node.dataset.id), node]));
+  let nextNode = layer.firstElementChild;
   for (const sticker of stickers) {
     const gif = catalog.get(sticker.gif);
     let node = nodes.get(sticker.id);
@@ -94,12 +101,16 @@ function renderStickers() {
       const image = new Image();
       image.alt = '';
       image.draggable = false;
+      image.addEventListener('error', () => {
+        if (image.src !== gif.poster) image.src = gif.poster;
+      });
       node.append(image);
     }
     const source = animated ? gif.source : gif.poster;
     if (node.firstElementChild.src !== source) node.firstElementChild.src = source;
     positionSticker(node, sticker);
-    layer.append(node);
+    if (node !== nextNode) layer.insertBefore(node, nextNode);
+    nextNode = node.nextElementSibling;
     nodes.delete(sticker.id);
   }
   for (const node of nodes.values()) node.remove();
@@ -113,6 +124,7 @@ function addSticker(gif, x = .5, y = .5, size = 22) {
 }
 
 function placeSticker(gif, { x, y }) {
+  if (!photo) return;
   const across = (x - view.x) / (fit.width * view.zoom);
   const down = (y - view.y) / (fit.height * view.zoom);
   saveUndo();
@@ -139,6 +151,7 @@ function renderView() {
 }
 
 function fitPhoto() {
+  if (!photo) return;
   const { width, height } = dimensions();
   const scale = Math.min(viewport.clientWidth / width, viewport.clientHeight / height);
   fit = { width: width * scale, height: height * scale };
@@ -163,7 +176,7 @@ function pinchGeometry() {
 }
 
 viewport.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || pointers.size >= 2) return;
+  if (!photo || event.button !== 0 || pointers.size >= 2) return;
   const point = localPoint(event);
   pointers.set(event.pointerId, point);
   viewport.setPointerCapture(event.pointerId);
@@ -214,8 +227,12 @@ viewport.addEventListener('pointermove', event => {
 });
 
 function finishGesture(event) {
-  pointers.delete(event.pointerId);
+  if (!pointers.delete(event.pointerId)) return;
   if (!pointers.size) gesture = undefined;
+  else if (gesture?.pinch) {
+    const [point] = pointers.values();
+    gesture = { point, x: view.x, y: view.y, moved: false };
+  }
 }
 for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   viewport.addEventListener(event, finishGesture);
@@ -223,13 +240,13 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 
 const stickerTransfer = 'application/x-lenay-sticker';
 viewport.addEventListener('dragover', event => {
-  if (!event.dataTransfer.types.includes(stickerTransfer)) return;
+  if (!photo || !event.dataTransfer.types.includes(stickerTransfer)) return;
   event.preventDefault();
   event.dataTransfer.dropEffect = 'copy';
 });
 viewport.addEventListener('drop', event => {
   const gif = event.dataTransfer.getData(stickerTransfer);
-  if (!catalog.has(gif)) return;
+  if (!photo || !catalog.has(gif)) return;
   event.preventDefault();
   placeSticker(gif, localPoint(event));
 });
@@ -300,6 +317,7 @@ for (const gif of gifs) {
     const offset = (stickers.length % 5 - 2) * .045 * Math.min(fit.width, fit.height);
     placeSticker(gif.id, { x: viewport.clientWidth / 2 + offset, y: viewport.clientHeight / 2 + offset });
   });
+  paletteButtons.push(button);
   palette.append(button);
 }
 
@@ -355,6 +373,8 @@ photoInput.addEventListener('change', async () => {
     photo = next;
     photoImage.src = next.src;
     photoImage.alt = 'Tu foto';
+    photoImage.hidden = false;
+    emptyPreview.hidden = true;
     byId('photo-label').textContent = 'Cambiar foto';
     if (demo) {
       stickers = [];
@@ -411,10 +431,16 @@ gifButton.addEventListener('click', () => download('gif'));
 motion.addEventListener('change', renderStickers);
 document.addEventListener('visibilitychange', renderStickers);
 
-photo = await loadImage(photoImage.src);
-addSticker('palmera', .18, .66, 26);
-addSticker('estrella-fugaz', .79, .19, 26);
-addSticker('disco-concha', .79, .78, 28);
+try {
+  photo = await loadImage(photoImage.src);
+  addSticker('palmera', .18, .66, 26);
+  addSticker('estrella-fugaz', .79, .19, 26);
+  addSticker('disco-concha', .79, .78, 28);
+} catch {
+  photoImage.hidden = true;
+  emptyPreview.hidden = false;
+  status.textContent = 'No se pudo cargar la foto de ejemplo.';
+}
 byId('decorate-workshop').hidden = false;
 fitPhoto();
 renderStickers();

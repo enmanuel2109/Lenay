@@ -35,6 +35,7 @@ export class CopitoScene extends Phaser.Scene {
     const { index = 0, resume } = this.firstRun ?? data;
     this.firstRun = undefined;
     this.level = chapters[index];
+    this.resumed = resume?.chapter === this.level.id;
     this.city = Object.hasOwn(cities, resume?.city) ? resume.city : this.level.city;
     this.checkpoint = Number.isInteger(resume?.clock) ? this.level.clocks[resume.clock] ?? spawn : spawn;
     this.lives = Number.isInteger(resume?.lives) && resume.lives > 0 && resume.lives <= startingLives ? resume.lives : startingLives;

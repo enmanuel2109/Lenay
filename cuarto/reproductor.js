@@ -100,6 +100,9 @@ export function initRoomPlayer() {
     if (active) message('No se pudo cargar el vídeo. Toca Reproducir para reintentar.');
   });
   document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('visibilitychange', () => {
+    if (active && document.hidden) video.pause();
+  });
   video.addEventListener('webkitbeginfullscreen', syncFullscreen);
   video.addEventListener('webkitendfullscreen', syncFullscreen);
   full.hidden = !document.fullscreenEnabled && typeof video.webkitEnterFullscreen !== 'function';
