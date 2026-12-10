@@ -16,16 +16,16 @@ Se revisó el HTML que sirven las portadas públicas, desde el título hasta las
 | [Clairo](https://clairo.com/) | Título corto, URL canónica e imagen preparada para compartir con dimensiones declaradas | Usar los recursos de la artista también en las vistas previas |
 | [Lenay Merch](https://lenay.shop/) | URL canónica de la tienda, nombre de sitio en Open Graph y datos `Organization` y `WebSite` | Conservar el acceso directo a la tienda y dedicar la descripción de esta web a música, GIFs y stickers |
 
-El HTML publicado de Lenay ya tenía URL canónica, una descripción, Open Graph, una galería que carga animaciones bajo demanda y un reproductor de Spotify con carga diferida. La revisión añadió un título que describe el contenido, datos de la página y la artista, detalles para la imagen al compartir y un sitemap. El bloque JSON-LD se declara directamente en el HTML.
+El HTML publicado de Lenay ya tenía URL canónica, una descripción, Open Graph, una galería que carga animaciones bajo demanda y un reproductor de Spotify con carga diferida. La revisión añadió un título que describe el contenido, datos de la página y la artista, detalles para la imagen al compartir y un sitemap. El bloque JSON-LD se declara directamente en el HTML. La versión vigente usa «Lenay» en el título de la pestaña, la vista previa y el nombre de la página en esos datos.
 
 ## Términos y metadatos
 
 | Búsqueda o intención | Dónde está representada |
 | --- | --- |
-| Lenay Music, canciones y videoclips de Lenay | Título de la página, tarjetas de vídeo, canal de YouTube y datos de la artista |
+| Lenay Music, canciones y videoclips de Lenay | Tarjetas de vídeo, canal de YouTube y datos de la artista |
 | «no estás invitada», «miami» y «heavy» | Descripción y títulos de las tarjetas de vídeo |
 | This Is Lenay | Descripción, título de la sección de música y enlace a Spotify |
-| GIFs de 11:11 | Título, descripción y galería |
+| GIFs de 11:11 | Descripción y galería |
 | Stickers de Lenay para WhatsApp | Descripción y sección con la muestra de stickers |
 | Tienda de Lenay | Descripción, botones de tienda y enlace a Lenay Merch |
 
@@ -36,7 +36,7 @@ La lista de términos también está en `WebPage.keywords`, dentro del bloque JS
 - [Schema.org WebPage](https://schema.org/WebPage), [MusicGroup, que admite solistas](https://schema.org/MusicGroup) y [keywords](https://schema.org/keywords)
 - [Protocolo Open Graph](https://ogp.me/)
 
-La [URL del sitemap](https://enmanuel2109.github.io/Lenay/sitemap.xml) incluye la portada y el [editor de postales 11:11](https://enmanuel2109.github.io/Lenay/postales/). Los fragmentos como `#gifs` y `#stickers` apuntan a secciones de esa página. El sitemap se puede enviar desde una propiedad de prefijo de URL que cubra `https://enmanuel2109.github.io/Lenay/` en Search Console. El archivo `robots.txt` se lee en la raíz del host, fuera de la ruta de publicación de este proyecto.
+La [URL del sitemap](https://enmanuel2109.github.io/Lenay/sitemap.xml) incluye la portada y las cinco experiencias, entre ellas el [editor de postales 11:11](https://enmanuel2109.github.io/Lenay/postales/). Los fragmentos como `#gifs` y `#stickers` apuntan a secciones de esa página. El sitemap se puede enviar desde una propiedad de prefijo de URL que cubra `https://enmanuel2109.github.io/Lenay/` en Search Console. El archivo `robots.txt` se lee en la raíz del host, fuera de la ruta de publicación de este proyecto.
 
 Si una actividad llega a tener su propia página, como un juego o un taller de postales, podrá tener una URL compartible, su título y descripción, una imagen de vista previa y una entrada en el sitemap. Las tres tarjetas actuales llevan a YouTube. Para trabajar la aparición de un vídeo en el buscador tendría sentido diseñar primero una página cuyo propósito principal sea verlo.
 

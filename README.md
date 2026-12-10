@@ -2,6 +2,9 @@
 
 Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp, postales, un editor de fotos, el cuarto de Copito, un juego, el chat de Boluda y acceso a la tienda oficial.
 
+- [Retomar el proyecto](docs/RETOMAR-LENAY.md)
+- [Referencias y capturas](docs/REFERENCIAS.md)
+- [Transcripción disponible](docs/CHAT-TRANSCRIPCION.md)
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 - [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
