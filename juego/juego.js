@@ -1,5 +1,5 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
-import { createSound } from './sonido.js?v=0ccec9d74b68';
+import { createSound } from './sonido.js?v=a9f3cf4f702f';
 import { readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=2e6c39b6591a';
 
 const byId = id => document.getElementById(id);

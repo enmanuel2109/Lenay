@@ -6,7 +6,7 @@ const effects = {
   tape: [[523.25, 0, .22], [659.25, .075, .22], [783.99, .15, .41]],
 };
 
-const musicUrl = new URL('./assets/copito-loop.flac?v=ce36cb1107da', import.meta.url);
+const musicUrl = new URL('./assets/copito-loop.flac?v=c37ca0384f62', import.meta.url);
 
 export function createSound(onMusicError) {
   let context;
