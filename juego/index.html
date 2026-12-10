@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=fdb6a731a4fe">
-  <link rel="stylesheet" href="juego.css?v=9db359c90482">
+  <link rel="stylesheet" href="juego.css?v=b7f84e1f08b7">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
   <script type="module" src="juego.js?v=418a254e4e03"></script>
@@ -50,19 +50,23 @@
       <div class="game-screen" id="game-screen" tabindex="-1" aria-label="Partida de Copito">
         <div id="game-viewport" aria-hidden="true"></div>
         <div class="game-hud" id="hud" hidden>
-          <span id="city-name">Miami</span>
-          <span><span class="game-tape-icon" aria-hidden="true">▣</span> <span id="tape-status">Busca la cinta</span></span>
-          <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span class="pixel-heart" aria-hidden="true"></span>
-            <span id="life-count" hidden>7</span>
-          </span>
-          <span aria-label="Estrellas"><span aria-hidden="true">✦</span> <span id="spark-score">0/3</span></span>
+          <div class="game-hud-group">
+            <span id="city-name">Miami</span>
+            <span><span class="game-tape-icon" aria-hidden="true">▣</span><span id="tape-status">Busca la cinta</span></span>
+          </div>
+          <div class="game-hud-group">
+            <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span class="pixel-heart" aria-hidden="true"></span>
+              <span id="life-count" hidden>7</span>
+            </span>
+            <span aria-label="Estrellas"><span aria-hidden="true">✦</span><span id="spark-score">0/3</span></span>
+          </div>
         </div>
         <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" hidden>
           <div class="game-movement">
