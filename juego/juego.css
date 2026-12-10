@@ -30,6 +30,8 @@
 }
 .game-toolbar { justify-content: space-between; margin-bottom: .48rem; }
 .chapter-title { font-weight: 740; line-height: 1.18; font-size: clamp(1rem, 1.7cqi, 1.5rem); }
+.room-reward { margin-block-start: .7rem; }
+#room-goal { color: var(--muted); font-size: .9rem; }
 .game-tool, .game-key {
   border: 1px solid #cfaec1;
   border-radius: .75rem;

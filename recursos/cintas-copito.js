@@ -16,6 +16,10 @@ export function readCopitoProgress() {
   }));
 }
 
+export function hasUnlockedCopitoRoom(progress = readCopitoProgress()) {
+  return tapeIds.every(id => Object.hasOwn(progress, id));
+}
+
 export function saveCopitoProgress(id, sparks) {
   if (!tapeIds.includes(id)) return;
   const progress = readCopitoProgress();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Copito por la ciudad... | Lenay</title>
-  <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera cinco cintas que podrás abrir en el cuarto de Lenay.">
+  <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera cinco cintas para desbloquear su cuarto.">
   <meta name="theme-color" content="#fcf8ee">
   <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/juego/">
   <meta property="og:type" content="website">
@@ -14,10 +14,10 @@
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=2907c38d7cfd">
-  <link rel="stylesheet" href="juego.css?v=b7f84e1f08b7">
+  <link rel="stylesheet" href="juego.css?v=e1d95ae1aec0">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=a5b30766ce2d"></script>
+  <script type="module" src="juego.js?v=637d8d169243"></script>
 </head>
 <body>
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -94,7 +94,7 @@
             <div class="game-actions">
               <button type="button" class="button button-pink" id="primary" disabled>Cargando…</button>
               <button type="button" class="button" id="secondary" hidden>Volver a jugar</button>
-              <a class="button button-store" href="../cuarto/?archivo=cintas" id="archive" hidden>Abrir las cintas</a>
+              <a class="button button-store" href="../cuarto/" id="archive" hidden>Entrar al cuarto</a>
             </div>
             <noscript><p>Activa JavaScript para jugar.</p></noscript>
           </div>
@@ -106,6 +106,8 @@
       <section aria-labelledby="chapters-title">
         <h2 id="chapters-title">Las cinco cintas</h2>
         <ol class="chapter-list" id="chapter-list"></ol>
+        <p class="room-reward" id="room-goal">Recupera las cinco cintas para abrir el cuarto de Copito.</p>
+        <a class="button button-store room-reward" href="../cuarto/" id="room-reward" hidden>Entrar al cuarto de Copito</a>
       </section>
       <aside class="game-help" aria-labelledby="controls-title">
         <div class="help-heading">

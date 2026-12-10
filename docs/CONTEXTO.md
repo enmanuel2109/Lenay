@@ -23,8 +23,8 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#gifs` | Trece animaciones de 11:11 con controles de reproducción y pausa |
 | `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
 | `/decora/` | Decoración de fotos con los GIFs de 11:11 y descarga en PNG o GIF animado |
-| `/cuarto/` | Habitación ilustrada y escritorio para explorar fotos, notas y material del archivo de Lenay |
-| `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cintas completadas aparecen en el escritorio |
+| `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
+| `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cinco cintas recuperadas abren la habitación de Copito |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
 
@@ -162,6 +162,6 @@ Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación 
 
 - **Portada y estilos.** La frase está en `.hero-description` en `index.html`. La paleta vive en `:root` de `styles.css`, con fondo crema `#fffaf3` y rosa, azul, amarillo, melocotón, lila y menta para los accesos. La capa de palmeras va en `body::before`. En escritorio, el logo se desplaza para compensar 39 px transparentes del original. En móvil se centra.
 - **Stickers.** Con el enlace de compartir del pack de Lenay, sustituir el botón desactivado por un enlace con las clases `button button-sticker` y el texto «Añadir a WhatsApp». Comprobar en móvil que Sticker.ly ofrece añadir el pack a WhatsApp.
-- **Juego.** El acceso en «Experiencias» y el botón de la tarjeta `#juego` llevan a `juego/`. Los recorridos están en `juego/niveles.js` y los contenidos de las cintas en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
+- **Juego.** El acceso en «Experiencias» y el botón de la tarjeta `#juego` llevan a `juego/`. Los recorridos están en `juego/niveles.js` y los vídeos del cuarto en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
 - **GIFs.** Cada tarjeta tiene una imagen fija en `src` y la animación en `data-animation` del botón. `gifs.js` habilita los botones, mantiene `aria-pressed` al día y detiene las animaciones al ocultarse la pestaña. Las imágenes fijas y el desplegable siguen disponibles sin JavaScript.
 - **Pruebas.** Seguir el [README](../README.md) para arrancar en local, revisar rutas y publicar. Al cambiar la interfaz, comprobar la portada con teclado, la navegación y el diseño en móvil, tableta y escritorio. Las pruebas de recursos locales se pueden ejecutar sin contactar con las plataformas externas.

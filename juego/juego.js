@@ -1,6 +1,6 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
 import { createSound } from './sonido.js?v=a9f3cf4f702f';
-import { readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=2e6c39b6591a';
+import { hasUnlockedCopitoRoom, readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=cd46926689a8';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -9,6 +9,8 @@ const overlay = byId('overlay');
 const primary = byId('primary');
 const secondary = byId('secondary');
 const archive = byId('archive');
+const roomReward = byId('room-reward');
+const roomGoal = byId('room-goal');
 const heading = byId('overlay-title');
 const description = byId('overlay-body');
 const hud = byId('hud');
@@ -98,6 +100,9 @@ function message(text) {
 
 function renderChapters() {
   const progress = readCopitoProgress();
+  const unlocked = hasUnlockedCopitoRoom(progress);
+  roomReward.hidden = !unlocked;
+  roomGoal.hidden = unlocked;
   chapterList.replaceChildren(...chapters.map(({ id, name }, position) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -119,7 +124,7 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = false, tapes = false, focus = true, score } = {}) {
+function showOverlay(title, text, action, { replay = false, room = false, focus = true, score } = {}) {
   overlay.dataset.state = state;
   overlayScore.hidden = score === undefined;
   if (score !== undefined) {
@@ -132,7 +137,7 @@ function showOverlay(title, text, action, { replay = false, tapes = false, focus
   primary.hidden = !action;
   primary.disabled = false;
   secondary.hidden = !replay;
-  archive.hidden = !tapes;
+  archive.hidden = !room;
   hud.hidden = true;
   overlay.hidden = false;
   overlay.scrollTop = 0;
@@ -197,9 +202,9 @@ function finish(score) {
   const last = index === chapters.length - 1;
   showOverlay(
     last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-    last ? 'Ya puedes abrir las cinco cintas en el cuarto de Lenay.' : `«${chapter.name}» ya está en el cuarto.`,
+    last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
     last ? '' : 'Siguiente cinta',
-    { replay: true, tapes: true, score },
+    { replay: true, room: hasUnlockedCopitoRoom(), score },
   );
 }
 

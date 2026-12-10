@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>El cuarto de Copito — Lenay</title>
-  <meta name="description" content="Explora el cuarto de Copito y abre el archivo de Lenay. Hay fotos, notas y pequeños detalles de los videoclips.">
+  <meta name="description" content="Completa los cinco niveles de Copito por la ciudad y explora su cuarto para descubrir tres vídeos detrás de cámaras de Lenay.">
   <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/cuarto/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lenay">
   <meta property="og:title" content="El cuarto de Copito — Lenay">
-  <meta property="og:description" content="Una habitación para curiosear entre las fotos y los archivos de Lenay.">
+  <meta property="og:description" content="Cinco cintas abren la habitación. Dentro, Copito guarda tres secretos.">
   <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/cuarto/">
-  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/cuarto-copito.webp">
-  <meta property="og:image:alt" content="Un gato negro en una habitación ilustrada con un ordenador antiguo">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/cuarto-secreto-768.webp">
+  <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=2907c38d7cfd">
-  <link rel="stylesheet" href="cuarto.css?v=f1981828bc05">
-  <script type="module" src="cuarto.js?v=c6833ab9b5ac"></script>
+  <link rel="stylesheet" href="cuarto.css?v=dae399fbaa37">
+  <script type="module" src="cuarto.js?v=2c8574d0726e"></script>
 </head>
 <body class="room-page">
-  <a class="skip-link" href="#cuarto">Saltar a la habitación</a>
+  <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
   <header class="site-header">
     <div class="wrap subpage-header">
       <span class="brand"><img src="../assets/logo.webp" alt="Lenay" width="110" height="37"></span>
@@ -28,65 +28,67 @@
   </header>
 
   <main class="wrap room-main" id="cuarto" tabindex="-1">
-    <div class="room-intro">
-      <h1>El cuarto de Copito</h1>
-      <p>Toca lo que te llame la atención.</p>
-    </div>
-
-    <div class="room-explorer">
-      <div class="room-toolbar" hidden>
-        <div class="room-tabs" role="tablist" aria-label="Vistas del cuarto">
-          <button type="button" id="tab-room" role="tab" aria-selected="true" aria-controls="panel-room">Habitación</button>
-          <button type="button" id="tab-desk" role="tab" aria-selected="false" aria-controls="panel-desk" tabindex="-1">Escritorio</button>
-        </div>
-        <span id="archive-count" class="room-count" aria-live="polite"></span>
+    <h1>El cuarto de <em>Copito</em></h1>
+    <section class="room-lock" id="room-lock" aria-labelledby="lock-title">
+      <div class="lock-illustration" aria-hidden="true">
+        <div class="lock-door"><span>11:11</span></div>
+        <img src="../juego/assets/copito-quieto.webp" alt="" width="112" height="76">
       </div>
-
-      <section id="panel-room" class="room-panel">
-        <figure class="room-scene">
-          <img class="room-art" src="../assets/cuarto-copito.webp"
-               srcset="../assets/cuarto-copito-672.webp 672w, ../assets/cuarto-copito.webp 1536w"
-               sizes="(max-width: 42rem) calc(100vw - 32px), (max-width: 66rem) calc(100vw - 64px), 62rem"
-               width="1536" height="1024" fetchpriority="high"
-               alt="Una habitación ilustrada con una cámara lila, un tocadiscos, un ordenador y un gato negro sobre la alfombra">
-          <div class="room-objects" hidden>
-            <button type="button" class="room-object object-frame" data-folder="cuadro" aria-haspopup="dialog"><span>Cuadro</span></button>
-            <button type="button" class="room-object object-camera" data-folder="camara" aria-haspopup="dialog"><span>Cámara</span></button>
-            <button type="button" class="room-object object-record" data-folder="tocadiscos" aria-haspopup="dialog"><span>Tocadiscos</span></button>
-            <button type="button" class="room-object object-computer" id="open-desktop"><span>Ordenador</span></button>
-            <button type="button" class="room-object object-cat" data-file="copito" aria-haspopup="dialog"><span>Copito</span></button>
-            <button type="button" class="room-object object-clock" data-file="once" aria-label="Reloj de pared" aria-haspopup="dialog"></button>
-          </div>
-        </figure>
-      </section>
-
-      <section id="panel-desk" class="room-panel room-desktop" role="tabpanel" aria-labelledby="tab-desk" hidden>
-        <div class="desktop-frame">
-          <div class="desktop-bar">
-            <h2>Archivos de Lenay</h2>
-            <span class="desktop-drive">USB conectado</span>
-          </div>
-          <div class="desktop-body">
-            <div class="desktop-folders" id="desktop-folders"></div>
-          </div>
-        </div>
-      </section>
-      <noscript><p>Activa JavaScript para explorar los objetos del cuarto.</p></noscript>
-    </div>
+      <div class="lock-copy">
+        <h2 id="lock-title">La puerta está cerrada</h2>
+        <p>Completa los cinco niveles de Copito para abrirla.</p>
+        <div class="lock-tapes" id="lock-tapes" aria-hidden="true"></div>
+        <p class="lock-progress" id="lock-progress"></p>
+        <a class="button button-pink" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+        <noscript><p>Activa JavaScript para que el sitio pueda leer tu progreso.</p></noscript>
+      </div>
+    </section>
+    <div id="room-content"></div>
   </main>
 
-  <dialog class="room-dialog" id="file-dialog" aria-labelledby="file-title">
-    <div class="file-header">
-      <button class="file-back" id="file-back" type="button" hidden>← Carpeta</button>
-      <p class="file-location" id="file-location"></p>
-      <form method="dialog">
-        <button type="submit" class="file-close" aria-label="Cerrar archivo">×</button>
-      </form>
-    </div>
-    <div class="file-body" id="file-body">
-      <h2 id="file-title" tabindex="-1"></h2>
-      <div id="file-content"></div>
-    </div>
-  </dialog>
+  <template id="room-template">
+    <section class="room-cabinet" aria-label="Explorar los secretos de Copito">
+      <div class="room-toolbar">
+        <p class="room-progress" id="room-progress" role="status">0 de 3 secretos</p>
+        <button type="button" class="button button-peach room-hint" id="room-hint" aria-haspopup="dialog"><span aria-hidden="true">✦</span> Ver pista</button>
+      </div>
+      <div class="room-scene">
+        <img class="room-art" src="../assets/cuarto-secreto.webp" srcset="../assets/cuarto-secreto-768.webp 768w, ../assets/cuarto-secreto.webp 1536w"
+             sizes="(max-width: 42rem) calc(100vw - 3rem), (max-width: 66rem) calc(100vw - 5rem), 60rem"
+             width="1536" height="1024" alt="El cuarto de Copito al atardecer, con tres objetos entre la ventana y la alfombra.">
+        <img class="room-cat" src="../juego/assets/copito-quieto.webp" alt="" width="112" height="76">
+        <button type="button" class="room-object room-object--saturno" data-secret="saturno" aria-label="Examinar Saturno" aria-haspopup="dialog">
+          <img src="media/saturno.webp" alt="" width="192" height="192">
+        </button>
+        <button type="button" class="room-object room-object--boluda" data-secret="boluda" aria-label="Examinar el sticker de Boluda" aria-haspopup="dialog">
+          <img src="media/boluda.webp" alt="" width="192" height="192">
+        </button>
+        <button type="button" class="room-object room-object--planeta" data-secret="planeta" aria-label="Examinar la lámpara planeta" aria-haspopup="dialog">
+          <img src="media/planeta.webp" alt="" width="192" height="192">
+        </button>
+      </div>
+    </section>
+    <dialog class="room-dialog hint-dialog" id="hint-dialog" aria-labelledby="hint-title" aria-describedby="hint-copy">
+      <div class="room-dialog-head">
+        <span class="room-chip" aria-hidden="true">11:11</span>
+        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar pista">×</button></form>
+      </div>
+      <h2 id="hint-title">Copito te dejó tres pistas</h2>
+      <p id="hint-copy">Investiga la habitación. Toca los objetos que brillan para descubrir qué esconden.</p>
+      <form method="dialog"><button type="submit" class="button button-pink" autofocus>Explorar el cuarto</button></form>
+    </dialog>
+    <dialog class="room-dialog secret-dialog" id="secret-dialog" aria-labelledby="secret-title">
+      <div class="room-dialog-head">
+        <span class="room-chip">Detrás de cámaras</span>
+        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar vídeo">×</button></form>
+      </div>
+      <div class="secret-heading">
+        <img id="secret-icon" alt="" width="192" height="192">
+        <div><h2 id="secret-title"></h2><p id="secret-clue"></p></div>
+      </div>
+      <div class="secret-player" id="secret-player"></div>
+      <a class="button button-store secret-external" id="secret-external" target="_blank" rel="noopener">Abrir en Drive <span aria-hidden="true">↗</span></a>
+    </dialog>
+  </template>
 </body>
 </html>
