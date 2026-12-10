@@ -12,6 +12,10 @@ const archive = byId('archive');
 const heading = byId('overlay-title');
 const description = byId('overlay-body');
 const hud = byId('hud');
+const livesIndicator = byId('lives');
+const lifeCount = byId('life-count');
+const hearts = [...livesIndicator.querySelectorAll(':scope > .pixel-heart')];
+const overlayScore = byId('overlay-score');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
@@ -20,6 +24,7 @@ const chapterList = byId('chapter-list');
 const shiftButton = document.querySelector('[data-control="shift"]');
 const controls = [...document.querySelectorAll('[data-control]')];
 const audio = createSound();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 680px)');
 const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
 const outsideCabinet = [
@@ -40,6 +45,8 @@ let game;
 let gameHeight;
 let autoPlay = false;
 let expanded = false;
+let displayedLives = hearts.length;
+let lossAnimation;
 
 function sceneWidth() {
   if (expanded && shortLandscape.matches) return 1170;
@@ -112,7 +119,13 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = false, tapes = false, focus = true } = {}) {
+function showOverlay(title, text, action, { replay = false, tapes = false, focus = true, score } = {}) {
+  overlay.dataset.state = state;
+  overlayScore.hidden = score === undefined;
+  if (score !== undefined) {
+    overlayScore.querySelector('.note-stars').textContent = '✦'.repeat(score) + '✧'.repeat(3 - score);
+    overlayScore.querySelector('.note-score-label').textContent = `${score} de 3 estrellas`;
+  }
   heading.textContent = title;
   description.textContent = text;
   primary.textContent = action;
@@ -122,6 +135,7 @@ function showOverlay(title, text, action, { replay = false, tapes = false, focus
   archive.hidden = !tapes;
   hud.hidden = true;
   overlay.hidden = false;
+  overlay.scrollTop = 0;
   if (focus) heading.focus({ preventScroll: true });
 }
 
@@ -156,7 +170,7 @@ function pause() {
   audio.ambience(false);
   clearInput();
   updateControls();
-  showOverlay('Pausa', 'Copito se queda aquí.', 'Continuar', { replay: true });
+  showOverlay('Pausa', 'Copito se queda donde lo dejaste.', 'Continuar', { replay: true });
 }
 
 function gameOver() {
@@ -165,7 +179,11 @@ function gameOver() {
   audio.ambience(false);
   clearInput();
   message('Se acabaron las siete vidas.');
-  showOverlay('Se acabaron las vidas', 'Vuelve a empezar este nivel con siete vidas.', 'Reintentar nivel');
+  const showEnd = () => {
+    if (state === 'gameover') showOverlay('Se acabaron las vidas', '¿Otra vuelta? Este nivel empieza de nuevo con siete vidas.', 'Reintentar nivel');
+  };
+  if (lossAnimation?.playState === 'running') lossAnimation.finished.then(showEnd, showEnd);
+  else showEnd();
 }
 
 function finish(score) {
@@ -179,9 +197,9 @@ function finish(score) {
   const last = index === chapters.length - 1;
   showOverlay(
     last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-    last ? 'Ya puedes abrir las cinco cintas en el cuarto de Lenay.' : `«${chapter.name}» ya está en el cuarto. Estrellas de este recorrido: ${score}/3.`,
+    last ? 'Ya puedes abrir las cinco cintas en el cuarto de Lenay.' : `«${chapter.name}» ya está en el cuarto.`,
     last ? '' : 'Siguiente cinta',
-    { replay: true, tapes: true },
+    { replay: true, tapes: true, score },
   );
 }
 
@@ -208,6 +226,27 @@ function use(action) {
   } else if (action === 'shift') {
     scene.shift();
   }
+}
+
+function renderLives(remaining) {
+  const lost = remaining < displayedLives ? hearts[remaining] : undefined;
+  displayedLives = remaining;
+  lifeCount.textContent = remaining;
+  livesIndicator.setAttribute('aria-label', remaining === 1 ? '1 vida' : `${remaining} vidas`);
+  hearts.forEach((heart, i) => heart.classList.toggle('is-empty', i >= remaining));
+  lossAnimation?.cancel();
+  if (!lost || reducedMotion.matches || typeof lost.animate !== 'function') return;
+
+  const echo = document.createElement('span');
+  echo.className = 'pixel-heart life-echo';
+  lost.append(echo);
+  lossAnimation = echo.animate([
+    { transform: 'scale(1)', opacity: 1 },
+    { transform: 'translateY(-3px) rotate(-13deg) scale(1.38)', opacity: 1, offset: .24 },
+    { transform: 'translate(6px, 17px) rotate(25deg) scale(.5)', opacity: 0 },
+  ], { duration: 460, easing: 'ease-out' });
+  const cleanEcho = () => echo.remove();
+  lossAnimation.finished.then(cleanEcho, cleanEcho);
 }
 
 function error(text) {
@@ -245,10 +284,7 @@ const handlers = {
     shiftButton.style.setProperty('--clock-y', `${point.y}%`);
     shiftButton.hidden = false;
   },
-  lives(lives) {
-    byId('life-count').textContent = lives;
-    byId('lives').setAttribute('aria-label', lives === 1 ? '1 vida' : `${lives} vidas`);
-  },
+  lives: renderLives,
   tape() {
     byId('tape-status').textContent = 'Cinta encontrada';
     message('¡Cinta encontrada! Busca la puerta para llevarla al cuarto.');
@@ -265,7 +301,7 @@ const handlers = {
     byId('tape-status').textContent = 'Busca la cinta';
     message('Usa los relojes para abrir camino entre las dos ciudades.');
     handlers.score(0);
-    handlers.lives(current.lives);
+    renderLives(current.lives);
     handlers.clockPosition(null);
     updateControls();
     renderChapters();

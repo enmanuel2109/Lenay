@@ -156,6 +156,20 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .button-store { border-color: var(--store-border); background: var(--pastel-mint); color: var(--store-ink); }
 .button-store:hover { background: var(--store-hover); }
 .button-sticker { border-color: #dcca9f; background: var(--pastel-yellow); color: #68522d; }
+.subpage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(3.55rem, 6vw, 4.1rem);
+  gap: .55rem;
+}
+.subpage-return {
+  gap: .4rem;
+  padding-inline: clamp(.65rem, 2.8vw, 1rem);
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.subpage-return span { font-size: 1.05rem; line-height: 1; }
 .button:disabled { cursor: not-allowed; }
 .triangle {
   width: .67rem;

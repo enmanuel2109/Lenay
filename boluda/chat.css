@@ -12,13 +12,6 @@
   container: boluda-page / size;
 }
 .boluda-page [hidden] { display: none; }
-.boluda-header {
-  min-height: 3.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
 .boluda-layout {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -356,12 +349,10 @@
   from { transform: translateY(.35rem) scale(.97); opacity: 0; }
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
-@media (max-width: 700px) {
-  .boluda-header { min-height: 3.15rem; }
-}
 @container boluda-page (max-height: 520px) {
-  .boluda-header { min-height: 2.7rem; }
-  .boluda-header .brand img { width: 5.2rem; }
+  .subpage-header { min-height: 2.85rem; }
+  .subpage-header .brand img { width: 5.2rem; }
+  .subpage-return { min-height: 2.55rem; }
   .boluda-layout { padding-block-start: .28rem; gap: .32rem; }
   .boluda-intro h1 { font-size: clamp(1.08rem, 4.65vw, 1.95rem); }
   .chat-topbar { padding-block: .28rem; }

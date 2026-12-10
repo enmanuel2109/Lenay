@@ -13,18 +13,18 @@
   <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/juego/">
   <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="../styles.css?v=2e6886c48c3f">
-  <link rel="stylesheet" href="juego.css?v=abe6b6cf26f7">
+  <link rel="stylesheet" href="../styles.css?v=fdb6a731a4fe">
+  <link rel="stylesheet" href="juego.css?v=9db359c90482">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=9680a5fe1db6"></script>
+  <script type="module" src="juego.js?v=418a254e4e03"></script>
 </head>
 <body>
   <a class="skip-link" href="#partida">Saltar al juego</a>
   <header class="site-header">
-    <div class="wrap game-header">
-      <a class="brand" href="../" aria-label="Volver a Lenay"><img src="../assets/logo.webp" alt="" width="110" height="37"></a>
-      <a class="text-link" href="../cuarto/">El cuarto de Lenay</a>
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/logo.webp" alt="Lenay" width="110" height="37"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
     </div>
   </header>
   <main class="wrap copito-main" id="partida">
@@ -52,7 +52,16 @@
         <div class="game-hud" id="hud" hidden>
           <span id="city-name">Miami</span>
           <span><span class="game-tape-icon" aria-hidden="true">▣</span> <span id="tape-status">Busca la cinta</span></span>
-          <span id="lives" class="game-lives" aria-label="7 vidas"><span aria-hidden="true">♥</span> <span id="life-count" aria-hidden="true">7</span></span>
+          <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span class="pixel-heart" aria-hidden="true"></span>
+            <span id="life-count" hidden>7</span>
+          </span>
           <span aria-label="Estrellas"><span aria-hidden="true">✦</span> <span id="spark-score">0/3</span></span>
         </div>
         <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" hidden>
@@ -63,11 +72,21 @@
           <button type="button" class="game-key game-jump" data-control="jump" aria-label="Saltar"><span aria-hidden="true">↑</span><span aria-hidden="true">Saltar</span></button>
         </div>
         <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
-        <div class="game-overlay" id="overlay" aria-labelledby="overlay-title">
+        <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
           <div class="game-note">
-            <p class="note-clock" aria-hidden="true">11:11</p>
-            <h2 id="overlay-title" tabindex="-1">Una cinta perdida</h2>
-            <p id="overlay-body">A las 11:11, los relojes llevan a Copito de Miami a Barcelona. Encuentra las cintas y llévalas al cuarto de Lenay.</p>
+            <div class="game-note-head">
+              <div>
+                <span class="note-clock" aria-hidden="true">11:11</span>
+                <h2 id="overlay-title" tabindex="-1">Una cinta perdida</h2>
+              </div>
+              <span class="note-art" aria-hidden="true">
+                <span class="note-cassette game-cassette"></span>
+                <span class="note-pause"></span>
+                <span class="note-heart pixel-heart is-empty"></span>
+              </span>
+            </div>
+            <p id="overlay-body">Sigue los relojes de Miami a Barcelona. Recoge la cinta y llévala a la puerta del cuarto.</p>
+            <p class="note-score" id="overlay-score" hidden><span class="note-stars" aria-hidden="true"></span><span class="note-score-label"></span></p>
             <div class="game-actions">
               <button type="button" class="button button-pink" id="primary" disabled>Cargando…</button>
               <button type="button" class="button" id="secondary" hidden>Volver a jugar</button>
@@ -85,13 +104,21 @@
         <ol class="chapter-list" id="chapter-list"></ol>
       </section>
       <aside class="game-help" aria-labelledby="controls-title">
-        <h2 id="controls-title">Cómo jugar</h2>
-        <p>Tienes siete vidas por nivel. Recupera la cinta y busca la puerta. Las estrellas son opcionales.</p>
-        <dl>
-          <div><dt>Mover a Copito</dt><dd><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></dd></div>
-          <div><dt>Saltar</dt><dd><kbd>↑</kbd> o <kbd>Espacio</kbd></dd></div>
-          <div><dt>Cambiar de ciudad en un reloj</dt><dd><kbd>X</kbd></dd></div>
-          <div><dt>Pausar</dt><dd><kbd>Esc</kbd></dd></div>
+        <div class="help-heading">
+          <h2 id="controls-title">Cómo jugar</h2>
+          <img src="assets/copito-quieto.webp" alt="" width="90" height="64">
+        </div>
+        <ol class="help-route" aria-label="Objetivo de cada nivel">
+          <li><span class="help-clock" aria-hidden="true">11:11</span><strong>Cambia de ciudad</strong></li>
+          <li><span class="game-cassette" aria-hidden="true"></span><strong>Recoge la cinta</strong></li>
+          <li><span class="help-door" aria-hidden="true"></span><strong>Llega a la puerta</strong></li>
+        </ol>
+        <p class="help-lives"><span class="pixel-heart" aria-hidden="true"></span><span><strong>7 vidas por nivel.</strong> Las estrellas son opcionales.</span></p>
+        <dl class="help-controls" aria-label="Controles">
+          <div><dt>Mover a Copito</dt><dd><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd></dd></div>
+          <div><dt>Saltar</dt><dd><kbd>↑</kbd><span>o</span><kbd>Espacio</kbd></dd></div>
+          <div><dt>Cambiar de ciudad</dt><dd><span class="help-touch-key">11:11</span><span>o</span><kbd>X</kbd></dd></div>
+          <div><dt>Pausar</dt><dd><span class="help-touch-key" role="img" aria-label="Botón de pausa">Ⅱ</span><span>o</span><kbd>Esc</kbd></dd></div>
         </dl>
       </aside>
     </div>

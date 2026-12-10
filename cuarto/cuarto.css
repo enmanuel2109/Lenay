@@ -1,13 +1,5 @@
 .room-page [hidden] { display: none !important; }
 .room-page .wrap { max-width: 62rem; }
-.room-header {
-  min-height: 4.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-}
-.room-header .text-link { font-size: .88rem; }
 .room-main { padding-block: clamp(1.7rem, 3.5vw, 3rem) 2.5rem; }
 .room-intro { margin-bottom: clamp(1rem, 2.4vw, 1.5rem); }
 .room-intro h1 {

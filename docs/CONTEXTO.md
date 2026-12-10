@@ -30,7 +30,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 ## Accesos de la portada
 
-- «Experiencias» reúne los accesos directos al cuarto de Copito, las postales de las 11:11, el editor de fotos, el chat de Boluda y el juego. El menú superior enlaza a este bloque.
+- «Experiencias» reúne los accesos directos al cuarto de Copito, las postales de las 11:11, el editor de fotos, el chat de Boluda y el juego. «Experiencias» es el primer enlace del menú superior. Cada experiencia tiene un botón «Volver a Lenay» en la cabecera.
 - «Música y más» agrupa los videoclips, la playlist, los stickers, los GIFs y la tienda. La galería conserva sus botones de reproducción y abre la segunda tanda con «Ver más ..».
 
 ## Chat con Boluda

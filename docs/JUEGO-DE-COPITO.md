@@ -14,7 +14,9 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 
 En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. En pantallas táctiles, las flechas quedan abajo a la izquierda y el salto abajo a la derecha. Cuando Copito está al alcance de un reloj, aparece sobre él el botón 11:11. El botón de pantalla completa amplía el juego en vertical u horizontal. Los botones admiten pulsar a la vez una dirección y el salto.
 
-Cada nivel empieza con siete vidas. Al caer se gasta una vida y se vuelve al último reloj alcanzado con la cinta y las estrellas de esa partida. La séptima caída reinicia el intento completo al tocar «Reintentar nivel». Las cintas ya recuperadas y sus puntuaciones permanecen guardadas. Los niveles se abren en orden y se pueden repetir para mejorar el número de estrellas.
+La guía «Cómo jugar» ilustra el recorrido desde el reloj hasta la cinta y la puerta, con los controles en teclas dibujadas. Las ventanas de inicio, pausa, cinta recuperada y fin de partida tienen su propia ilustración.
+
+Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se desprende y se vacía. La pérdida se refleja sin animación si está activa la preferencia de movimiento reducido. Al caer se gasta una vida y se vuelve al último reloj alcanzado con la cinta y las estrellas de esa partida. La séptima caída reinicia el intento completo al tocar «Reintentar nivel». Las cintas ya recuperadas y sus puntuaciones permanecen guardadas. Los niveles se abren en orden y se pueden repetir para mejorar el número de estrellas.
 
 ## Referencias y archivos
 
