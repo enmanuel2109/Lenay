@@ -45,4 +45,4 @@ La ilustración se generó en ChatGPT con estas instrucciones.
 
 ## Cintas recuperadas en el juego
 
-Después de completar un recorrido de [Copito y la otra cara de las 11:11](JUEGO-DE-COPITO.md), el escritorio muestra una carpeta llamada «Cintas de Copito». El enlace `cuarto/?archivo=cintas` abre el escritorio y, si hay cintas recuperadas en ese navegador, abre también la carpeta. Cada entrada se edita en `copitoTapes` dentro de `cuarto/archivos.js`.
+Después de completar un recorrido de [Copito por la ciudad...](JUEGO-DE-COPITO.md), el escritorio muestra una carpeta llamada «Cintas de Copito». El enlace `cuarto/?archivo=cintas` abre el escritorio y, si hay cintas recuperadas en ese navegador, abre también la carpeta. Cada entrada se edita en `copitoTapes` dentro de `cuarto/archivos.js`.

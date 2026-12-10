@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Lenay con una camiseta rosa, rodeada de palmeras dibujadas">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
-  <link rel="stylesheet" href="styles.css?v=c447009856e0">
+  <link rel="stylesheet" href="styles.css?v=2e6886c48c3f">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
   <script type="application/ld+json">
     {
@@ -65,7 +65,7 @@
         <a href="#musica">Música</a>
         <a href="#stickers">Stickers</a>
         <a href="#gifs">GIFs</a>
-        <a href="#juego">Juego</a>
+        <a href="#experiencias">Experiencias</a>
       </nav>
       <a class="shop-link" href="https://lenay.shop/">
         <span class="icon icon-bag" aria-hidden="true"></span>
@@ -81,7 +81,7 @@
         <p class="hero-description">ola ke ase!!!</p>
         <div class="hero-links">
           <a class="button button-pink" href="#videos">Ver videoclips</a>
-          <a class="text-link" href="#musica">Escuchar la playlist</a>
+          <a class="button button-spotify" href="#musica">Escuchar la playlist</a>
         </div>
       </div>
       <div class="hero-art">
@@ -96,32 +96,58 @@
       </div>
     </section>
 
-    <nav class="quick-nav wrap" aria-label="Explorar Lenay">
-      <a class="quick-link quick-link--videos" href="#videos">
-        <span class="quick-icon"><span class="icon icon-video" aria-hidden="true"></span></span>
-        <span><strong>Videoclips</strong><small>En YouTube</small></span>
-      </a>
-      <a class="quick-link quick-link--music" href="#musica">
-        <span class="quick-icon"><span class="icon icon-music" aria-hidden="true">♫</span></span>
-        <span><strong>Música</strong><small>En Spotify</small></span>
-      </a>
-      <a class="quick-link quick-link--stickers" href="#stickers">
-        <span class="quick-icon"><span class="icon icon-sticker" aria-hidden="true">☺</span></span>
-        <span><strong>Stickers</strong><small>Para WhatsApp</small></span>
-      </a>
-      <a class="quick-link quick-link--gifs" href="#gifs">
-        <span class="quick-icon"><span class="icon icon-glitter" aria-hidden="true">✦</span></span>
-        <span><strong>GIFs</strong><small>De 11:11</small></span>
-      </a>
-      <a class="quick-link quick-link--game" href="#juego">
-        <span class="quick-icon"><span class="icon icon-game" aria-hidden="true"></span></span>
-        <span><strong>Juego</strong><small>Las cintas de Copito</small></span>
-      </a>
-      <a class="quick-link quick-link--store" href="https://lenay.shop/">
-        <span class="quick-icon"><span class="icon icon-bag" aria-hidden="true"></span></span>
-        <span><strong>Tienda</strong><small>Merch oficial</small></span>
-      </a>
-    </nav>
+    <div class="quick-nav wrap">
+      <nav id="experiencias" aria-labelledby="experiencias-title">
+        <h2 class="quick-heading" id="experiencias-title">Experiencias</h2>
+        <div class="quick-links">
+          <a class="quick-link quick-link--room" href="cuarto/">
+            <span class="quick-icon"><span class="icon icon-symbol" aria-hidden="true">⌂</span></span>
+            <span><strong>El cuarto</strong><small>de Copito</small></span>
+          </a>
+          <a class="quick-link quick-link--postcards" href="postales/">
+            <span class="quick-icon"><span class="icon icon-symbol" aria-hidden="true">✉</span></span>
+            <span><strong>Postales</strong><small>de las 11:11</small></span>
+          </a>
+          <a class="quick-link quick-link--decorate" href="decora/">
+            <span class="quick-icon"><span class="icon icon-photo" aria-hidden="true"></span></span>
+            <span><strong>Decora tu foto</strong></span>
+          </a>
+          <a class="quick-link quick-link--chat" href="boluda/">
+            <span class="quick-icon"><span class="icon icon-chat" aria-hidden="true"></span></span>
+            <span><strong>Chat con Boluda</strong></span>
+          </a>
+          <a class="quick-link quick-link--game" href="juego/">
+            <span class="quick-icon"><span class="icon icon-game" aria-hidden="true"></span></span>
+            <span><strong>Juego</strong><small>Con Copito</small></span>
+          </a>
+        </div>
+      </nav>
+      <nav aria-labelledby="quick-media-title">
+        <h2 class="quick-heading" id="quick-media-title">Música y más</h2>
+        <div class="quick-links">
+          <a class="quick-link quick-link--videos" href="#videos">
+            <span class="quick-icon"><span class="icon icon-video" aria-hidden="true"></span></span>
+            <span><strong>Videoclips</strong><small>En YouTube</small></span>
+          </a>
+          <a class="quick-link quick-link--music" href="#musica">
+            <span class="quick-icon"><span class="icon icon-music" aria-hidden="true">♫</span></span>
+            <span><strong>Música</strong><small>En Spotify</small></span>
+          </a>
+          <a class="quick-link quick-link--stickers" href="#stickers">
+            <span class="quick-icon"><span class="icon icon-sticker" aria-hidden="true">☺</span></span>
+            <span><strong>Stickers</strong><small>Para WhatsApp</small></span>
+          </a>
+          <a class="quick-link quick-link--gifs" href="#gifs">
+            <span class="quick-icon"><span class="icon icon-glitter" aria-hidden="true">✦</span></span>
+            <span><strong>GIFs</strong><small>De 11:11</small></span>
+          </a>
+          <a class="quick-link quick-link--store" href="https://lenay.shop/">
+            <span class="quick-icon"><span class="icon icon-bag" aria-hidden="true"></span></span>
+            <span><strong>Tienda</strong><small>Merch oficial</small></span>
+          </a>
+        </div>
+      </nav>
+    </div>
 
     <section class="postcard-invite room-invite wrap" aria-labelledby="room-invite-title">
       <figure class="room-invite-art">
@@ -252,12 +278,12 @@
     <section id="gifs" class="section wrap" aria-labelledby="gifs-title">
       <div class="section-heading">
         <h2 id="gifs-title">GIFs de 11:11</h2>
-        <div class="section-links">
-          <a class="text-link" href="https://www.youtube.com/watch?v=9T7vFBToPtA">Ver 11:11 en YouTube</a>
-          <a class="text-link" href="https://giphy.com/lenaychantelle">Más en GIPHY</a>
+        <div class="section-links gif-links">
+          <a class="button button-pink" href="https://www.youtube.com/watch?v=9T7vFBToPtA"><span class="icon icon-video" aria-hidden="true"></span>Ver 11:11 en YouTube</a>
+          <a class="button button-spotify" href="https://giphy.com/lenaychantelle"><span class="icon icon-glitter" aria-hidden="true">✦</span>Más en GIPHY</a>
         </div>
       </div>
-      <p class="gif-hint" hidden>Pulsa un GIF para animarlo o pausarlo.</p>
+      <p class="gif-hint" hidden><span class="gif-hint-icon" aria-hidden="true">▶</span>Toca un GIF para reproducirlo o pausarlo.</p>
       <noscript>
         <p class="gif-hint">Activa JavaScript para reproducir los GIFs.</p>
       </noscript>
@@ -306,7 +332,10 @@
         </li>
       </ul>
       <details class="gif-more">
-        <summary>Más GIFs</summary>
+        <summary class="button button-peach gif-more-toggle">
+          <span class="gif-more-show">Ver más ..</span>
+          <span class="gif-more-hide">Ver menos</span>
+        </summary>
         <ul class="gif-grid">
           <li class="gif-card">
             <img src="assets/gifs/lenay-imagen.webp" alt="" width="192" height="110" loading="lazy" decoding="async">
@@ -364,8 +393,8 @@
     <div class="section feature-grid wrap">
       <section id="juego" class="feature game-feature" aria-labelledby="game-title">
         <div>
-          <h2 id="game-title">Copito y la otra cara de las 11:11</h2>
-          <p>Salta entre Miami y Barcelona. Cinco cintas perdidas te esperan.</p>
+          <h2 id="game-title">Copito por la ciudad...</h2>
+          <p>Ayuda a Copito a recolectar cinco cintas perdidas entre Miami y Barcelona, solo tienes 7 vidas!!!</p>
           <a class="button button-spotify" href="juego/">Jugar con Copito</a>
         </div>
         <div class="game-art" aria-hidden="true">

@@ -10,7 +10,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - [Editor de postales 11:11 y análisis de Digital Postcard](POSTALES-11-11.md)
 - [Editor de fotos 11:11 y análisis de Bedazzle](DECORA-1111.md)
 - [El cuarto de Copito y análisis de Party Room y Little USB](CUARTO-DE-COPITO.md)
-- [Copito y la otra cara de las 11:11](JUEGO-DE-COPITO.md)
+- [Copito por la ciudad...](JUEGO-DE-COPITO.md)
 
 ## Qué ofrece la web
 
@@ -27,6 +27,11 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cintas completadas aparecen en el escritorio |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
+
+## Accesos de la portada
+
+- «Experiencias» reúne los accesos directos al cuarto de Copito, las postales de las 11:11, el editor de fotos, el chat de Boluda y el juego. El menú superior enlaza a este bloque.
+- «Música y más» agrupa los videoclips, la playlist, los stickers, los GIFs y la tienda. La galería conserva sus botones de reproducción y abre la segunda tanda con «Ver más ..».
 
 ## Chat con Boluda
 
@@ -121,13 +126,13 @@ Enmanuel compartió los originales en la carpeta [Gifs Lenay 1111](https://drive
 | `Seashell + Bola de Boliche.gif` | `disco-concha` | Galería y arte junto a Spotify |
 | `Gato.gif` | `gato` | Galería |
 | `Saturno.gif` | `saturno` | Galería |
-| `Lenay.gif` | `lenay` | Más GIFs |
-| `Camioneta.gif` | `camioneta` | Más GIFs |
-| `Caracola.gif` | `caracola` | Más GIFs |
-| `Flor Rubra.gif` | `flor-rubra` | Más GIFs |
-| `Hammock.gif` | `hamaca` | Más GIFs |
-| `Iguana2.gif` | `iguana-dibujo` | Más GIFs |
-| `Mango.gif` | `mango` | Más GIFs |
+| `Lenay.gif` | `lenay` | Ver más .. |
+| `Camioneta.gif` | `camioneta` | Ver más .. |
+| `Caracola.gif` | `caracola` | Ver más .. |
+| `Flor Rubra.gif` | `flor-rubra` | Ver más .. |
+| `Hammock.gif` | `hamaca` | Ver más .. |
+| `Iguana2.gif` | `iguana-dibujo` | Ver más .. |
+| `Mango.gif` | `mango` | Ver más .. |
 
 La palmera de la galería viene de la carpeta de 11:11. El patrón de fondo viene del GIF de la tienda. La concha de la galería y la imagen del sticker también tienen orígenes distintos.
 

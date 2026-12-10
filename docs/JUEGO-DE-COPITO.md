@@ -1,4 +1,4 @@
-# Copito y la otra cara de las 11:11
+# Copito por la ciudad...
 
 [Jugar en GitHub Pages](https://enmanuel2109.github.io/Lenay/juego/)
 

@@ -8,7 +8,7 @@ Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers 
 - [Editor de postales 11:11 y análisis de Digital Postcard](docs/POSTALES-11-11.md)
 - [Editor de fotos 11:11 y análisis de Bedazzle](docs/DECORA-1111.md)
 - [El cuarto de Copito y análisis de Party Room y Little USB](docs/CUARTO-DE-COPITO.md)
-- [Copito y la otra cara de las 11:11](docs/JUEGO-DE-COPITO.md)
+- [Copito por la ciudad...](docs/JUEGO-DE-COPITO.md)
 - [Chat con Boluda](docs/CHAT-CON-BOLUDA.md)
 
 ## Trabajar en local

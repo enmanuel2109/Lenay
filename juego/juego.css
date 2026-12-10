@@ -38,7 +38,7 @@
 .chapter-title { font-weight: 720; line-height: 1.18; }
 .game-tool, .game-key {
   border: 1px solid #cfaec1;
-  border-radius: .2rem;
+  border-radius: .75rem;
   background: #ffeef6;
   color: #70274d;
   font: 700 .88rem/1.1 var(--body);
@@ -47,6 +47,7 @@
 .game-tool {
   display: grid;
   place-items: center;
+  border-radius: var(--button-radius);
   height: 2.75rem;
   width: 2.75rem;
 }
@@ -196,6 +197,7 @@
   padding: .45rem;
   text-align: left;
   border: 1px solid var(--line);
+  border-radius: .74rem;
   background: #fffdf8;
   color: var(--ink);
   font: 650 .85rem/1.3 var(--body);
