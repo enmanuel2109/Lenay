@@ -1,15 +1,18 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=cd46926689a8';
+import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=48bdc02227c4';
 
 const progress = readCopitoProgress();
 const lock = document.getElementById('room-lock');
 const unlocked = hasUnlockedCopitoRoom(progress);
 
 if (unlocked) {
-  const { secrets } = await import('./archivos.js?v=bcfa2bc690fa');
+  const [{ secrets }, { initRoomPlayer }] = await Promise.all([
+    import('./archivos.js?v=8a4a168fc96d'),
+    import('./reproductor.js?v=3b017def68e7'),
+  ]);
   const template = document.getElementById('room-template');
   document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
   lock.hidden = true;
-  initRoom(secrets);
+  initRoom(secrets, initRoomPlayer());
 } else {
   const tapes = document.getElementById('lock-tapes');
   const indicator = document.getElementById('lock-progress');
@@ -29,7 +32,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && unlocked !== hasUnlockedCopitoRoom()) location.reload();
 });
 
-function initRoom(secrets) {
+function initRoom(secrets, player) {
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
   const found = new Set();
@@ -38,8 +41,6 @@ function initRoom(secrets) {
   const hint = document.getElementById('hint-dialog');
   const hintButton = document.getElementById('room-hint');
   const dialog = document.getElementById('secret-dialog');
-  const player = document.getElementById('secret-player');
-  const external = document.getElementById('secret-external');
   const title = document.getElementById('secret-title');
   const clue = document.getElementById('secret-clue');
   const icon = document.getElementById('secret-icon');
@@ -64,20 +65,13 @@ function initRoom(secrets) {
   function openSecret(object) {
     const id = object.dataset.secret;
     const secret = secrets[id];
-    const driveUrl = `https://drive.google.com/file/d/${secret.driveId}`;
-    const frame = document.createElement('iframe');
-    frame.title = `Detrás de cámaras de ${secret.title}`;
-    frame.allow = 'fullscreen';
-    frame.allowFullscreen = true;
-    frame.src = `${driveUrl}/preview`;
     title.textContent = secret.title;
     clue.textContent = secret.clue;
     icon.src = object.querySelector('img').src;
-    external.href = `${driveUrl}/view`;
     dialog.dataset.secret = id;
-    player.replaceChildren(frame);
     opener = object;
     dialog.showModal();
+    player.open(id);
     found.add(id);
     try { localStorage.setItem(foundKey, JSON.stringify([...found])); } catch {}
     renderDiscovery();
@@ -85,7 +79,7 @@ function initRoom(secrets) {
 
   for (const object of objects) object.addEventListener('click', () => openSecret(object));
   dialog.addEventListener('close', () => {
-    player.replaceChildren();
+    player.close();
     opener?.focus({ preventScroll: true });
   });
   hintButton.addEventListener('click', () => hint.showModal());

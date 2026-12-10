@@ -19,7 +19,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#inicio` | Logo de Lenay, foto de No estás invitada y accesos a videoclips y playlist |
 | `#videos` | Tarjetas de «no estás invitada», «miami» y «heavy» que abren YouTube |
 | `#musica` | Reproductor de This Is Lenay y acceso directo a la playlist de Spotify |
-| `#stickers` | Boludino, Disco Concha y De fiesta, con un botón pendiente del pack de Sticker.ly |
+| `#stickers` | Boludino, Disco Concha y De fiesta, con un botón que abre el pack de Sticker.ly |
 | `#gifs` | Trece animaciones de 11:11 con controles de reproducción y pausa |
 | `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
 | `/decora/` | Decoración de fotos con los GIFs de 11:11 y descarga en PNG o GIF animado |
@@ -112,7 +112,7 @@ La [tienda oficial](https://lenay.shop/) aportó el logo, el arte y los producto
 | `assets/stickers/{boludino,disco-concha,fiesta}.png` y `assets/lenay-stickers.zip` | PNG transparentes de 512 × 512 y copia agrupada para preparar el pack de Sticker.ly |
 | `assets/icon.png` | Icono de 96 × 96 preparado a partir de Boludino |
 
-El botón público «Añadir a WhatsApp» quedó desactivado por decisión de Enmanuel mientras prepara el pack. Se retiraron el acceso de descarga y la guía de instalación de la página. El ZIP se conserva entre los archivos del repositorio. Referencias de la integración [Sticker.ly](https://sticker.ly/) y [ayuda de WhatsApp](https://faq.whatsapp.com/1056840314992666/).
+El botón público «Añadir a WhatsApp» abre [el pack de Lenay en Sticker.ly](https://sticker.ly/s/9T891K). Se retiraron el acceso de descarga y la guía de instalación de la página. El ZIP se conserva entre los archivos del repositorio. Referencias de la integración [Sticker.ly](https://sticker.ly/) y [ayuda de WhatsApp](https://faq.whatsapp.com/1056840314992666/).
 
 ### GIFs de 11:11
 
@@ -161,7 +161,7 @@ Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación 
 ## Cómo continuar
 
 - **Portada y estilos.** La frase está en `.hero-description` en `index.html`. La paleta vive en `:root` de `styles.css`, con fondo crema `#fffaf3` y rosa, azul, amarillo, melocotón, lila y menta para los accesos. La capa de palmeras va en `body::before`. En escritorio, el logo se desplaza para compensar 39 px transparentes del original. En móvil se centra.
-- **Stickers.** Con el enlace de compartir del pack de Lenay, sustituir el botón desactivado por un enlace con las clases `button button-sticker` y el texto «Añadir a WhatsApp». Comprobar en móvil que Sticker.ly ofrece añadir el pack a WhatsApp.
+- **Stickers.** La opción «Añadir a WhatsApp» abre el pack de Lenay compartido en Sticker.ly.
 - **Juego.** El acceso en «Experiencias» y el botón de la tarjeta `#juego` llevan a `juego/`. Los recorridos están en `juego/niveles.js` y los vídeos del cuarto en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
 - **GIFs.** Cada tarjeta tiene una imagen fija en `src` y la animación en `data-animation` del botón. `gifs.js` habilita los botones, mantiene `aria-pressed` al día y detiene las animaciones al ocultarse la pestaña. Las imágenes fijas y el desplegable siguen disponibles sin JavaScript.
 - **Pruebas.** Seguir el [README](../README.md) para arrancar en local, revisar rutas y publicar. Al cambiar la interfaz, comprobar la portada con teclado, la navegación y el diseño en móvil, tableta y escritorio. Las pruebas de recursos locales se pueden ejecutar sin contactar con las plataformas externas.

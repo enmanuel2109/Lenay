@@ -24,19 +24,24 @@ function star(graphics, x, y, radius) {
 }
 
 export class CopitoScene extends Phaser.Scene {
-  constructor(handlers) {
+  constructor(handlers, firstRun) {
     super('copito');
     this.handlers = handlers;
+    this.firstRun = firstRun;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  init({ index = 0 }) {
+  init(data = {}) {
+    const { index = 0, resume } = this.firstRun ?? data;
+    this.firstRun = undefined;
     this.level = chapters[index];
-    this.city = this.level.city;
-    this.checkpoint = spawn;
-    this.lives = startingLives;
-    this.tapeTaken = false;
-    this.score = 0;
+    this.city = Object.hasOwn(cities, resume?.city) ? resume.city : this.level.city;
+    this.checkpoint = Number.isInteger(resume?.clock) ? this.level.clocks[resume.clock] ?? spawn : spawn;
+    this.lives = Number.isInteger(resume?.lives) && resume.lives > 0 && resume.lives <= startingLives ? resume.lives : startingLives;
+    this.tapeTaken = resume?.tapeTaken === true;
+    const sparks = Array.isArray(resume?.sparks) ? resume.sparks : [];
+    this.collectedSparks = new Set(sparks.filter(id => Number.isInteger(id) && id >= 0 && id < this.level.sparks.length));
+    this.score = this.collectedSparks.size;
     this.clock = null;
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
@@ -84,8 +89,8 @@ export class CopitoScene extends Phaser.Scene {
     this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
     this.door = this.buildDoor(...this.level.exit);
-    this.sparks = this.level.sparks.map(([x, y]) => this.buildSpark(x, y));
-    this.tape = this.buildTape(...this.level.tape);
+    this.sparks = this.level.sparks.flatMap(([x, y], id) => this.collectedSparks.has(id) ? [] : [{ ...this.buildSpark(x, y), id }]);
+    this.tape = this.tapeTaken ? null : this.buildTape(...this.level.tape);
 
     const [x, y] = this.checkpoint;
     this.cat = this.add.rectangle(x, y - catHeight / 2, catWidth, catHeight).setVisible(false);
@@ -97,6 +102,7 @@ export class CopitoScene extends Phaser.Scene {
     this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
     this.cameraTarget = { x, y: height / 2 };
     camera.startFollow(this.cameraTarget, true, this.reducedMotion ? 1 : .16, 1);
+    camera.centerOn(x, height / 2);
     this.paintCity();
     this.physics.world.pause();
     this.handlers.ready(this);
@@ -304,6 +310,17 @@ export class CopitoScene extends Phaser.Scene {
     }
   }
 
+  saveRun() {
+    this.handlers.record({
+      chapter: this.level.id,
+      clock: this.level.clocks.indexOf(this.checkpoint),
+      city: this.city,
+      lives: this.lives,
+      sparks: [...this.collectedSparks],
+      tapeTaken: this.tapeTaken,
+    });
+  }
+
   shift() {
     if (!this.running) return;
     if (!this.clock || !this.cat.body.blocked.down) {
@@ -311,6 +328,7 @@ export class CopitoScene extends Phaser.Scene {
       return;
     }
     this.city = this.city === 'miami' ? 'barcelona' : 'miami';
+    this.saveRun();
     this.paintCity();
     if (!this.reducedMotion) {
       const { tint } = cities[this.city];
@@ -330,6 +348,7 @@ export class CopitoScene extends Phaser.Scene {
       return;
     }
     this.respawn();
+    this.saveRun();
   }
 
   respawn() {
@@ -396,7 +415,8 @@ export class CopitoScene extends Phaser.Scene {
       if (clock) {
         this.paintClock(clock, true);
         if (clock.x !== this.checkpoint[0]) {
-          this.checkpoint = [clock.x, clock.y];
+          this.checkpoint = this.level.clocks.find(([x]) => x === clock.x);
+          this.saveRun();
           handlers.message('Toca el reloj 11:11 o pulsa X para cambiar de ciudad.');
         }
       }
@@ -411,14 +431,18 @@ export class CopitoScene extends Phaser.Scene {
     this.sparks = this.sparks.filter(spark => {
       if (!overlaps(spark)) return true;
       this.collect(spark);
+      this.collectedSparks.add(spark.id);
       this.score += 1;
+      this.saveRun();
       handlers.score(this.score);
       handlers.sound('spark');
       return false;
     });
-    if (!this.tapeTaken && overlaps(this.tape)) {
+    if (this.tape && overlaps(this.tape)) {
       this.tapeTaken = true;
       this.collect(this.tape);
+      this.tape = null;
+      this.saveRun();
       this.paintDoor();
       handlers.tape();
       handlers.sound('tape');

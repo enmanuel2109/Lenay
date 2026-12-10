@@ -2,7 +2,7 @@
 
 Completa los cinco niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
 
-La habitación tiene tres pistas luminosas que se pueden abrir en cualquier orden. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
+Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea por la alfombra y se detiene entre cada vuelta. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
 
 | Objeto | Vídeo de rodaje | Referencia visual |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ La habitación tiene tres pistas luminosas que se pueden abrir en cualquier orde
 
 ## Mantenimiento
 
-- [`cuarto/archivos.js`](../cuarto/archivos.js) asocia cada objeto al identificador de su vídeo en Drive. El reproductor se monta al abrir el objeto y se retira al cerrar. Las opciones de reproducción y los permisos de los vídeos proceden de [la carpeta compartida](https://drive.google.com/drive/folders/1LnpaFDdEunh6mMLE2GxzDh303Ul9tmDs).
-- [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio usa el progreso local como recompensa del juego. Los vídeos mantienen sus permisos de Drive.
-- `assets/cuarto-secreto.webp` y `assets/cuarto-secreto-768.webp` son las variantes de la escena. El encargo visual fue una habitación en gouache a la luz del atardecer, con tres soportes para los objetos y una ventana que une Miami y Barcelona. Las coordenadas de los objetos están en `cuarto/cuarto.css`.
+- `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor ajusta el vídeo al ancho de la pantalla y libera el archivo al cerrar la pista.
+- [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
+- `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
 
 <details>
 <summary>Investigación de Party Room y Little USB para la primera versión</summary>

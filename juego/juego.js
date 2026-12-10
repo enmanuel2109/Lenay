@@ -1,6 +1,6 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
 import { createSound } from './sonido.js?v=a9f3cf4f702f';
-import { hasUnlockedCopitoRoom, readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=cd46926689a8';
+import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=48bdc02227c4';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -39,8 +39,12 @@ const keyboard = {
   KeyX: 'shift', KeyE: 'shift', Escape: 'pause', KeyP: 'pause',
 };
 const pressed = new Map();
+const initialProgress = readCopitoProgress();
+const nextChapter = chapters.findIndex(({ id }) => !Object.hasOwn(initialProgress, id));
+const savedRun = readCopitoRun();
+const savedChapter = chapters.findIndex(({ id }, position) => id === savedRun?.chapter && (nextChapter === -1 || position <= nextChapter));
 let jump = false;
-let index = 0;
+let index = savedChapter >= 0 ? savedChapter : nextChapter >= 0 ? nextChapter : chapters.length - 1;
 let state = 'loading';
 let scene;
 let game;
@@ -165,6 +169,7 @@ function play() {
   updateControls();
   screen.focus({ preventScroll: true });
   scene.setRunning(true);
+  scene.saveRun();
   audio.ambience(true);
 }
 
@@ -180,6 +185,7 @@ function pause() {
 
 function gameOver() {
   state = 'gameover';
+  saveCopitoRun(null);
   updateControls();
   audio.ambience(false);
   clearInput();
@@ -194,6 +200,7 @@ function gameOver() {
 function finish(score) {
   const chapter = chapters[index];
   saveCopitoProgress(chapter.id, score);
+  saveCopitoRun(null);
   state = 'finished';
   updateControls();
   audio.ambience(false);
@@ -275,6 +282,7 @@ const handlers = {
   finish,
   gameOver,
   error,
+  record: saveCopitoRun,
   city(city) {
     cabinet.dataset.city = city;
     byId('city-name').textContent = cities[city].name;
@@ -303,9 +311,9 @@ const handlers = {
     scene = current;
     state = 'ready';
     byId('chapter-title').textContent = chapters[index].name;
-    byId('tape-status').textContent = 'Busca la cinta';
+    byId('tape-status').textContent = current.tapeTaken ? 'Cinta encontrada' : 'Busca la cinta';
     message('Usa los relojes para abrir camino entre las dos ciudades.');
-    handlers.score(0);
+    handlers.score(current.score);
     renderLives(current.lives);
     handlers.clockPosition(null);
     updateControls();
@@ -313,11 +321,14 @@ const handlers = {
     if (autoPlay) {
       autoPlay = false;
       play();
-    } else if (initial) {
+    } else if (initial && savedChapter >= 0) {
+      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: true, focus: false });
+    } else if (initial && index === 0) {
       primary.textContent = 'Jugar';
       primary.disabled = false;
     } else {
       const chapter = chapters[index];
+      if (!initial) current.saveRun();
       showOverlay(chapter.name, chapter.intro, 'Jugar');
     }
   },
@@ -402,7 +413,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=81eae6bb98f3');
+    const { CopitoScene, height } = await import('./escena.js?v=750171776e0d');
     const { Phaser } = window;
     gameHeight = height;
     resizeGame();
@@ -413,7 +424,7 @@ if (!window.Phaser) {
       height,
       scale: { mode: Phaser.Scale.FIT },
       physics: { default: 'arcade', arcade: { gravity: { y: 1300 }, fps: 60 } },
-      scene: new CopitoScene(handlers),
+      scene: new CopitoScene(handlers, { index, resume: savedChapter >= 0 ? savedRun : null }),
       disableContextMenu: true,
       audio: { noAudio: true },
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
