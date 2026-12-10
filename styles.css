@@ -709,7 +709,6 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .gif-more[open] .gif-more-toggle::after { margin-block-start: .2rem; transform: rotate(225deg); }
 .gif-more:not([open]) .gif-more-hide, .gif-more[open] .gif-more-show { display: none; }
 
-.feature-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 1.15rem; margin-bottom: clamp(3.8rem, 7vw, 6rem); }
 .feature {
   min-width: 0;
   display: grid;
@@ -723,12 +722,12 @@ section[id] { scroll-margin-block-start: 1.6rem; }
 .feature h2 { font-size: clamp(2.04rem, 3.9vw, 3.55rem); }
 .feature p { margin-top: .62rem; color: var(--muted); }
 .feature .button { margin-top: .9rem; }
-.game-feature { --feature-border: #d3bcd5; background: #f0e2f1; }
-.game-feature h2 { font-size: clamp(1.7rem, 3vw, 2.85rem); }
+.game-feature { border-color: #d3bcd5; background: #f0e2f1; }
 .game-art {
   position: relative;
-  min-height: 7rem;
-  aspect-ratio: 1.15;
+  width: min(90%, 24rem);
+  aspect-ratio: 1.8;
+  margin: .45rem auto;
   border: .3rem solid #fff9ee;
   transform: rotate(4deg);
   box-shadow: .2rem .32rem .68rem #75486a38;
@@ -751,9 +750,14 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   color: #773957;
   font: 720 clamp(.71rem, 1.6vw, 1.15rem)/1 var(--display);
 }
-.shop-feature { --feature-border: #d7baad; background: #f5dfd3; }
+.shop-feature {
+  --feature-border: #d7baad;
+  margin-block-end: clamp(3.8rem, 7vw, 6rem);
+  background: #f5dfd3;
+}
 .merch-art {
-  width: 100%;
+  width: min(100%, 16rem);
+  justify-self: center;
   border: .36rem solid white;
   border-radius: .1rem;
   transform: rotate(5deg);
@@ -808,14 +812,13 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   .hero-star { right: 2%; width: min(25%, 6.3rem); }
   .hero-palm { right: 0; width: min(24%, 6rem); }
   .section-heading { align-items: start; flex-direction: column; }
-  .music-panel, .sticker-panel, .feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .music-panel, .sticker-panel { grid-template-columns: minmax(0, 1fr); }
   .music-copy { min-height: 0; }
   .music-art { width: min(100%, 6.5rem); }
   .sticker-panel { padding-top: 0; }
   .sticker-copy h2 { max-width: none; }
   .sticker-grid { max-width: 29rem; }
   .feature { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, .65fr); }
-  .game-feature { grid-template-columns: minmax(0, 1fr) minmax(4.5rem, .45fr); }
   .merch-art { max-width: 10.5rem; justify-self: end; }
   .footer-inner { flex-wrap: wrap; }
   .socials { flex-wrap: wrap; gap: .1rem 1rem; }
