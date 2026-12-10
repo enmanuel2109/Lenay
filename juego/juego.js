@@ -1,5 +1,5 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
-import { createSound } from './sonido.js?v=96ecb62f641c';
+import { createSound } from './sonido.js?v=0ccec9d74b68';
 import { readCopitoProgress, saveCopitoProgress } from '../recursos/cintas-copito.js?v=2e6c39b6591a';
 
 const byId = id => document.getElementById(id);
@@ -23,7 +23,7 @@ const touchControls = byId('touch-controls');
 const chapterList = byId('chapter-list');
 const shiftButton = document.querySelector('[data-control="shift"]');
 const controls = [...document.querySelectorAll('[data-control]')];
-const audio = createSound();
+const audio = createSound(() => message('No se pudo cargar la música de Copito.'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 680px)');
 const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
@@ -330,12 +330,15 @@ document.addEventListener('fullscreenchange', syncFullscreen);
 narrow.addEventListener('change', resizeGame);
 shortLandscape.addEventListener('change', resizeGame);
 soundButton.addEventListener('click', async () => {
+  soundButton.disabled = true;
   try {
-    const enabled = await audio.toggle(state === 'playing');
+    const enabled = await audio.toggle();
     soundButton.setAttribute('aria-pressed', String(enabled));
     soundButton.setAttribute('aria-label', enabled ? 'Silenciar sonido' : 'Activar sonido');
   } catch {
     message('El navegador no pudo activar el sonido.');
+  } finally {
+    soundButton.disabled = false;
   }
 });
 

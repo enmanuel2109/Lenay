@@ -20,13 +20,14 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 
 ## Referencias y archivos
 
-- [Juego de Emilia](https://www.emiliamp3game.com/). Referencia de una campaña musical que incluye un juego completo en el navegador. Los recorridos, ilustraciones y melodías de Copito son originales del proyecto.
+- [Juego de Emilia](https://www.emiliamp3game.com/). Referencia de una campaña musical que incluye un juego completo en el navegador. Los recorridos, las ilustraciones y la versión en 8 bits acompañan la historia de Copito.
 - [Lenay Merch](https://lenay.shop/). Referencia de la identidad visual de la web. El juego conserva las fuentes Fraunces e Inter, los colores pastel y el fondo de palmeras del sitio.
 - [«miami»](https://youtu.be/me9K9opFQrU), [«barcelona»](https://youtu.be/Eav0aV3iIqY) y [11:11](https://ffm.to/lenay_11). Referencias a las canciones y destinos de los enlaces dentro de las cintas.
 - `juego/assets/miami.webp` y `juego/assets/barcelona.webp`. Panoramas originales ilustrados para el juego. Miami reúne fachadas art déco y palmeras. Barcelona combina balcones, mar y la Sagrada Família.
 - `juego/assets/copito.webp`. Ocho fotogramas de Copito de 112 × 76 px, distribuidos en dos filas de cuatro. La portada usa el primer fotograma en `copito-quieto.webp`. Las plataformas, relojes, estrellas y cintas se dibujan en Phaser.
 - [Phaser 3.90.0](https://github.com/phaserjs/phaser/releases/tag/v3.90.0). La distribución Arcade Physics se sirve desde `juego/vendor/` con su licencia MIT. [Paquete de origen](https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser-arcade-physics.min.js).
-- `juego/sonido.js`. Melodía y efectos sintetizados con Web Audio. Se habilitan desde el altavoz y se detiene el acompañamiento al pausar.
+- `juego/assets/copito-loop.flac`. Música de fondo de 14,17 segundos en un ciclo de ocho compases. La versión de 8 bits de `Audio Juego.WAV` lleva graves suavizados, un ambiente estéreo discreto y una capa tenue de `Audio Juego.m4a` sincronizada al mismo tempo. La unión cruza el final con el principio en un fundido de 81 ms.
+- `juego/sonido.js`. El altavoz habilita la música y los efectos de salto, caída, ciudad, estrella y cinta. Web Audio repite el archivo desde memoria y retoma el mismo punto al continuar después de una pausa.
 
 ## Mantenimiento
 
