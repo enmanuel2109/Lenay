@@ -1,0 +1,240 @@
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("../assets/homemade-apple.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shadows Into Light";
+  src: url("../assets/shadows-into-light.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.postcard-page [hidden] { display: none !important; }
+.postcard-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.postcard-main { padding-top: clamp(2.1rem, 5vw, 4.5rem); }
+.postcard-intro { margin-bottom: clamp(1.7rem, 4vw, 3rem); }
+.postcard-intro h1 {
+  font: 600 clamp(2.65rem, 6.5vw, 5.2rem)/.97 var(--display);
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+.postcard-intro p { margin-top: .75rem; color: var(--muted); }
+
+.postcard-workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+  gap: clamp(1.3rem, 4.2vw, 3.8rem);
+  align-items: start;
+}
+.postcard-preview { min-width: 0; position: sticky; top: 1.2rem; }
+.postcard-flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 0;
+  border-radius: .24rem;
+  background: transparent;
+  cursor: pointer;
+  perspective: 80rem;
+}
+.postcard-turn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .53s cubic-bezier(.35,.03,.24,1);
+}
+.postcard-flip[data-side="letter"] .postcard-turn { transform: rotateY(180deg); }
+.postcard-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: .2rem .55rem 1.25rem #66363924;
+}
+.postcard-face--letter { transform: rotateY(180deg); }
+.postcard-face canvas { display: block; width: 100%; height: 100%; }
+#card-stickers { position: absolute; inset: 0; pointer-events: none; }
+.postcard-decal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 .26rem .22rem #6c3a4840);
+}
+.postcard-decal img { width: 100%; height: 100%; object-fit: contain; }
+.postcard-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .8rem;
+  margin-top: .68rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.postcard-tools, .postcard-services { display: flex; flex-wrap: wrap; gap: .45rem; }
+.postcard-tools .button { padding-inline: .75rem; }
+.postcard-tools .postcard-service { width: 2.85rem; padding: 0; }
+.postcard-service span {
+  width: 1.22rem;
+  height: 1.22rem;
+  background: currentColor;
+  mask: var(--service-icon) center / contain no-repeat;
+}
+.postcard-service[data-service="youtube"] { --service-icon: url("../assets/iconos/youtube.svg"); }
+.postcard-service[data-service="spotify"] { --service-icon: url("../assets/iconos/spotify.svg"); }
+.postcard-service[data-service="itunes"] { --service-icon: url("../assets/iconos/itunes.svg"); }
+
+.postcard-controls {
+  min-width: 0;
+  padding: clamp(1rem, 2.4vw, 1.6rem);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: .28rem .3rem #f0d7d0;
+}
+.postcard-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1.15rem;
+  padding: 0;
+  border-block: 1px solid var(--line);
+  list-style: none;
+  font-size: .83rem;
+}
+.postcard-steps li {
+  padding: .52rem .25rem;
+  background: color-mix(in srgb, var(--step-color) 60%, var(--paper));
+  color: var(--muted);
+  text-align: center;
+}
+.postcard-steps li + li { border-inline-start: 1px dashed var(--quick-divider); }
+.postcard-steps li:nth-child(1) { --step-color: var(--pastel-pink); }
+.postcard-steps li:nth-child(2) { --step-color: var(--pastel-peach); }
+.postcard-steps li:nth-child(3) { --step-color: var(--pastel-mint); }
+.postcard-steps [aria-current] {
+  background: var(--step-color);
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+.postcard-controls h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
+.postcard-controls label:not(.button), .postcard-controls legend { display: block; font-size: .88rem; font-weight: 650; }
+.postcard-options { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
+.postcard-options legend { margin-bottom: .35rem; padding: 0; }
+.postcard-options label { position: relative; }
+.postcard-options label:has(:checked) { border-color: currentColor; }
+.postcard-options label:has(:focus-visible) { outline: 3px solid #8846a0; outline-offset: 4px; }
+.postcard-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.postcard-photo-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.postcard-photo-actions .button { padding-inline: .75rem; }
+.postcard-destinations label {
+  gap: .5rem;
+  margin: 0 .3rem .25rem 0;
+}
+.postcard-destinations span::before {
+  content: "";
+  display: inline-block;
+  width: .66rem;
+  height: .66rem;
+  margin-inline-end: .36rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.postcard-destinations input:checked + span::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--paper); }
+.postcard-font-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.postcard-font-grid .button {
+  min-width: 0;
+  padding: .38rem .25rem;
+  font: var(--wish-weight, 400) .88rem/1.35 var(--wish-family);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.postcard-font-grid [data-typeface="homemade-apple"] { font-size: .73rem; }
+.postcard-font-grid [data-typeface="shadows-into-light"] { font-size: 1rem; }
+.postcard-page [data-typeface="fraunces"] { --wish-family: var(--display); --wish-weight: 500; }
+.postcard-page [data-typeface="homemade-apple"] { --wish-family: "Homemade Apple", cursive; --wish-leading: 1.7; }
+.postcard-page [data-typeface="shadows-into-light"] { --wish-family: "Shadows Into Light", cursive; --wish-leading: 1.55; }
+.postcard-address input, .postcard-controls textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin-top: .27rem;
+  padding: .52rem .6rem;
+  border: 1px solid var(--dark-line);
+  border-radius: .125rem;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 1rem/1.35 var(--body);
+}
+.postcard-controls textarea {
+  resize: vertical;
+  font-family: var(--wish-family);
+  font-weight: var(--wish-weight, 400);
+  line-height: var(--wish-leading, 1.35);
+}
+.postcard-address { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.postcard-count { margin-top: .2rem; color: var(--muted); font-size: .75rem; text-align: right; }
+
+.postcard-palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .36rem;
+  margin: .65rem 0 0;
+}
+.postcard-gif {
+  position: relative;
+  min-width: 0;
+  min-height: 2.75rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: .23rem;
+  border: 1px solid #e7bfae;
+  border-radius: .68rem;
+  background: var(--pastel-peach);
+  cursor: pointer;
+}
+.postcard-gif:hover { filter: brightness(.97); }
+.postcard-gif[aria-pressed="true"] { border-color: var(--pink-deep); background: var(--pastel-pink); }
+.postcard-gif[aria-pressed="true"]::after {
+  position: absolute;
+  inset: .15rem .18rem auto auto;
+  content: "✓";
+  color: var(--pink-deep);
+  font: 700 .88rem/1 var(--body);
+}
+.postcard-gif img { max-height: 4rem; width: 100%; object-fit: contain; }
+.postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: .85rem; }
+.postcard-feedback:empty { display: none; }
+.postcard-actions, .postcard-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .85rem;
+  margin-top: 1.18rem;
+}
+.postcard-actions #next, .postcard-actions #restart { margin-left: auto; }
+
+@media (max-width: 48rem) {
+  .postcard-workshop { grid-template-columns: minmax(0, 1fr); }
+  .postcard-preview { position: static; }
+  .postcard-palette { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcard-turn, .postcard-decal { transition: none; animation: none; }
+}

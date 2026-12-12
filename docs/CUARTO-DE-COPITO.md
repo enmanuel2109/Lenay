@@ -1,0 +1,35 @@
+# El cuarto de Copito
+
+Completa los cinco niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
+
+Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea por la alfombra y se detiene entre cada vuelta. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
+
+| Objeto | Vídeo de rodaje | Referencia visual |
+| --- | --- | --- |
+| Saturno | Meet me at arrivals.mp4 | [Saturno con anillos](https://giphy.com/stickers/lenaychantelle-1111-lenay-lenaymusic-Mno2DxY3kgQM6ROYkb) |
+| Sticker de Boluda | No estás invitada.MP4 | [Boluda](https://giphy.com/stickers/lenaychantelle-1111-boludo-boluda-s6NaqREPpsoWeBpy6R) |
+| Lámpara planeta | Meet me at arrivals Planet.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
+
+## Mantenimiento
+
+- `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor ajusta el vídeo al ancho de la pantalla y libera el archivo al cerrar la pista.
+- [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
+- `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
+
+<details>
+<summary>Investigación de Party Room y Little USB para la primera versión</summary>
+
+Se recorrieron las pantallas públicas, se abrieron objetos y ventanas, y se consultaron el catálogo y el código servido por las dos páginas. En Party Room se revisó el fotomatón hasta la indicación de permisos. En Little USB se creó una carpeta de prueba en el editor, se abrió y se recorrió la vista previa hasta el escritorio. La revisión de USB se hizo con esa muestra de la propia sesión.
+
+| Aspecto | Party Room | Little USB | Primera versión de Lenay |
+| --- | --- | --- | --- |
+| Llegada | Una pantalla de cumpleaños separa la entrada de la habitación. La sala invita a tocar objetos | Un ordenador beige abre la configuración. En la vista previa se arrastra un USB verde hasta el ordenador y aparece brevemente el estado de conexión | Se empieza dentro del cuarto. Un toque al ordenador o a la pestaña **Escritorio** abre el archivo y da una respuesta visual inmediata |
+| Orientación | Escena frontal en píxeles con pared de notas, globos, pastel, fotomatón y mascota. Cada objeto anuncia su función por su forma o con una pista | Escritorio con fondo de colinas, iconos, barra superior y barra de tareas con reloj. El icono indica el tipo de contenido | Ilustración de papel y gouache en tonos habituales de Lenay. Cada objeto principal lleva su nombre y una zona táctil que sigue su posición a cualquier tamaño |
+| Contenido | Las notas aparecen sobre una tarjeta que mantiene la sala detrás. El fotomatón abre una ventana propia. El pastel, los globos y la mascota reaccionan de formas distintas | Las carpetas agrupan notas, enlaces, imágenes, canciones y vídeos. Los iconos del editor se abren con doble clic. Las ventanas ofrecen minimizar, ampliar y cerrar | Cada carpeta abre una ventana que permite volver a la lista. Un toque abre tanto la carpeta como el archivo. La misma ventana sirve para notas, fotos y futuros materiales de audio o vídeo |
+| Autoría | La visita lleva a crear una nota o una habitación. La cámara requiere permiso para tomar fotos | El editor ofrece añadir, editar y ordenar archivos. La vista previa muestra el escritorio del destinatario tras insertar su USB | Los visitantes abren los materiales del sitio y pueden explorarlos en cualquier orden. Las carpetas se preparan en el repositorio |
+| Sorpresa | Globos, velas y mascota usan animaciones y sonidos. El script de la mascota omite el paseo si el dispositivo pide reducir el movimiento | El gesto de conectar el USB hace tangible el paso de objeto a archivo. La vista previa conserva la apariencia del escritorio | El ordenador conecta ambas vistas. El reloj deja una nota en el escritorio al descubrirla. Copito tiene un pequeño homenaje. El sitio evita sonidos automáticos y respeta la preferencia de reducir movimiento |
+
+[A Little Party Room](https://partyroom.littleweb.world/) · [A Little USB](https://usb.littleweb.world/) · [Catálogo de Little Web World](https://www.littleweb.world/)
+
+
+</details>

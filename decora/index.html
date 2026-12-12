@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decora tu foto con GIFs de 11:11 — Lenay</title>
+  <meta name="description" content="Decora una foto con los 13 GIFs de 11:11 de Lenay. Muévelos, cambia el tamaño y descarga la imagen o el GIF animado.">
+  <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/decora/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Decora tu foto con GIFs de 11:11 — Lenay">
+  <meta property="og:description" content="Añade los GIFs de Lenay a tu foto. Descárgala como imagen o GIF animado.">
+  <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/decora/">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/decora-lenay-deja-vu.webp">
+  <meta property="og:image:alt" content="Lenay en el videoclip de deja vu">
+  <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="../styles.css?v=2907c38d7cfd">
+  <link rel="stylesheet" href="decora.css?v=21ba7f8f99e1">
+  <script type="module" src="editor.js?v=d434f8e9ec6a"></script>
+</head>
+<body class="decorate-page">
+  <a class="skip-link" href="#taller">Saltar al editor</a>
+  <header class="site-header">
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/logo.webp" alt="Lenay" width="110" height="37"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
+    </div>
+  </header>
+
+  <main class="wrap decorate-main" id="taller" tabindex="-1">
+    <h1 class="decorate-title">Decora tu foto</h1>
+    <noscript><p>Activa JavaScript para decorar y descargar tu foto.</p></noscript>
+    <section class="decorate-workshop" id="decorate-workshop" aria-label="Editor de fotos" hidden>
+      <div class="decorate-stage">
+        <div class="decorate-viewport" id="viewport" role="group" aria-label="Foto y GIFs colocados">
+          <p class="decorate-empty" id="decorate-empty" hidden>Elige una foto para empezar.</p>
+          <div class="decorate-surface" id="surface">
+            <img id="photo" src="../assets/decora-lenay-deja-vu.webp" alt="Lenay en el videoclip de deja vu" width="960" height="720" draggable="false">
+            <div class="decorate-layer" id="sticker-layer"></div>
+          </div>
+        </div>
+        <section class="decorate-tray" aria-labelledby="palette-title">
+          <h2 id="palette-title">GIFs de 11:11</h2>
+          <div id="palette" class="decorate-palette"></div>
+        </section>
+      </div>
+      <p class="decorate-hint">Toca un GIF para añadirlo y arrástralo sobre la foto.</p>
+
+      <div class="decorate-range">
+        <label for="zoom">Zoom</label>
+        <div class="decorate-zoom">
+          <button type="button" class="button button-peach" id="zoom-out" aria-label="Alejar">−</button>
+          <input id="zoom" type="range" min="100" max="300" step="1" value="100">
+          <button type="button" class="button button-peach" id="zoom-in" aria-label="Acercar">+</button>
+        </div>
+        <output id="zoom-value" for="zoom">100%</output>
+      </div>
+      <fieldset id="sticker-tools" class="decorate-options" disabled>
+        <legend id="selection-label">Toca un GIF de la foto para editarlo</legend>
+        <div class="decorate-range">
+          <label for="size">Tamaño</label>
+          <input id="size" type="range" min="8" max="70" value="22">
+          <output for="size" id="size-value">22%</output>
+        </div>
+        <div class="decorate-range">
+          <label for="rotation">Giro</label>
+          <input id="rotation" type="range" min="-180" max="180" value="0">
+          <output for="rotation" id="rotation-value">0°</output>
+        </div>
+      </fieldset>
+
+      <div class="decorate-actions" role="group" aria-label="Editar la foto">
+        <label class="button button-pink decorate-file">
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif">
+          <span id="photo-label">Elegir foto</span>
+        </label>
+        <button type="button" class="button button-peach" id="undo" disabled>Deshacer</button>
+        <button type="button" class="button button-peach" id="clear" disabled>Limpiar GIFs</button>
+        <button type="button" class="button button-spotify" id="bring-front" disabled>Traer al frente</button>
+        <button type="button" class="button button-peach" id="remove-sticker" disabled>Quitar GIF</button>
+      </div>
+      <div class="decorate-export" role="group" aria-label="Descargar foto">
+        <button type="button" class="button button-store" id="export-png" disabled>Descargar PNG</button>
+        <button type="button" class="button button-pink" id="export-gif" disabled>Descargar GIF animado</button>
+      </div>
+      <p id="decorate-status" class="decorate-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

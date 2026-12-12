@@ -1,0 +1,449 @@
+import { chapters, cities } from './niveles.js?v=98ffe139c935';
+import { createSound } from './sonido.js?v=a9f3cf4f702f';
+import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=0d05a0fdefa6';
+
+const byId = id => document.getElementById(id);
+const cabinet = byId('cabinet');
+const screen = byId('game-screen');
+const overlay = byId('overlay');
+const primary = byId('primary');
+const secondary = byId('secondary');
+const archive = byId('archive');
+const roomReward = byId('room-reward');
+const roomGoal = byId('room-goal');
+const heading = byId('overlay-title');
+const description = byId('overlay-body');
+const hud = byId('hud');
+const livesIndicator = byId('lives');
+const lifeCount = byId('life-count');
+const hearts = [...livesIndicator.querySelectorAll(':scope > .pixel-heart')];
+const overlayScore = byId('overlay-score');
+const pauseButton = byId('pause');
+const soundButton = byId('sound');
+const fullscreenButton = byId('fullscreen');
+const touchControls = byId('touch-controls');
+const chapterList = byId('chapter-list');
+const shiftButton = document.querySelector('[data-control="shift"]');
+const controls = [...document.querySelectorAll('[data-control]')];
+const audio = createSound(() => message('No se pudo cargar la música de Copito.'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 680px)');
+const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
+const outsideCabinet = [
+  ...[...cabinet.parentElement.children].filter(element => element !== cabinet),
+  ...[...document.body.children].filter(element => element !== cabinet.parentElement),
+];
+const keyboard = {
+  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  ArrowUp: 'jump', Space: 'jump', KeyW: 'jump',
+  KeyX: 'shift', KeyE: 'shift', Escape: 'pause', KeyP: 'pause',
+};
+const pressed = new Map();
+const initialProgress = readCopitoProgress();
+const nextChapter = chapters.findIndex(({ id }) => !Object.hasOwn(initialProgress, id));
+const savedRun = readCopitoRun();
+const savedChapter = chapters.findIndex(({ id }, position) => id === savedRun?.chapter && (nextChapter === -1 || position <= nextChapter));
+let jump = false;
+let index = savedChapter >= 0 ? savedChapter : nextChapter >= 0 ? nextChapter : chapters.length - 1;
+let state = 'loading';
+let scene;
+let game;
+let gameHeight;
+let autoPlay = false;
+let expanded = false;
+let displayedLives = hearts.length;
+let lossAnimation;
+
+function sceneWidth() {
+  if (expanded && shortLandscape.matches) return 1170;
+  return narrow.matches ? 580 : 960;
+}
+
+function resizeGame() {
+  const width = sceneWidth();
+  cabinet.style.setProperty('--game-width', width);
+  if (game && game.scale.gameSize.width !== width) game.scale.setGameSize(width, gameHeight);
+}
+
+function syncFullscreen() {
+  const fallback = cabinet.classList.contains('is-expanded');
+  expanded = document.fullscreenElement === cabinet || fallback;
+  document.documentElement.classList.toggle('copito-expanded', expanded);
+  outsideCabinet.forEach(element => { element.inert = fallback; });
+  fullscreenButton.setAttribute('aria-pressed', String(expanded));
+  const label = expanded ? 'Salir de pantalla completa' : 'Pantalla completa';
+  fullscreenButton.setAttribute('aria-label', label);
+  fullscreenButton.title = label;
+  resizeGame();
+}
+
+async function toggleFullscreen() {
+  clearInput();
+  if (document.fullscreenElement === cabinet) {
+    await document.exitFullscreen();
+    return;
+  }
+  if (cabinet.classList.contains('is-expanded')) {
+    cabinet.classList.remove('is-expanded');
+  } else {
+    try {
+      await cabinet.requestFullscreen({ navigationUI: 'hide' });
+      syncFullscreen();
+      return;
+    } catch {
+      cabinet.classList.add('is-expanded');
+    }
+  }
+  syncFullscreen();
+}
+
+function message(text) {
+  const status = byId('game-message');
+  if (status.textContent !== text) status.textContent = text;
+}
+
+function renderChapters() {
+  const progress = readCopitoProgress();
+  const activeRun = readCopitoRun();
+  const unlocked = hasUnlockedCopitoRoom(progress);
+  roomReward.hidden = !unlocked;
+  roomGoal.hidden = unlocked;
+  chapterList.replaceChildren(...chapters.map(({ id, name }, position) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const number = document.createElement('span');
+    const title = document.createElement('span');
+    const status = document.createElement('small');
+    number.className = 'chapter-number';
+    number.textContent = String(position + 1).padStart(2, '0');
+    title.textContent = name;
+    const locked = position > 0 && !Object.hasOwn(progress, chapters[position - 1].id);
+    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3` : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
+    button.type = 'button';
+    button.disabled = locked || state === 'loading' || state === 'error';
+    if (position === index) button.setAttribute('aria-current', 'true');
+    button.append(number, title, status);
+    button.addEventListener('click', () => openChapter(position));
+    item.append(button);
+    return item;
+  }));
+}
+
+function showOverlay(title, text, action, { replay = false, room = false, focus = true, score } = {}) {
+  overlay.dataset.state = state;
+  overlayScore.hidden = score === undefined;
+  if (score !== undefined) {
+    overlayScore.querySelector('.note-stars').textContent = '✦'.repeat(score) + '✧'.repeat(3 - score);
+    overlayScore.querySelector('.note-score-label').textContent = `${score} de 3 estrellas`;
+  }
+  heading.textContent = title;
+  description.textContent = text;
+  primary.textContent = action;
+  primary.hidden = !action;
+  primary.disabled = false;
+  secondary.hidden = !replay;
+  archive.hidden = !room;
+  hud.hidden = true;
+  overlay.hidden = false;
+  overlay.scrollTop = 0;
+  if (focus) heading.focus({ preventScroll: true });
+}
+
+function updateControls() {
+  const playing = state === 'playing';
+  pauseButton.disabled = !playing;
+  touchControls.hidden = !playing;
+  if (!playing) shiftButton.hidden = true;
+}
+
+function clearInput() {
+  pressed.clear();
+  jump = false;
+  controls.forEach(button => button.classList.remove('is-held'));
+}
+
+function play() {
+  state = 'playing';
+  clearInput();
+  overlay.hidden = true;
+  hud.hidden = false;
+  updateControls();
+  screen.focus({ preventScroll: true });
+  scene.setRunning(true);
+  scene.saveRun();
+  audio.ambience(true);
+}
+
+function pause() {
+  if (state !== 'playing') return;
+  state = 'paused';
+  scene.setRunning(false);
+  audio.ambience(false);
+  clearInput();
+  updateControls();
+  showOverlay('Pausa', 'Copito se queda donde lo dejaste.', 'Continuar', { replay: true });
+}
+
+function gameOver() {
+  state = 'gameover';
+  saveCopitoRun(null);
+  updateControls();
+  audio.ambience(false);
+  clearInput();
+  message('Se acabaron las siete vidas.');
+  const showEnd = () => {
+    if (state === 'gameover') showOverlay('Se acabaron las vidas', '¿Otra vuelta? Este nivel empieza de nuevo con siete vidas.', 'Reintentar nivel');
+  };
+  if (lossAnimation?.playState === 'running') lossAnimation.finished.then(showEnd, showEnd);
+  else showEnd();
+}
+
+function finish(score) {
+  const chapter = chapters[index];
+  saveCopitoProgress(chapter.id, score);
+  saveCopitoRun(null);
+  state = 'finished';
+  updateControls();
+  audio.ambience(false);
+  clearInput();
+  renderChapters();
+  const last = index === chapters.length - 1;
+  showOverlay(
+    last ? 'Volviste a las 11:11' : 'Cinta recuperada',
+    last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
+    last ? '' : 'Siguiente cinta',
+    { replay: true, room: hasUnlockedCopitoRoom(), score },
+  );
+}
+
+function showCabinet() {
+  if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+function openChapter(position, { startNow = false, restart = false } = {}) {
+  if (state === 'loading' || state === 'error') return;
+  const progress = readCopitoProgress();
+  if (position > 0 && !Object.hasOwn(progress, chapters[position - 1].id)) return;
+  if (!restart && position === index && (state === 'ready' || state === 'playing' || state === 'paused')) {
+    showCabinet();
+    return;
+  }
+  const run = readCopitoRun();
+  const isSavedChapter = run?.chapter === chapters[position].id;
+  if (restart && isSavedChapter) saveCopitoRun(null);
+  clearInput();
+  audio.ambience(false);
+  scene.setRunning(false);
+  state = 'loading';
+  index = position;
+  autoPlay = startNow;
+  updateControls();
+  renderChapters();
+  scene.scene.restart({ index, resume: !restart && isSavedChapter ? run : null });
+  showCabinet();
+}
+
+function use(action) {
+  if (action === 'pause') {
+    if (state === 'paused') play();
+    else pause();
+  } else if (action === 'jump') {
+    jump = true;
+  } else if (action === 'shift') {
+    scene.shift();
+  }
+}
+
+function renderLives(remaining) {
+  const lost = remaining < displayedLives ? hearts[remaining] : undefined;
+  displayedLives = remaining;
+  lifeCount.textContent = remaining;
+  livesIndicator.setAttribute('aria-label', remaining === 1 ? '1 vida' : `${remaining} vidas`);
+  hearts.forEach((heart, i) => heart.classList.toggle('is-empty', i >= remaining));
+  lossAnimation?.cancel();
+  if (!lost || reducedMotion.matches || typeof lost.animate !== 'function') return;
+
+  const echo = document.createElement('span');
+  echo.className = 'pixel-heart life-echo';
+  lost.append(echo);
+  lossAnimation = echo.animate([
+    { transform: 'scale(1)', opacity: 1 },
+    { transform: 'translateY(-3px) rotate(-13deg) scale(1.38)', opacity: 1, offset: .24 },
+    { transform: 'translate(6px, 17px) rotate(25deg) scale(.5)', opacity: 0 },
+  ], { duration: 460, easing: 'ease-out' });
+  const cleanEcho = () => echo.remove();
+  lossAnimation.finished.then(cleanEcho, cleanEcho);
+}
+
+function error(text) {
+  state = 'error';
+  updateControls();
+  showOverlay('Copito no pudo salir', text, '', { focus: false });
+  renderChapters();
+}
+
+const handlers = {
+  held(direction) {
+    for (const action of pressed.values()) if (action === direction) return true;
+    return false;
+  },
+  takeJump() {
+    const pending = jump;
+    jump = false;
+    return pending;
+  },
+  message,
+  finish,
+  gameOver,
+  error,
+  record: saveCopitoRun,
+  city(city) {
+    cabinet.dataset.city = city;
+    byId('city-name').textContent = cities[city].name;
+  },
+  clockPosition(point) {
+    if (!point) {
+      if (document.activeElement === shiftButton) screen.focus({ preventScroll: true });
+      shiftButton.hidden = true;
+      return;
+    }
+    shiftButton.style.setProperty('--clock-x', `${point.x}%`);
+    shiftButton.style.setProperty('--clock-y', `${point.y}%`);
+    shiftButton.hidden = false;
+  },
+  lives: renderLives,
+  tape() {
+    byId('tape-status').textContent = 'Cinta encontrada';
+    message('¡Cinta encontrada! Busca la puerta para llevarla al cuarto.');
+  },
+  score(score) {
+    byId('spark-score').textContent = `${score}/3`;
+  },
+  sound: audio.play,
+  ready(current) {
+    const initial = !scene;
+    scene = current;
+    state = 'ready';
+    byId('chapter-title').textContent = chapters[index].name;
+    byId('tape-status').textContent = current.tapeTaken ? 'Cinta encontrada' : 'Busca la cinta';
+    message('Usa los relojes para abrir camino entre las dos ciudades.');
+    handlers.score(current.score);
+    renderLives(current.lives);
+    handlers.clockPosition(null);
+    updateControls();
+    renderChapters();
+    if (autoPlay) {
+      autoPlay = false;
+      play();
+    } else if (current.resumed) {
+      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: true, focus: !initial });
+    } else if (initial && index === 0) {
+      primary.textContent = 'Jugar';
+      primary.disabled = false;
+    } else {
+      const chapter = chapters[index];
+      showOverlay(chapter.name, chapter.intro, 'Jugar');
+    }
+  },
+};
+
+primary.addEventListener('click', () => {
+  if (state === 'finished' && index + 1 < chapters.length) openChapter(index + 1);
+  else if (state === 'gameover') openChapter(index, { startNow: true, restart: true });
+  else if (state === 'ready' || state === 'paused') play();
+});
+secondary.addEventListener('click', () => openChapter(index, { restart: true }));
+pauseButton.addEventListener('click', pause);
+fullscreenButton.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreen);
+narrow.addEventListener('change', resizeGame);
+shortLandscape.addEventListener('change', resizeGame);
+soundButton.addEventListener('click', async () => {
+  soundButton.disabled = true;
+  try {
+    const enabled = await audio.toggle();
+    soundButton.setAttribute('aria-pressed', String(enabled));
+    soundButton.setAttribute('aria-label', enabled ? 'Silenciar sonido' : 'Activar sonido');
+  } catch {
+    message('El navegador no pudo activar el sonido.');
+  } finally {
+    soundButton.disabled = false;
+  }
+});
+
+for (const button of controls) {
+  const action = button.dataset.control;
+  button.addEventListener('pointerdown', event => {
+    if (state !== 'playing' || event.button !== 0) return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    pressed.set(event.pointerId, action);
+    button.classList.add('is-held');
+    use(action);
+  });
+  const release = event => {
+    pressed.delete(event.pointerId);
+    if (!handlers.held(action)) button.classList.remove('is-held');
+  };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, release);
+  button.addEventListener('click', event => {
+    if (event.detail !== 0 || state !== 'playing') return;
+    if (action === 'left' || action === 'right') {
+      const press = Symbol(action);
+      pressed.set(press, action);
+      setTimeout(() => pressed.delete(press), 175);
+    } else {
+      use(action);
+    }
+  });
+}
+
+window.addEventListener('keydown', event => {
+  if (event.code === 'Escape' && expanded) {
+    if (cabinet.classList.contains('is-expanded')) {
+      event.preventDefault();
+      toggleFullscreen();
+    }
+    return;
+  }
+  const action = keyboard[event.code];
+  if (!action || (state !== 'playing' && !(state === 'paused' && action === 'pause'))) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+  if (event.code === 'Space' && event.target.closest?.('button, a')) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  pressed.set(event.code, action);
+  use(action);
+});
+window.addEventListener('keyup', event => pressed.delete(event.code));
+window.addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
+
+renderChapters();
+if (!window.Phaser) {
+  error('Recarga la página para volver a intentar.');
+} else {
+  try {
+    const { CopitoScene, height } = await import('./escena.js?v=62eb20248334');
+    const { Phaser } = window;
+    gameHeight = height;
+    resizeGame();
+    game = new Phaser.Game({
+      type: Phaser.CANVAS,
+      parent: 'game-viewport',
+      width: sceneWidth(),
+      height,
+      scale: { mode: Phaser.Scale.FIT },
+      physics: { default: 'arcade', arcade: { gravity: { y: 1300 }, fps: 60 } },
+      scene: new CopitoScene(handlers, { index, resume: savedChapter >= 0 ? savedRun : null }),
+      disableContextMenu: true,
+      audio: { noAudio: true },
+      input: { keyboard: false, mouse: false, touch: false, gamepad: false },
+      backgroundColor: '#f2bcaf',
+    });
+  } catch {
+    error('Recarga la página para volver a intentar.');
+  }
+}

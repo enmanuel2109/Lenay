@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El cuarto de Copito — Lenay</title>
+  <meta name="description" content="Completa los cinco niveles de Copito por la ciudad y explora su cuarto para descubrir tres vídeos detrás de cámaras de Lenay.">
+  <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/cuarto/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lenay">
+  <meta property="og:title" content="El cuarto de Copito — Lenay">
+  <meta property="og:description" content="Cinco cintas abren la habitación. Dentro, Copito guarda tres secretos.">
+  <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/cuarto/">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/cuarto-pixel-768.webp">
+  <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
+  <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="../styles.css?v=2907c38d7cfd">
+  <link rel="stylesheet" href="cuarto.css?v=4a041575ed49">
+  <script type="module" src="cuarto.js?v=e22719cc7b92"></script>
+</head>
+<body class="room-page">
+  <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
+  <header class="site-header">
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/logo.webp" alt="Lenay" width="110" height="37"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
+    </div>
+  </header>
+
+  <main class="wrap room-main" id="cuarto" tabindex="-1">
+    <h1>El cuarto de <em>Copito</em></h1>
+    <section class="room-lock" id="room-lock" aria-labelledby="lock-title">
+      <div class="lock-illustration" aria-hidden="true">
+        <div class="lock-door"><span>11:11</span></div>
+        <img src="../juego/assets/copito-quieto.webp" alt="" width="112" height="76">
+      </div>
+      <div class="lock-copy">
+        <h2 id="lock-title">La puerta está cerrada</h2>
+        <p id="lock-requirement">Completa los cinco niveles de Copito para abrirla.</p>
+        <div class="lock-tapes" id="lock-tapes" aria-hidden="true"></div>
+        <p class="lock-progress" id="lock-progress"></p>
+        <a class="button button-pink" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+        <noscript><p>Activa JavaScript para que el sitio pueda leer tu progreso.</p></noscript>
+      </div>
+    </section>
+    <div id="room-content"></div>
+  </main>
+
+  <template id="room-template">
+    <section class="room-cabinet" aria-label="Explorar los secretos de Copito">
+      <div class="room-toolbar">
+        <p class="room-progress" id="room-progress" role="status">0 de 3 secretos</p>
+        <button type="button" class="button button-peach room-hint" id="room-hint" aria-haspopup="dialog">Ver pista</button>
+      </div>
+      <div class="room-scene">
+        <img class="room-art" src="../assets/cuarto-pixel.webp" srcset="../assets/cuarto-pixel-768.webp 768w, ../assets/cuarto-pixel.webp 1536w"
+             sizes="(max-width: 42rem) calc(100vw - 3rem), (max-width: 66rem) calc(100vw - 5rem), 60rem"
+             width="1536" height="1024" alt="El cuarto de Copito al atardecer, con tres objetos entre la ventana y la alfombra.">
+        <div class="room-cat" aria-hidden="true"><span class="cat-idle"></span><span class="cat-walk"></span></div>
+        <button type="button" class="room-object room-object--saturno" data-secret="saturno" aria-label="Examinar Saturno" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/saturno-pixel.webp" alt="" width="64" height="64"></span>
+        </button>
+        <button type="button" class="room-object room-object--boluda" data-secret="boluda" aria-label="Examinar el sticker de Boluda" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/boluda-pixel.webp" alt="" width="64" height="64"></span>
+        </button>
+        <button type="button" class="room-object room-object--planeta" data-secret="planeta" aria-label="Examinar la lámpara planeta" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/planeta-pixel.webp" alt="" width="64" height="64"></span>
+        </button>
+      </div>
+    </section>
+    <dialog class="room-dialog hint-dialog" id="hint-dialog" aria-labelledby="hint-title" aria-describedby="hint-copy">
+      <div class="room-dialog-head">
+        <span class="room-chip" aria-hidden="true">11:11</span>
+        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar pista">×</button></form>
+      </div>
+      <h2 id="hint-title">Copito te dejó tres pistas</h2>
+      <p id="hint-copy">Investiga la habitación. Toca los objetos que brillan para descubrir qué esconden.</p>
+      <form method="dialog"><button type="submit" class="button button-pink" autofocus>Explorar el cuarto</button></form>
+    </dialog>
+    <dialog class="room-dialog secret-dialog" id="secret-dialog" aria-labelledby="secret-title">
+      <div class="room-dialog-head">
+        <span class="room-chip">Detrás de cámaras</span>
+        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar vídeo">×</button></form>
+      </div>
+      <div class="secret-heading">
+        <img id="secret-icon" alt="" width="192" height="192">
+        <div><h2 id="secret-title"></h2><p id="secret-clue"></p></div>
+      </div>
+      <div class="secret-player" id="secret-player">
+        <div class="video-screen">
+          <video id="secret-video" playsinline preload="metadata" disablepictureinpicture aria-labelledby="secret-title"></video>
+        </div>
+        <div class="video-controls" role="group" aria-label="Controles del vídeo">
+          <div class="video-progress">
+            <input id="video-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posición del vídeo" disabled>
+            <span id="video-time">0:00 / 0:00</span>
+          </div>
+          <div class="video-buttons">
+            <button type="button" class="video-tool video-play" id="video-play" aria-label="Reproducir" title="Reproducir"><span aria-hidden="true"></span></button>
+            <button type="button" class="video-tool video-skip" id="video-back" aria-label="Retroceder 10 segundos" title="Retroceder 10 segundos" disabled>−10</button>
+            <button type="button" class="video-tool video-skip" id="video-forward" aria-label="Avanzar 10 segundos" title="Avanzar 10 segundos" disabled>+10</button>
+            <button type="button" class="video-tool video-volume" id="video-sound" aria-label="Silenciar vídeo" aria-pressed="false" title="Silenciar vídeo">
+              <span class="video-speaker" aria-hidden="true"></span><span class="video-soundwave" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="video-tool video-fullscreen" id="video-fullscreen" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa"><span aria-hidden="true"></span></button>
+          </div>
+          <p class="video-status" id="video-status" role="status" hidden></p>
+        </div>
+      </div>
+    </dialog>
+  </template>
+</body>
+</html>
