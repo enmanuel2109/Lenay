@@ -9,7 +9,7 @@ if (unlocked) {
   try {
     const [{ secrets }, { initRoomPlayer }] = await Promise.all([
       import('./archivos.js?v=8a4a168fc96d'),
-      import('./reproductor.js?v=08f7eb4e0711'),
+      import('./reproductor.js?v=2ba877eed615'),
     ]);
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));

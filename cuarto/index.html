@@ -15,10 +15,10 @@
   <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=2907c38d7cfd">
-  <link rel="stylesheet" href="cuarto.css?v=4a041575ed49">
+  <link rel="stylesheet" href="cuarto.css?v=70a6b85fa30d">
   <link rel="stylesheet" href="../once-once.css?v=de304dd42e93">
   <link rel="stylesheet" href="../experiencias.css?v=992a852476d8">
-  <script type="module" src="cuarto.js?v=e22719cc7b92"></script>
+  <script type="module" src="cuarto.js?v=d9dcf5500de3"></script>
 </head>
 <body class="room-page atelier-page">
   <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
@@ -83,13 +83,15 @@
       <form method="dialog"><button type="submit" class="button button-pink" autofocus>Explorar el cuarto</button></form>
     </dialog>
     <dialog class="room-dialog secret-dialog" id="secret-dialog" aria-labelledby="secret-title">
-      <div class="room-dialog-head">
-        <span class="room-chip">Detrás de cámaras</span>
-        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar vídeo">×</button></form>
-      </div>
-      <div class="secret-heading">
-        <img id="secret-icon" alt="" width="192" height="192">
-        <div><h2 id="secret-title"></h2><p id="secret-clue"></p></div>
+      <div class="secret-details">
+        <div class="room-dialog-head">
+          <span class="room-chip">Detrás de cámaras</span>
+          <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar vídeo">×</button></form>
+        </div>
+        <div class="secret-heading">
+          <img id="secret-icon" alt="" width="192" height="192">
+          <div><h2 id="secret-title"></h2><p id="secret-clue"></p></div>
+        </div>
       </div>
       <div class="secret-player" id="secret-player">
         <div class="video-screen">

@@ -241,20 +241,29 @@
 .secret-heading img { flex: 0 0 auto; width: clamp(2.5rem, 11vw, 4.6rem); }
 .secret-heading p { margin: .28rem 0 0; }
 .secret-player {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
   width: 100%;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid #8a6379;
   border-radius: .65rem;
   background: #33243a;
 }
-.video-screen { display: grid; place-items: center; min-height: 0; background: #201921; }
-.video-screen video {
-  display: block;
-  width: 100%;
+.video-screen {
+  position: relative;
+  min-height: 0;
   aspect-ratio: 16 / 9;
   max-height: 56dvh;
+  background: #201921;
+}
+.video-screen video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .video-controls { padding: .42rem clamp(.25rem, 1.1vw, .5rem) .55rem; background: #fff2ec; }
@@ -294,9 +303,60 @@
   mask-composite: intersect;
 }
 .video-controls .video-status { margin: .46rem 0 0; font-size: .85rem; }
-.secret-player:fullscreen { justify-content: center; border: 0; border-radius: 0; }
-.secret-player:fullscreen .video-screen { flex: 1; }
-.secret-player:fullscreen video { max-height: none; height: 100%; }
+.secret-player:fullscreen,
+.secret-dialog.is-expanded .secret-player {
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+}
+.secret-player:fullscreen .video-screen,
+.secret-dialog.is-expanded .video-screen { aspect-ratio: auto; max-height: none; }
+
+@media (orientation: landscape) and (max-height: 34rem) {
+  .secret-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, .34fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: .55rem;
+    width: min(calc(100% - 1rem), 56rem);
+    height: calc(100dvh - 1.5rem);
+    padding: .55rem;
+  }
+  .secret-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .secret-details .room-dialog-head { flex: 0 0 auto; justify-content: flex-end; margin-bottom: .35rem; }
+  .secret-details .room-chip { display: none; }
+  .secret-heading {
+    display: block;
+    margin: 0;
+    padding-inline: .25rem;
+    overflow: auto;
+  }
+  .secret-heading img { width: clamp(2rem, 10dvh, 3.2rem); margin-block-end: .4rem; }
+  .secret-dialog .video-screen { aspect-ratio: auto; max-height: none; }
+}
+.secret-dialog.is-expanded[open] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #201921;
+}
+.secret-dialog.is-expanded .secret-details { display: none; }
 
 @keyframes room-sweep { 0%, 22% { background-position: 100% 0; } 57%, 100% { background-position: 0 0; } }
 @keyframes room-reveal { from { opacity: .55; } to { opacity: 1; } }

@@ -6,6 +6,7 @@ function clock(seconds) {
 export function initRoomPlayer() {
   const byId = id => document.getElementById(id);
   const player = byId('secret-player');
+  const dialog = player.closest('dialog');
   const video = byId('secret-video');
   const seek = byId('video-seek');
   const time = byId('video-time');
@@ -50,9 +51,15 @@ export function initRoomPlayer() {
   }
 
   function syncFullscreen() {
-    const expanded = document.fullscreenElement === player || !!video.webkitDisplayingFullscreen;
+    const expanded = dialog.classList.contains('is-expanded') || document.fullscreenElement === player
+      || !!video.webkitDisplayingFullscreen;
     full.setAttribute('aria-pressed', String(expanded));
     label(full, expanded ? 'Salir de pantalla completa' : 'Pantalla completa');
+  }
+
+  function expandDialog(expanded) {
+    dialog.classList.toggle('is-expanded', expanded);
+    syncFullscreen();
   }
 
   function start() {
@@ -84,12 +91,28 @@ export function initRoomPlayer() {
       await document.exitFullscreen();
       return;
     }
-    try {
-      if (document.fullscreenEnabled && player.requestFullscreen) await player.requestFullscreen();
-      else video.webkitEnterFullscreen();
-    } catch {
-      message('No se pudo abrir la pantalla completa.');
+    if (dialog.classList.contains('is-expanded')) {
+      expandDialog(false);
+      return;
     }
+    try {
+      if (document.fullscreenEnabled && player.requestFullscreen) {
+        await player.requestFullscreen();
+        return;
+      }
+      if (typeof video.webkitEnterFullscreen === 'function') {
+        video.webkitEnterFullscreen();
+        return;
+      }
+    } catch {
+      // Recurre al modo ampliado cuando el navegador limita la pantalla completa.
+    }
+    if (active && dialog.open) expandDialog(true);
+  });
+  dialog.addEventListener('cancel', event => {
+    if (!dialog.classList.contains('is-expanded')) return;
+    event.preventDefault();
+    expandDialog(false);
   });
 
   for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'emptied']) video.addEventListener(event, syncTimeline);
@@ -105,7 +128,6 @@ export function initRoomPlayer() {
   });
   video.addEventListener('webkitbeginfullscreen', syncFullscreen);
   video.addEventListener('webkitendfullscreen', syncFullscreen);
-  full.hidden = !document.fullscreenEnabled && typeof video.webkitEnterFullscreen !== 'function';
 
   return {
     open(id) {
@@ -117,6 +139,7 @@ export function initRoomPlayer() {
     },
     close() {
       active = false;
+      expandDialog(false);
       if (document.fullscreenElement === player) document.exitFullscreen().catch(() => {});
       video.pause();
       video.removeAttribute('src');
