@@ -398,6 +398,10 @@ for (const button of controls) {
   });
 }
 
+cabinet.addEventListener('focusout', event => {
+  if (!cabinet.contains(event.relatedTarget)) clearInput();
+});
+
 window.addEventListener('keydown', event => {
   if (event.code === 'Escape' && expanded) {
     if (cabinet.classList.contains('is-expanded')) {
@@ -406,6 +410,7 @@ window.addEventListener('keydown', event => {
     }
     return;
   }
+  if (!cabinet.contains(event.target)) return;
   const action = keyboard[event.code];
   if (!action || (state !== 'playing' && !(state === 'paused' && action === 'pause'))) return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;

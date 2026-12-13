@@ -1,6 +1,6 @@
 # Contexto del proyecto Lenay
 
-La web reúne la música, los videoclips y el material visual de Lenay en una página que también dirige a su tienda. Enmanuel pidió partir de las opciones que ofrecía la web de Emilia en 2024 y usar la identidad de Lenay Merch para la tipografía, las imágenes y el color. El nombre en la portada es **Lenay** y el saludo se escribe **«ola ke ase!!!»**.
+La web reúne la música, los videoclips y el material visual de Lenay en una página que también dirige a su tienda. Enmanuel pidió partir de las opciones que ofrecía la web de Emilia en 2024 y usar la identidad de Lenay Merch para la tipografía, las imágenes y el color. Para 11:11, el tablero de Lenay y el fan art de @remind_lenay marcaron el giro hacia nubes rosas y lilas, brillos puntuales y un logotipo de gel rosa. La portada dice **«Let’s make a wish»** y el saludo **«ola ke ase!!!»** abre las experiencias. [Tablero de Lenay](https://pin.it/7ISRyYZXL)
 
 - [Web publicada](https://enmanuel2109.github.io/Lenay/)
 - [Repositorio](https://github.com/enmanuel2109/Lenay)
@@ -16,22 +16,26 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 | Destino | Qué encuentra el visitante |
 | --- | --- |
-| `#inicio` | Logo de Lenay, foto de No estás invitada y accesos a videoclips y playlist |
+| `#inicio` | Logo rosa de Lenay, retrato, televisor de 11:11 y accesos al álbum y a las postales |
+| `#escuchar` | Seis plataformas para escuchar 11:11, también disponibles en el aviso de bienvenida |
+| `#experiencias` | Postales, editor de fotos, chat, juego y cuarto |
+| `#musica` | Álbum 11:11 y playlist This Is Lenay incrustados en Spotify, visibles al llegar a la sección |
 | `#videos` | Tarjetas de «no estás invitada», «miami» y «heavy» que abren YouTube |
-| `#musica` | Reproductor de This Is Lenay y acceso directo a la playlist de Spotify |
 | `#stickers` | Boludino, Disco Concha y De fiesta, con un botón que abre el pack de Sticker.ly |
-| `#gifs` | Trece animaciones de 11:11 con controles de reproducción y pausa |
+| `#gifs` | Dieciocho animaciones de 11:11 con controles de reproducción y pausa |
 | `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
 | `/decora/` | Decoración de fotos con los GIFs de 11:11 y descarga en PNG o GIF animado |
-| `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
+| `/boluda/` | Chat ficticio con respuestas de Boluda y reacciones |
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cinco cintas recuperadas abren la habitación de Copito |
+| `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
 | Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
 
 ## Accesos de la portada
 
-- «Experiencias» reúne los accesos directos al cuarto de Copito, las postales de las 11:11, el editor de fotos, el chat de Boluda y el juego. «Experiencias» es el primer enlace del menú superior. Cada experiencia tiene un botón «Volver a Lenay» en la cabecera.
-- «Música y más» agrupa los videoclips, la playlist, los stickers, los GIFs y la tienda. La galería conserva sus botones de reproducción y abre la segunda tanda con «Ver más ..».
+- El selector de plataformas está al inicio, antes de «Experiencias». El aviso de entrada muestra los mismos enlaces en la primera visita de cada pestaña y se cierra con la X.
+- Las experiencias aparecen en orden de postales, editor, chat, juego y cuarto. Cada página tiene un botón «Volver a Lenay» en la cabecera.
+- Después de las experiencias aparecen el álbum y la playlist, los videoclips, los stickers, los GIFs y la tienda. La galería muestra doce animaciones al inicio y seis al abrir «Ver más».
 
 ## Chat con Boluda
 
@@ -43,7 +47,7 @@ La primera referencia fue la [captura del 20 de mayo de 2024 en Wayback Machine]
 
 El vídeo muestra una franja de Shop y un aviso en movimiento. El bloque izquierdo agrupa música, juego, Spotify y stickers. El derecho muestra .mp3 Tour, una caja de CD que gira, vídeos y acceso a outfits. La acción «Escúchalo aquí» lleva a una página con plataformas como Spotify, Apple Music, Amazon Music, YouTube y TikTok. También se ve la entrada al [juego de Emilia](https://www.emiliamp3game.com/) y la salida a [su pack en Sticker.ly](https://sticker.ly/s/DIZ14E).
 
-Ese recorrido dio lugar a los accesos rápidos de Lenay, las tarjetas de vídeo, el espacio del juego y la decisión de usar Sticker.ly para añadir el futuro pack. La portada usa la sesión de No estás invitada y los recortes de Lenay. El sitio reúne en una sola página el contenido disponible de la artista.
+Ese recorrido dio lugar a los accesos rápidos de Lenay, las tarjetas de vídeo, el espacio del juego y la decisión de usar Sticker.ly para añadir el futuro pack. La primera portada usaba la sesión de No estás invitada y recortes de Lenay. El sitio reúne en una sola página el contenido disponible de la artista.
 
 - [En Agenda sobre el estreno de la web de Emilia](https://enagenda.com.ar/nota/15479/al-estilo-de-los-2000-emilia-dio-a-conocer-su-propia-pagina-web/)
 - Capturas de prensa de la interfaz [primera](https://enagenda.com.ar/uploads/ckeditor/2023/10/20231018151850_lajoaqui.png) y [segunda](https://enagenda.com.ar/uploads/ckeditor/2023/10/20231018152921_em.png)
@@ -116,23 +120,25 @@ El botón público «Añadir a WhatsApp» abre [el pack de Lenay en Sticker.ly](
 
 ### GIFs de 11:11
 
-Enmanuel compartió los originales en la carpeta [Gifs Lenay 1111](https://drive.google.com/drive/folders/1p4oDl0zmhwwxGFZqEZyhvda6RihGdaSo). Los trece GIFs sumaban alrededor de 110 MB. Se prepararon dos WebP por GIF en `assets/gifs/`, uno fijo con el sufijo `-imagen.webp` y otro animado con el sufijo `.webp`. El lado mayor mide hasta 192 px. Al reducir fotogramas se acumularon sus intervalos para conservar la duración del ciclo.
+Enmanuel compartió los originales en la carpeta [Gifs Lenay 1111](https://drive.google.com/drive/folders/1p4oDl0zmhwwxGFZqEZyhvda6RihGdaSo). Los trece GIFs sumaban alrededor de 110 MB. La primera colección se preparó en dos WebP por GIF en `assets/gifs/`, uno fijo con el sufijo `-imagen.webp` y otro animado con el sufijo `.webp`. El lado mayor mide hasta 192 px. Al reducir fotogramas se acumularon sus intervalos para conservar la duración del ciclo.
 
 | GIF original | Nombre base en `assets/gifs/` | Dónde aparece |
 | --- | --- | --- |
-| `Palmera.gif` | `palmera` | Galería y recorte de portada |
-| `Estrella Fugaz.gif` | `estrella-fugaz` | Galería y recorte de portada |
+| `Palmera.gif` | `palmera` | Galería |
+| `Estrella Fugaz.gif` | `estrella-fugaz` | Galería |
 | `Iguana.gif` | `iguana` | Galería |
-| `Seashell + Bola de Boliche.gif` | `disco-concha` | Galería y arte junto a Spotify |
+| `Seashell + Bola de Boliche.gif` | `disco-concha` | Galería |
 | `Gato.gif` | `gato` | Galería |
 | `Saturno.gif` | `saturno` | Galería |
-| `Lenay.gif` | `lenay` | Ver más .. |
-| `Camioneta.gif` | `camioneta` | Ver más .. |
-| `Caracola.gif` | `caracola` | Ver más .. |
-| `Flor Rubra.gif` | `flor-rubra` | Ver más .. |
-| `Hammock.gif` | `hamaca` | Ver más .. |
-| `Iguana2.gif` | `iguana-dibujo` | Ver más .. |
-| `Mango.gif` | `mango` | Ver más .. |
+| `Lenay.gif` | `lenay` | Galería |
+| `Camioneta.gif` | `camioneta` | Ver más |
+| `Caracola.gif` | `caracola` | Ver más |
+| `Flor Rubra.gif` | `flor-rubra` | Ver más |
+| `Hammock.gif` | `hamaca` | Ver más |
+| `Iguana2.gif` | `iguana-dibujo` | Ver más |
+| `Mango.gif` | `mango` | Ver más |
+
+La sección «Stickers de Lenay» añadió «Deseo en las nubes», «Copito bajo la luna», «Guitarra», «Lenay se asoma» y «Lenay de neón». Están en la galería y en los dos editores. Sus cinco GIFs se pueden descargar desde la galería.
 
 La palmera de la galería viene de la carpeta de 11:11. El patrón de fondo viene del GIF de la tienda. La concha de la galería y la imagen del sticker también tienen orígenes distintos.
 
@@ -160,7 +166,7 @@ Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación 
 
 ## Cómo continuar
 
-- **Portada y estilos.** La frase está en `.hero-description` en `index.html`. La paleta vive en `:root` de `styles.css`, con fondo crema `#fffaf3` y rosa, azul, amarillo, melocotón, lila y menta para los accesos. La capa de palmeras va en `body::before`. En escritorio, el logo se desplaza para compensar 39 px transparentes del original. En móvil se centra.
+- **Portada y estilos.** La portada vive en la sección `.album-hero` de `index.html`. La paleta, los tamaños de títulos y los brillos se mantienen en `once-once.css`. Los controles y componentes comunes se reparten entre `styles.css` y `experiencias.css`. El fondo tenue de palmeras se aplica en la portada.
 - **Stickers.** La opción «Añadir a WhatsApp» abre el pack de Lenay compartido en Sticker.ly.
 - **Juego.** El acceso en «Experiencias» y el botón de la tarjeta `#juego` llevan a `juego/`. Los recorridos están en `juego/niveles.js` y los vídeos del cuarto en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
 - **GIFs.** Cada tarjeta tiene una imagen fija en `src` y la animación en `data-animation` del botón. `gifs.js` habilita los botones, mantiene `aria-pressed` al día y detiene las animaciones al ocultarse la pestaña. Las imágenes fijas y el desplegable siguen disponibles sin JavaScript.

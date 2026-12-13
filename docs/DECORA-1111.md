@@ -6,7 +6,7 @@ La portada muestra un ejemplo con la foto de Lenay y un acceso al editor, junto 
 
 Se revisaron el catálogo, la captura móvil de Enmanuel, la pantalla de entrada y el HTML, CSS y JavaScript públicos del editor. La referencia presenta la foto y una bandeja desplazable de joyas dentro de un marco rosa. El código coloca adornos al arrastrarlos desde la bandeja, permite seleccionar los que ya están en la foto y ofrece zoom del 100 al 300 % con botones, deslizador y gesto de pinza. El botón de papelera elimina la selección. Los otros botones limpian los adornos, cambian la foto y descargan un PNG compuesto en un lienzo. [Bedazzle](https://bedazzle.littleweb.world/) · [Little Web World](https://www.littleweb.world/)
 
-En Lenay, la foto y los controles usan el fondo de papel, Fraunces para el título, Inter para los controles y los botones pastel de la portada. La bandeja de GIFs queda al lado de la foto también en móvil. Su desplazamiento vertical permite recorrer la colección con la foto a la vista. Los deslizadores y las acciones quedan debajo, en el mismo recuadro. La colección de 11:11 sustituye las joyas de la referencia. La rotación, el orden de capas, deshacer y la descarga animada son opciones del editor de Lenay.
+En Lenay, la foto y los controles usan los paneles rosa y lila, Fraunces para el título, Inter para los controles y los botones pastel de la portada. La bandeja de GIFs queda al lado de la foto también en móvil. Su desplazamiento vertical permite recorrer la colección con la foto a la vista. Los deslizadores y las acciones quedan debajo, en el mismo recuadro. La colección de 11:11 sustituye las joyas de la referencia. La rotación, el orden de capas, deshacer y la descarga animada son opciones del editor de Lenay.
 
 ## Uso del editor
 
@@ -23,7 +23,7 @@ En Lenay, la foto y los controles usan el fondo de papel, Fraunces para el títu
 | [`decora/index.html`](../decora/index.html) y [`decora.css`](../decora/decora.css) | Página, botones, controles y adaptación a pantallas estrechas |
 | [`decora/editor.js`](../decora/editor.js) | Foto, selección, capas, historial, zoom y descargas |
 | [`decora/exportar.js`](../decora/exportar.js) | Compone el PNG y lee los fotogramas de las animaciones para el GIF descargable |
-| [`recursos/gifs-1111.js`](../recursos/gifs-1111.js) | Trece animaciones WebP y sus imágenes fijas, compartidas con Postales |
+| [`recursos/gifs-1111.js`](../recursos/gifs-1111.js) | Dieciocho animaciones WebP y sus imágenes fijas, compartidas con Postales |
 | [`recursos/imagen-local.js`](../recursos/imagen-local.js) | Carga y ajuste de fotos en el navegador, compartidos con Postales |
 | [`assets/decora-lenay-deja-vu.webp`](../assets/decora-lenay-deja-vu.webp) | Miniatura de «deja vu» recortada a 960 × 720 para la muestra en portada y la foto inicial del editor. [Videoclip](https://www.youtube.com/watch?v=inDd7he_A4Q) · [Miniatura original](https://i.ytimg.com/vi/inDd7he_A4Q/maxresdefault.jpg) |
 | [`index.html`](../index.html), [`styles.css`](../styles.css) y [`sitemap.xml`](../sitemap.xml) | Acceso al editor desde la portada e inclusión de su URL |

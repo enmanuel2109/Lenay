@@ -12,7 +12,7 @@ Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea 
 
 ## Mantenimiento
 
-- `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor ajusta el vídeo al ancho de la pantalla y libera el archivo al cerrar la pista.
+- `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor encaja el vídeo completo dentro del espacio que deja la barra de controles, también en móvil horizontal, y libera el archivo al cerrar la pista.
 - [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
 - `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
 

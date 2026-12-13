@@ -1,6 +1,6 @@
 # Lenay
 
-Web de Lenay con videoclips, la playlist This Is Lenay, GIFs de 11:11, stickers para WhatsApp, postales, un editor de fotos, el cuarto de Copito, un juego, el chat de Boluda y acceso a la tienda oficial.
+Web de Lenay para el álbum 11:11. La portada reúne los accesos a las plataformas, cinco experiencias, el álbum y la playlist This Is Lenay, videoclips, stickers de WhatsApp, una galería de GIFs y la tienda.
 
 - [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
@@ -23,9 +23,11 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 
 | Archivo | Qué contiene |
 | --- | --- |
-| [index.html](index.html) | Portada, textos, navegación, enlaces, playlist y tarjetas |
-| [styles.css](styles.css) | Paleta, tipografía, fondo de palmeras y estilos para móvil, tableta y escritorio |
-| [gifs.js](gifs.js) | Reproducción y pausa de las animaciones de 11:11 |
+| [index.html](index.html) | Portada, accesos al álbum y estructura de las secciones |
+| [styles.css](styles.css) | Tipografía, navegación, botones y componentes compartidos |
+| [once-once.css](once-once.css) | Identidad visual de 11:11, portada y jerarquía tipográfica |
+| [experiencias.css](experiencias.css) | Estilos comunes de las cinco experiencias, con estilos propios en sus carpetas |
+| [album.js](album.js) y [gifs.js](gifs.js) | Ventana de bienvenida y controles de la galería |
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
 | [cuarto/](cuarto/) | Habitación de Copito con tres vídeos ocultos que se desbloquean al completar el juego |
@@ -40,12 +42,16 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 
 Cuando edites una hoja de estilo o un módulo con parámetro `v`, calcula su versión con `git hash-object` y pon los primeros doce caracteres en las referencias que lo cargan. Empieza por los recursos compartidos y sigue con sus módulos y páginas para que el navegador cargue las versiones correspondientes al sitio publicado.
 
-```sh
+```bash
 python3 scripts/check_site.py
-git ls-files -z -- '*.js' ':!:**/vendor/**' | xargs -0 -n 1 node --check
+while IFS= read -r -d '' archivo; do
+  node --input-type=module --check < "$archivo" || exit 1
+done < <(git ls-files -z -- '*.js' ':!:**/vendor/**')
 git diff --check
 ```
 
 GitHub Pages publica desde la raíz de la rama `codex/primer-sitio-lenay`. Al subir cambios a esa rama, revisa la ejecución de Pages en [Actions](https://github.com/enmanuel2109/Lenay/actions) y comprueba la [web publicada](https://enmanuel2109.github.io/Lenay/).
+
+En el dominio de GoDaddy, la raíz web debe servir los mismos archivos estáticos y sus subcarpetas. Tras habilitar el dominio con HTTPS, actualiza las URL canónicas, las etiquetas sociales, el sitemap y la URL base de la comprobación para ese despliegue. GitHub conserva el código, los archivos y el historial de cambios.
 
 El botón de WhatsApp abre [el pack de Lenay en Sticker.ly](https://sticker.ly/s/9T891K). Los detalles para actualizar el sitio están en el [documento de contexto](docs/CONTEXTO.md#cómo-continuar).

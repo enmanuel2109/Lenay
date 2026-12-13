@@ -48,6 +48,16 @@ body::before {
     radial-gradient(ellipse at 4% 46%, #f8d0eb 0, transparent 39rem);
   opacity: 1;
 }
+
+.album-home::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: url("assets/palmera-fondo.png") repeat center top / 10.1rem;
+  opacity: .09;
+  pointer-events: none;
+}
 :focus-visible { outline-color: #9c2d80; }
 
 .site-header, .site-footer {
