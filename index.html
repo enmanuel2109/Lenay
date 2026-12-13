@@ -4,30 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lenay</title>
-  <meta name="theme-color" content="#fffaf3">
-  <meta name="description" content="Escucha This Is Lenay en Spotify, mira «no estás invitada», «miami» y «heavy» y encuentra GIFs de 11:11, stickers para WhatsApp y la tienda de Lenay.">
+  <meta name="theme-color" content="#f6ddec">
+  <meta name="description" content="Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.">
   <link rel="canonical" href="https://enmanuel2109.github.io/Lenay/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lenay">
   <meta property="og:url" content="https://enmanuel2109.github.io/Lenay/">
   <meta property="og:title" content="Lenay">
-  <meta property="og:description" content="Escucha This Is Lenay en Spotify, mira «no estás invitada», «miami» y «heavy» y encuentra GIFs de 11:11, stickers para WhatsApp y la tienda de Lenay.">
-  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/pink-palmeras.webp">
+  <meta property="og:description" content="Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.">
+  <meta property="og:image" content="https://enmanuel2109.github.io/Lenay/assets/once-once/portada.webp">
   <meta property="og:image:type" content="image/webp">
-  <meta property="og:image:width" content="800">
-  <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="Lenay con una camiseta rosa, rodeada de palmeras dibujadas">
+  <meta property="og:image:width" content="640">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Portada de 11:11 con un gato dibujado a lápiz mirando un cielo estrellado">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=2907c38d7cfd">
+  <link rel="stylesheet" href="once-once.css?v=48a1bb1e496e">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
+  <script type="module" src="album.js?v=3e166c959bf4"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
       "url": "https://enmanuel2109.github.io/Lenay/",
       "name": "Lenay",
-      "description": "Escucha This Is Lenay en Spotify, mira «no estás invitada», «miami» y «heavy» y encuentra GIFs de 11:11, stickers para WhatsApp y la tienda de Lenay.",
+      "description": "Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.",
       "inLanguage": "es",
       "keywords": [
         "Lenay Music",
@@ -53,17 +55,17 @@
     }
   </script>
 </head>
-<body>
+<body class="album-home">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header" id="inicio">
     <div class="wrap header-inner">
       <a class="brand" href="#inicio" aria-label="Lenay, inicio">
-        <img src="assets/logo.webp" alt="" width="110" height="37">
+        <img src="assets/once-once/lenay.webp" alt="" width="120" height="40">
       </a>
       <nav class="navigation" aria-label="Navegación principal">
+        <a href="#escuchar">Álbum</a>
         <a href="#experiencias">Experiencias</a>
         <a href="#videos">Videoclips</a>
-        <a href="#musica">Música</a>
         <a href="#stickers">Stickers</a>
         <a href="#gifs">GIFs</a>
       </nav>
@@ -75,144 +77,213 @@
   </header>
 
   <main id="contenido" tabindex="-1">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title"><img class="hero-logo" src="assets/logo.webp" alt="Lenay" width="460" height="155"></h1>
-        <p class="hero-description">ola ke ase!!!</p>
-        <div class="hero-links">
-          <a class="button button-pink" href="#videos">Ver videoclips</a>
-          <a class="button button-spotify" href="#musica">Escuchar la playlist</a>
+    <section class="album-sky" aria-labelledby="hero-title">
+      <div class="wrap album-hero">
+        <div class="album-intro">
+          <p class="album-byline"><span aria-hidden="true">✦</span> 11:11 <span class="album-byline-label">El álbum</span></p>
+          <h1 id="hero-title"><img src="assets/once-once/lenay-gel.webp" width="836" height="900" alt="Lenay" fetchpriority="high"></h1>
+          <p class="album-wish" lang="en">Let’s make a wish</p>
+          <div class="album-actions">
+            <a class="button button-pink" href="#escuchar"><span class="triangle" aria-hidden="true"></span>Escuchar el álbum</a>
+            <a class="button button-spotify" href="postales/"><span aria-hidden="true">✧</span>Pedir un deseo</a>
+          </div>
+        </div>
+
+        <div class="album-collage">
+          <span class="sky-bubble sky-bubble--top" aria-hidden="true"></span>
+          <span class="sky-bubble sky-bubble--left" aria-hidden="true"></span>
+          <span class="sky-bubble sky-bubble--small" aria-hidden="true"></span>
+          <figure class="dream-tv">
+            <div class="dream-tv-screen">
+              <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada y una gorra amarilla" fetchpriority="high">
+            </div>
+            <div class="dream-tv-trim" aria-hidden="true">
+              <span class="dream-tv-dial"></span>
+              <span class="dream-tv-dial"></span>
+              <span class="dream-tv-speaker"></span>
+              <span class="dream-tv-clock">11:11</span>
+            </div>
+          </figure>
+          <img class="album-decal" src="assets/once-once/deseo.webp" width="580" height="511" alt="" decoding="async">
+          <span class="album-glint album-glint--one" aria-hidden="true"></span>
+          <span class="album-glint album-glint--two" aria-hidden="true"></span>
+          <span class="album-glint album-glint--three" aria-hidden="true"></span>
+          <span class="album-glint album-glint--four" aria-hidden="true"></span>
+          <span class="album-glint album-glint--five" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="hero-art">
-        <div class="art-wash" aria-hidden="true"></div>
-        <img class="hero-star" src="assets/gifs/estrella-fugaz-imagen.webp" alt="" width="192" height="192" decoding="async">
-        <figure class="photo">
-          <img class="hero-photo" src="assets/pink-palmeras.webp" alt="Lenay con una camiseta rosa, rodeada de palmeras dibujadas" width="800" height="800" fetchpriority="high">
-          <figcaption class="photo-caption"><span>No estás invitada</span><span class="photo-heart" aria-hidden="true">♡</span></figcaption>
-        </figure>
-        <img class="hero-dino" src="assets/stickers/boludino.webp" alt="" width="320" height="320" decoding="async">
-        <img class="hero-palm" src="assets/gifs/palmera-imagen.webp" alt="" width="192" height="192" decoding="async">
+    </section>
+
+    <section class="wrap listen-section" id="escuchar" aria-labelledby="listen-title" tabindex="-1">
+      <div class="listen-panel">
+        <h2 id="listen-title">Escucha 11:11</h2>
+        <ul class="listen-grid">
+        <li>
+          <a class="listen-link" href="https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx" aria-label="Escuchar 11:11 en Spotify">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>Spotify</span><img src="assets/once-once/plataformas/spotify.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        <li>
+          <a class="listen-link" href="https://music.youtube.com/playlist?list=OLAK5uy_mKlUP5yhV769c40hFwtaOxFII_zSrkTPI" aria-label="Escuchar 11:11 en YouTube Music">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>YouTube Music</span><img src="assets/once-once/plataformas/youtube-music.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        <li>
+          <a class="listen-link" href="https://music.amazon.com/albums/B0HRV4QMHB" aria-label="Escuchar 11:11 en Amazon Music">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>Amazon Music</span><img src="assets/once-once/plataformas/amazon-music.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        <li>
+          <a class="listen-link" href="https://geo.music.apple.com/us/album/11-11/6835368077" aria-label="Escuchar 11:11 en Apple Music">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>Apple Music</span><img src="assets/once-once/plataformas/apple-music.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        <li>
+          <a class="listen-link" href="https://www.tidal.com/album/579486285" aria-label="Escuchar 11:11 en TIDAL">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>TIDAL</span><img src="assets/once-once/plataformas/tidal.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        <li>
+          <a class="listen-link" href="https://www.deezer.com/album/1148049951" aria-label="Escuchar 11:11 en Deezer">
+            <span class="listen-action">Escuchar</span>
+            <span class="listen-service"><span>Deezer</span><img src="assets/once-once/plataformas/deezer.webp" width="32" height="32" alt="" decoding="async"></span>
+          </a>
+        </li>
+        </ul>
       </div>
     </section>
 
-    <div class="quick-nav wrap">
-      <nav id="experiencias" aria-labelledby="experiencias-title">
-        <h2 class="quick-heading" id="experiencias-title">Experiencias</h2>
-        <div class="quick-links">
-          <a class="quick-link quick-link--postcards" href="postales/">
-            <span class="quick-icon"><span class="icon icon-symbol" aria-hidden="true">✉</span></span>
-            <span><strong>Postales</strong><small>de las 11:11</small></span>
-          </a>
-          <a class="quick-link quick-link--decorate" href="decora/">
-            <span class="quick-icon"><span class="icon icon-photo" aria-hidden="true"></span></span>
-            <span><strong>Decora tu foto</strong></span>
-          </a>
-          <a class="quick-link quick-link--chat" href="boluda/">
-            <span class="quick-icon"><span class="icon icon-chat" aria-hidden="true"></span></span>
-            <span><strong>Chat con Boluda</strong></span>
-          </a>
-          <a class="quick-link quick-link--game" href="juego/">
-            <span class="quick-icon"><span class="icon icon-game" aria-hidden="true"></span></span>
-            <span><strong>Juego</strong><small>Con Copito</small></span>
-          </a>
-          <a class="quick-link quick-link--room" href="cuarto/">
-            <span class="quick-icon"><span class="icon icon-symbol" aria-hidden="true">⌂</span></span>
-            <span><strong>El cuarto</strong><small>de Copito</small></span>
-          </a>
+    <section class="wrap experience-section" id="experiencias" aria-labelledby="experiencias-title">
+      <div class="section-heading experience-heading">
+        <h2 id="experiencias-title">Experiencias</h2>
+        <p>ola ke ase!!! <span aria-hidden="true">♡</span></p>
+      </div>
+      <div class="experience-grid">
+        <section class="postcard-invite" aria-labelledby="postcard-invite-title">
+          <figure class="postcard-sample">
+            <img class="postcard-sample-front" src="assets/postal-ejemplo-anverso.webp?v=54a5d1ee0068" width="840" height="560" loading="lazy" decoding="async" alt="Postal vintage de Barcelona con una foto de Lenay tomando café y GIFs de una palmera y una estrella fugaz">
+            <img class="postcard-sample-back" src="assets/postal-ejemplo-reverso.webp" width="720" height="480" loading="lazy" decoding="async" alt="Reverso con un deseo de ejemplo, un sello de las 11:11 y la dedicatoria">
+          </figure>
+          <div>
+            <h2 id="postcard-invite-title">Postales de las 11:11</h2>
+            <p>Escribe un deseo, decóralo con GIFs de 11:11 y envíalo desde Miami o Barcelona.</p>
+            <a class="button button-pink" href="postales/">Crear mi postal</a>
+          </div>
+        </section>
+
+        <section class="postcard-invite decorate-invite" aria-labelledby="decorate-invite-title">
+          <figure class="decorate-sample" aria-hidden="true">
+            <img class="decorate-sample-photo" src="assets/decora-lenay-deja-vu.webp" width="960" height="720" alt="" loading="lazy" decoding="async">
+            <img class="decorate-sample-star" src="assets/gifs/estrella-fugaz-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
+            <img class="decorate-sample-shell" src="assets/gifs/disco-concha-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
+            <img class="decorate-sample-palm" src="assets/gifs/palmera-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
+          </figure>
+          <div>
+            <h2 id="decorate-invite-title">Decora tu foto</h2>
+            <p>Ponle los GIFs de 11:11 a una foto y llévatela con movimiento.</p>
+            <a class="button button-store" href="decora/">Decorar una foto</a>
+          </div>
+        </section>
+
+        <section class="postcard-invite chat-invite" aria-labelledby="chat-invite-title">
+          <figure class="chat-invite-sample" aria-hidden="true">
+            <div class="chat-sample-contact">
+              <img src="boluda/avatar.webp?v=485ff47d1862" alt="" width="128" height="128" loading="lazy" decoding="async">
+              <span>Boluda</span>
+            </div>
+            <p>Amo hablar sin saber 🥰</p>
+            <img class="chat-sample-sticker" src="boluda/boludino.webp" alt="" width="360" height="360" loading="lazy" decoding="async">
+          </figure>
+          <div>
+            <h2 id="chat-invite-title">Chatea con Boludaa!!!</h2>
+            <p>Escríbele. A veces opina, a veces maúlla.</p>
+            <a class="button button-pink" href="boluda/">Abrir chat</a>
+          </div>
+        </section>
+
+        <section id="juego" class="postcard-invite game-feature" aria-labelledby="game-title">
+          <div class="game-art" aria-hidden="true">
+            <img class="game-landscape" src="juego/assets/miami.webp" alt="" width="1536" height="512" loading="lazy" decoding="async">
+            <img class="game-cat" src="juego/assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async">
+            <span class="game-spark">11:11</span>
+          </div>
+          <div>
+            <h2 id="game-title">Copito por la ciudad...</h2>
+            <p>Ayuda a Copito a recolectar cinco cintas perdidas entre Miami y Barcelona, solo tienes 7 vidas!!!</p>
+            <a class="button button-spotify" href="juego/">Jugar con Copito</a>
+          </div>
+        </section>
+
+        <section class="postcard-invite room-invite" aria-labelledby="room-invite-title">
+          <figure class="room-invite-art">
+            <img src="assets/cuarto-pixel-768.webp" width="768" height="512" loading="lazy" decoding="async" alt="El cuarto de Copito con una ventana al atardecer">
+          </figure>
+          <div>
+            <h2 id="room-invite-title">El cuarto de Copito</h2>
+            <p>Completa los cinco niveles de Copito y explora su cuarto para encontrar tres vídeos escondidos.</p>
+            <a class="button button-spotify" href="cuarto/">Ver el cuarto</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="musica" class="section wrap album-section" aria-labelledby="music-title">
+      <div class="album-embed">
+        <div class="album-embed-heading">
+          <h2 id="music-title">Canciones de 11:11</h2>
+          <a class="button button-spotify" href="https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx">Abrir en Spotify</a>
         </div>
-      </nav>
-      <nav aria-labelledby="quick-media-title">
-        <h2 class="quick-heading" id="quick-media-title">Música y más</h2>
-        <div class="quick-links">
-          <a class="quick-link quick-link--videos" href="#videos">
-            <span class="quick-icon"><span class="icon icon-video" aria-hidden="true"></span></span>
-            <span><strong>Videoclips</strong><small>En YouTube</small></span>
-          </a>
-          <a class="quick-link quick-link--music" href="#musica">
-            <span class="quick-icon"><span class="icon icon-music" aria-hidden="true">♫</span></span>
-            <span><strong>Música</strong><small>En Spotify</small></span>
-          </a>
-          <a class="quick-link quick-link--stickers" href="#stickers">
-            <span class="quick-icon"><span class="icon icon-sticker" aria-hidden="true">☺</span></span>
-            <span><strong>Stickers</strong><small>Para WhatsApp</small></span>
-          </a>
-          <a class="quick-link quick-link--gifs" href="#gifs">
-            <span class="quick-icon"><span class="icon icon-glitter" aria-hidden="true">✦</span></span>
-            <span><strong>GIFs</strong><small>De 11:11</small></span>
-          </a>
-          <a class="quick-link quick-link--store" href="https://lenay.shop/">
-            <span class="quick-icon"><span class="icon icon-bag" aria-hidden="true"></span></span>
-            <span><strong>Tienda</strong><small>Merch oficial</small></span>
-          </a>
+        <details class="spotify-disclosure">
+          <summary class="spotify-summary">
+            <img class="spotify-cover" src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
+            <span class="spotify-summary-copy">
+              <strong>11:11</strong>
+              <small>Lenay · 11 canciones</small>
+            </span>
+            <span class="button button-pink spotify-summary-action">
+              <span class="spotify-show">Escuchar aquí</span>
+              <span class="spotify-hide">Cerrar reproductor</span>
+            </span>
+          </summary>
+          <div class="spotify-mount"></div>
+          <template>
+            <iframe class="spotify-player" title="Álbum 11:11 de Lenay en Spotify"
+              src="https://open.spotify.com/embed/album/3I4ZLtJ3o1dXtaQ40it6sx"
+              width="640" height="352" loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          </template>
+        </details>
+      </div>
+      <details class="album-playlist spotify-disclosure">
+        <summary class="spotify-summary">
+          <span class="spotify-summary-copy">
+            <strong>This Is Lenay</strong>
+            <small>Playlist de Spotify</small>
+          </span>
+          <span class="button button-spotify spotify-summary-action">
+            <span class="spotify-show">Escuchar aquí</span>
+            <span class="spotify-hide">Cerrar reproductor</span>
+          </span>
+        </summary>
+        <div class="playlist-interior">
+          <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada" loading="lazy" decoding="async">
+          <div>
+            <div class="spotify-mount"></div>
+            <template>
+              <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
+                src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
+                width="640" height="352" loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+            </template>
+            <a class="button button-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
+          </div>
         </div>
-      </nav>
-    </div>
-
-    <section class="postcard-invite wrap" aria-labelledby="postcard-invite-title">
-      <figure class="postcard-sample">
-        <img class="postcard-sample-front" src="assets/postal-ejemplo-anverso.webp?v=54a5d1ee0068" width="840" height="560" loading="lazy" decoding="async" alt="Postal vintage de Barcelona con una foto de Lenay tomando café y GIFs de una palmera y una estrella fugaz">
-        <img class="postcard-sample-back" src="assets/postal-ejemplo-reverso.webp" width="720" height="480" loading="lazy" decoding="async" alt="Reverso con un deseo de ejemplo, un sello de las 11:11 y la dedicatoria">
-      </figure>
-      <div>
-        <h2 id="postcard-invite-title">Postales de las 11:11</h2>
-        <p>Escribe un deseo, decóralo con GIFs de 11:11 y envíalo desde Miami o Barcelona.</p>
-        <a class="button button-pink" href="postales/">Crear mi postal</a>
-      </div>
-    </section>
-
-    <section class="postcard-invite decorate-invite wrap" aria-labelledby="decorate-invite-title">
-      <figure class="decorate-sample" aria-hidden="true">
-        <img class="decorate-sample-photo" src="assets/decora-lenay-deja-vu.webp" width="960" height="720" alt="" loading="lazy" decoding="async">
-        <img class="decorate-sample-star" src="assets/gifs/estrella-fugaz-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
-        <img class="decorate-sample-shell" src="assets/gifs/disco-concha-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
-        <img class="decorate-sample-palm" src="assets/gifs/palmera-imagen.webp" width="192" height="192" alt="" loading="lazy" decoding="async">
-      </figure>
-      <div>
-        <h2 id="decorate-invite-title">Decora tu foto</h2>
-        <p>Ponle los GIFs de 11:11 a una foto y llévatela con movimiento.</p>
-        <a class="button button-store" href="decora/">Decorar una foto</a>
-      </div>
-    </section>
-
-    <section class="postcard-invite chat-invite wrap" aria-labelledby="chat-invite-title">
-      <figure class="chat-invite-sample" aria-hidden="true">
-        <div class="chat-sample-contact">
-          <img src="boluda/avatar.webp?v=485ff47d1862" alt="" width="128" height="128" loading="lazy" decoding="async">
-          <span>Boluda</span>
-        </div>
-        <p>Amo hablar sin saber 🥰</p>
-        <img class="chat-sample-sticker" src="boluda/boludino.webp" alt="" width="360" height="360" loading="lazy" decoding="async">
-      </figure>
-      <div>
-        <h2 id="chat-invite-title">Chatea con Boludaa!!!</h2>
-        <p>Escríbele. A veces opina, a veces maúlla.</p>
-        <a class="button button-pink" href="boluda/">Abrir chat</a>
-      </div>
-    </section>
-
-    <section id="juego" class="postcard-invite game-feature wrap" aria-labelledby="game-title">
-      <div class="game-art" aria-hidden="true">
-        <img class="game-landscape" src="juego/assets/miami.webp" alt="" width="1536" height="512" loading="lazy" decoding="async">
-        <img class="game-cat" src="juego/assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async">
-        <span class="game-spark">11:11</span>
-      </div>
-      <div>
-        <h2 id="game-title">Copito por la ciudad...</h2>
-        <p>Ayuda a Copito a recolectar cinco cintas perdidas entre Miami y Barcelona, solo tienes 7 vidas!!!</p>
-        <a class="button button-spotify" href="juego/">Jugar con Copito</a>
-      </div>
-    </section>
-
-    <section class="postcard-invite room-invite wrap" aria-labelledby="room-invite-title">
-      <figure class="room-invite-art">
-        <img src="assets/cuarto-pixel-768.webp" width="768" height="512" loading="lazy" decoding="async" alt="El cuarto de Copito con una ventana al atardecer">
-      </figure>
-      <div>
-        <h2 id="room-invite-title">El cuarto de Copito</h2>
-        <p>Completa los cinco niveles de Copito y explora su cuarto para encontrar tres vídeos escondidos.</p>
-        <a class="button button-spotify" href="cuarto/">Ver el cuarto</a>
-      </div>
+      </details>
     </section>
 
     <section id="videos" class="section wrap" aria-labelledby="videos-title">
@@ -242,20 +313,6 @@
           </div>
           <div class="video-caption"><h3>heavy</h3><span>videoclip</span></div>
         </a>
-      </div>
-    </section>
-
-    <section id="musica" class="section wrap" aria-labelledby="music-title">
-      <div class="music-panel">
-        <div class="music-copy">
-          <h2 id="music-title" lang="en">This Is Lenay</h2>
-          <a class="button button-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
-          <img class="music-art" src="assets/gifs/disco-concha-imagen.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
-        </div>
-        <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
-          src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
-          width="640" height="352" loading="lazy"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
       </div>
     </section>
 
@@ -415,7 +472,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a class="brand" href="#inicio" aria-label="Lenay, volver al inicio"><img src="assets/logo.webp" alt="" width="110" height="37" loading="lazy"></a>
+      <a class="brand" href="#inicio" aria-label="Lenay, volver al inicio"><img src="assets/once-once/lenay.webp" alt="" width="120" height="40" loading="lazy"></a>
       <nav class="socials" aria-label="Redes de Lenay">
         <a href="https://www.youtube.com/@Lenayiskindofcool">YouTube</a>
         <a href="https://www.youtube.com/@LenayMusic">Lenay Music</a>
@@ -425,5 +482,18 @@
       </nav>
     </div>
   </footer>
+
+  <dialog class="album-welcome" id="album-welcome" aria-labelledby="album-welcome-title">
+    <div class="album-welcome-content">
+      <header class="album-welcome-header">
+        <img src="assets/once-once/portada.webp" width="640" height="640" alt="" decoding="async">
+        <h2 id="album-welcome-title">Escucha 11:11</h2>
+        <form method="dialog" class="album-welcome-close">
+          <button type="submit" aria-label="Cerrar" autofocus><span aria-hidden="true">×</span></button>
+        </form>
+      </header>
+      <div class="album-welcome-platforms"></div>
+    </div>
+  </dialog>
 </body>
 </html>
