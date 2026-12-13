@@ -1,4 +1,4 @@
-import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
+import { gifs } from '../recursos/gifs-1111.js?v=0c3bc345a642';
 import { openPhoto, loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
 
 const byId = id => document.getElementById(id);

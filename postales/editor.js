@@ -1,5 +1,5 @@
 import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers } from './postal.js?v=151c8060ee3e';
-import { gifs } from '../recursos/gifs-1111.js?v=eca3e77b3a69';
+import { gifs } from '../recursos/gifs-1111.js?v=0c3bc345a642';
 import { loadImage, readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
 
@@ -29,7 +29,7 @@ const steps = [...editor.querySelectorAll('.postcard-steps li')];
 const musicLinks = [...editor.querySelectorAll('.postcard-service')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const defaultSelection = () => gifs.slice(0, 2);
+const defaultSelection = () => gifs.filter(gif => gif.id === 'palmera' || gif.id === 'estrella-fugaz');
 const designs = new Map();
 const baseFonts = Promise.allSettled([
   document.fonts.load('600 111px Fraunces'),

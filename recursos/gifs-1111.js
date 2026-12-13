@@ -1,4 +1,9 @@
 export const gifs = [
+  ['deseo-en-las-nubes', 'Deseo en las nubes'],
+  ['copito-bajo-la-luna', 'Copito bajo la luna'],
+  ['guitarra-de-purpurina', 'Guitarra'],
+  ['lenay-asoma', 'Lenay se asoma'],
+  ['lenay-de-neon', 'Lenay de neón'],
   ['palmera', 'Palmera'],
   ['estrella-fugaz', 'Estrella fugaz'],
   ['iguana', 'Iguana'],
