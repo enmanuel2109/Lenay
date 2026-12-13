@@ -20,9 +20,9 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=2907c38d7cfd">
-  <link rel="stylesheet" href="once-once.css?v=48a1bb1e496e">
+  <link rel="stylesheet" href="once-once.css?v=d62d2532cc37">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
-  <script type="module" src="album.js?v=3e166c959bf4"></script>
+  <script type="module" src="album.js?v=44b82ddae759"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -238,52 +238,36 @@
           <h2 id="music-title">Canciones de 11:11</h2>
           <a class="button button-spotify" href="https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx">Abrir en Spotify</a>
         </div>
-        <details class="spotify-disclosure">
-          <summary class="spotify-summary">
-            <img class="spotify-cover" src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
-            <span class="spotify-summary-copy">
-              <strong>11:11</strong>
-              <small>Lenay · 11 canciones</small>
-            </span>
-            <span class="button button-pink spotify-summary-action">
-              <span class="spotify-show">Escuchar aquí</span>
-              <span class="spotify-hide">Cerrar reproductor</span>
-            </span>
-          </summary>
-          <div class="spotify-mount"></div>
-          <template>
-            <iframe class="spotify-player" title="Álbum 11:11 de Lenay en Spotify"
-              src="https://open.spotify.com/embed/album/3I4ZLtJ3o1dXtaQ40it6sx"
-              width="640" height="352" loading="lazy"
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-          </template>
-        </details>
+        <div class="spotify-info">
+          <img class="spotify-cover" src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
+          <span class="spotify-info-copy">
+            <strong>11:11</strong>
+            <small>Lenay · 11 canciones</small>
+          </span>
+        </div>
+        <iframe class="spotify-player" title="Álbum 11:11 de Lenay en Spotify"
+          src="https://open.spotify.com/embed/album/3I4ZLtJ3o1dXtaQ40it6sx"
+          width="640" height="352" loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
-      <details class="album-playlist spotify-disclosure">
-        <summary class="spotify-summary">
-          <span class="spotify-summary-copy">
+      <div class="album-playlist">
+        <div class="spotify-info">
+          <span class="spotify-info-copy">
             <strong>This Is Lenay</strong>
             <small>Playlist de Spotify</small>
           </span>
-          <span class="button button-spotify spotify-summary-action">
-            <span class="spotify-show">Escuchar aquí</span>
-            <span class="spotify-hide">Cerrar reproductor</span>
-          </span>
-        </summary>
+        </div>
         <div class="playlist-interior">
           <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada" loading="lazy" decoding="async">
           <div>
-            <div class="spotify-mount"></div>
-            <template>
-              <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
-                src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
-                width="640" height="352" loading="lazy"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-            </template>
+            <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
+              width="640" height="352" loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
             <a class="button button-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
           </div>
         </div>
-      </details>
+      </div>
     </section>
 
     <section id="videos" class="section wrap" aria-labelledby="videos-title">

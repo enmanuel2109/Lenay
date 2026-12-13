@@ -14,19 +14,3 @@ if (welcome?.showModal && platforms && !readStored(storage, seenKey)) {
     if (event.target.closest('.listen-link')) welcome.close();
   });
 }
-
-document.querySelectorAll('.spotify-disclosure').forEach((disclosure) => {
-  const mount = disclosure.querySelector('.spotify-mount');
-  const player = disclosure.querySelector('template');
-
-  const syncPlayer = () => {
-    if (disclosure.open) {
-      if (!mount.hasChildNodes()) mount.append(player.content.cloneNode(true));
-    } else {
-      mount.replaceChildren();
-    }
-  };
-
-  disclosure.addEventListener('toggle', syncPlayer);
-  syncPlayer();
-});
