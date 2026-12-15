@@ -599,29 +599,70 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
   box-shadow: 0 .16rem .48rem #80498635;
 }
 .spotify-info-copy { display: grid; gap: .12rem; }
-.spotify-tracklist {
-  color: var(--caption-ink);
-  font-size: var(--subtitle-size);
-}
-.spotify-tracklist summary {
-  width: fit-content;
-  padding-block: .62rem;
-  color: var(--heading-lilac);
-  cursor: pointer;
-  font-weight: 650;
-}
 .info-page .info-panel p a { color: var(--heading-lilac); font-weight: 650; text-decoration: underline; }
-.spotify-tracklist ol {
-  margin: 0;
-  padding-inline-start: 1.65rem;
-  display: grid;
-  gap: .28rem;
-}
-.album-section .spotify-player {
+.album-section :is(.spotify-player, .spotify-preview) {
   background: var(--surface-lilac);
   border-radius: .8rem;
   box-shadow: 0 0 0 1px #c79bd5, 0 .35rem 1rem #79359528;
 }
+.album-section .spotify-preview:not([hidden]) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 22rem;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(152deg, #f8d8ef, #f3e7fb 68%, #f9f0fc);
+}
+.album-playlist .spotify-preview:not([hidden]) {
+  background: linear-gradient(148deg, #e8d9fc, #f4e3fa 65%, #fff3fa);
+}
+.spotify-preview-header {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .85rem;
+  padding: clamp(.85rem, 3vw, 1.35rem);
+  border-bottom: 1px solid #6c3e7929;
+}
+.spotify-preview-art {
+  flex: 0 0 auto;
+  width: clamp(2.9rem, 11vw, 4.25rem);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: .7rem;
+  box-shadow: 0 .24rem .7rem #7b458532;
+}
+.spotify-preview-icon { padding: .62rem; background: #fcf3ff; }
+.spotify-preview-header p { margin: 0; color: var(--caption-ink); font-size: var(--label-size); }
+.spotify-preview-header .spotify-preview-title {
+  margin-bottom: .12rem;
+  color: var(--heading-lilac);
+  font: 680 var(--title-card)/1.16 var(--display);
+}
+.spotify-preview-tracks {
+  min-height: 0;
+  margin: 0;
+  padding: .25rem clamp(.8rem, 3vw, 1.35rem) .5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #b991c6 transparent;
+  list-style: none;
+  background: #ffffff42;
+}
+.spotify-preview-tracks li + li { border-top: 1px solid #6c3e7921; }
+.spotify-preview-tracks a {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  padding: .35rem .2rem;
+  font-size: var(--label-size);
+}
+.spotify-preview-tracks a:hover { color: var(--heading-berry); text-decoration: underline; }
+.spotify-preview-tracks a:focus-visible { outline-offset: -2px; }
+.spotify-preview-tracks a span:first-child,
+.spotify-preview-tracks time { color: var(--caption-ink); font-variant-numeric: tabular-nums; }
 .album-playlist {
   margin-top: var(--card-gap);
   border: 1px solid var(--line);

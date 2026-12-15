@@ -7,7 +7,6 @@ const preferenceDuration = 365 * 24 * 60 * 60 * 1000;
 const dialog = document.getElementById('preferencias-cookies');
 const settings = document.getElementById('cambiar-cookies');
 const slots = [...document.querySelectorAll('[data-spotify-src]')];
-const tracklist = document.getElementById('album-tracklist');
 const status = document.getElementById('cookie-status');
 
 function readChoice() {
@@ -18,7 +17,8 @@ function readChoice() {
 function showPlayers(choice) {
   const allowed = choice === 'allow';
   for (const slot of slots) {
-    if (allowed && !slot.firstElementChild) {
+    const player = slot.querySelector('iframe');
+    if (allowed && !player) {
       const frame = document.createElement('iframe');
       frame.className = 'spotify-player';
       frame.title = slot.dataset.spotifyTitle;
@@ -30,11 +30,10 @@ function showPlayers(choice) {
       frame.src = slot.dataset.spotifySrc;
       slot.append(frame);
     } else if (!allowed) {
-      slot.replaceChildren();
+      player?.remove();
     }
-    slot.hidden = !allowed;
+    slot.querySelector('.spotify-preview').hidden = allowed;
   }
-  tracklist.hidden = allowed;
 }
 
 function settingsRequested() {
