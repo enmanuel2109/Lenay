@@ -36,7 +36,7 @@ La lista de términos también está en `WebPage.keywords`, dentro del bloque JS
 - [Schema.org WebPage](https://schema.org/WebPage), [MusicGroup, que admite solistas](https://schema.org/MusicGroup) y [keywords](https://schema.org/keywords)
 - [Protocolo Open Graph](https://ogp.me/)
 
-La [URL del sitemap](https://enmanuel2109.github.io/Lenay/sitemap.xml) incluye la portada y las cinco experiencias. Los fragmentos como `#gifs` y `#stickers` apuntan a secciones de esa página. El sitemap se puede enviar desde una propiedad de prefijo de URL que cubra `https://enmanuel2109.github.io/Lenay/` en Search Console. El archivo `robots.txt` se lee en la raíz del host, fuera de la ruta de publicación de este proyecto.
+La [URL del sitemap](https://lenay-music.com/sitemap.xml) incluye la portada y las cinco experiencias. Los fragmentos como `#gifs` y `#stickers` apuntan a secciones de esa página. El sitemap se puede enviar desde una propiedad de prefijo de URL que cubra `https://lenay-music.com/` en Search Console.
 
 Si una actividad llega a tener su propia página, como un juego o un taller de postales, podrá tener una URL compartible, su título y descripción, una imagen de vista previa y una entrada en el sitemap. Las tres tarjetas actuales llevan a YouTube. Para trabajar la aparición de un vídeo en el buscador tendría sentido diseñar primero una página cuyo propósito principal sea verlo.
 

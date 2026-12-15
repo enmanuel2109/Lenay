@@ -2,7 +2,7 @@
 
 Web de Lenay para el álbum 11:11. La portada reúne los accesos a las plataformas, cinco experiencias, el álbum y la playlist This Is Lenay, videoclips, stickers de WhatsApp, una galería de GIFs y la tienda.
 
-- [Web publicada en GitHub Pages](https://enmanuel2109.github.io/Lenay/)
+- [Web oficial de Lenay](https://lenay-music.com/)
 - [Contexto del proyecto, fuentes e inventario de archivos](docs/CONTEXTO.md)
 - [Auditoría de SEO e ideas para la web](docs/SEO-E-IDEAS.md)
 - [Editor de postales 11:11 y análisis de Digital Postcard](docs/POSTALES-11-11.md)
@@ -50,8 +50,8 @@ done < <(git ls-files -z -- '*.js' ':!:**/vendor/**')
 git diff --check
 ```
 
-GitHub Pages publica desde la raíz de la rama `codex/primer-sitio-lenay`. Al subir cambios a esa rama, revisa la ejecución de Pages en [Actions](https://github.com/enmanuel2109/Lenay/actions) y comprueba la [web publicada](https://enmanuel2109.github.io/Lenay/).
+GitHub Pages publica desde la raíz de la rama `codex/primer-sitio-lenay`. Al subir cambios a esa rama, revisa la ejecución de Pages en [Actions](https://github.com/enmanuel2109/Lenay/actions) y comprueba la [web publicada](https://lenay-music.com/).
 
-En el dominio de GoDaddy, la raíz web debe servir los mismos archivos estáticos y sus subcarpetas. Tras habilitar el dominio con HTTPS, actualiza las URL canónicas, las etiquetas sociales, el sitemap y la URL base de la comprobación para ese despliegue. GitHub conserva el código, los archivos y el historial de cambios.
+GoDaddy gestiona el dominio y sus DNS. GitHub Pages aloja la web en `lenay-music.com` mediante el archivo `CNAME` de la rama publicada.
 
 El botón de WhatsApp abre [el pack de Lenay en Sticker.ly](https://sticker.ly/s/9T891K). Los detalles para actualizar el sitio están en el [documento de contexto](docs/CONTEXTO.md#cómo-continuar).

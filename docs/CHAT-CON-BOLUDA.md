@@ -1,6 +1,6 @@
 # Chatea con Boludaa!!!
 
-[Abrir el chat publicado](https://enmanuel2109.github.io/Lenay/boluda/)
+[Abrir el chat publicado](https://lenay-music.com/boluda/)
 
 El chat está inspirado en la conversación con Boluda de «no estás invitada». Puedes escribirle, recibir una respuesta al azar y reaccionar con un emoji a cualquier mensaje. [Ver el visualizer de Lenay](https://www.youtube.com/watch?v=isovKgY6cks).
 

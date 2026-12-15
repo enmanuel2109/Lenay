@@ -1,6 +1,6 @@
 # Copito por la ciudad...
 
-[Jugar en GitHub Pages](https://enmanuel2109.github.io/Lenay/juego/)
+[Jugar en GitHub Pages](https://lenay-music.com/juego/)
 
 A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barcelona conservan las plataformas con reloj y cambian el resto del camino. Pulsa el botón 11:11 junto a un reloj para cambiar de ciudad desde el mismo lugar. En cada recorrido hay una cinta que llevar a la puerta del cuarto y tres estrellas opcionales.
 

@@ -1,6 +1,6 @@
 # Decora tu foto
 
-La portada muestra un ejemplo con la foto de Lenay y un acceso al editor, junto a las postales. La persona puede experimentar con la foto de ejemplo o elegir una propia. [Editor publicado](https://enmanuel2109.github.io/Lenay/decora/)
+La portada muestra un ejemplo con la foto de Lenay y un acceso al editor, junto a las postales. La persona puede experimentar con la foto de ejemplo o elegir una propia. [Editor publicado](https://lenay-music.com/decora/)
 
 ## Qué se estudió en Bedazzle
 

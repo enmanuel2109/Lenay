@@ -1,6 +1,6 @@
 # Postales de las 11:11
 
-[Editor de Lenay](https://enmanuel2109.github.io/Lenay/postales/) · [Digital Postcard, referencia](https://digitalpostcard.littleweb.world/)
+[Editor de Lenay](https://lenay-music.com/postales/) · [Digital Postcard, referencia](https://digitalpostcard.littleweb.world/)
 
 El encargo fue crear una postal para escribir un deseo de las 11:11, escoger Barcelona o Miami, decorarla con GIFs y exportarla en PDF. La portada de Lenay muestra el anverso y el reverso de una postal de ejemplo junto al enlace al editor, justo después de los accesos rápidos. La idea de presentar primero el resultado viene del [catálogo de Little Web World](https://www.littleweb.world/).
 

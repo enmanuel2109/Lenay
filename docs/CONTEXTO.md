@@ -2,7 +2,7 @@
 
 La web reúne la música, los videoclips y el material visual de Lenay en una página que también dirige a su tienda. Enmanuel pidió partir de las opciones que ofrecía la web de Emilia en 2024 y usar la identidad de Lenay Merch para la tipografía, las imágenes y el color. Para 11:11, el tablero de Lenay y el fan art de @remind_lenay marcaron el giro hacia nubes rosas y lilas, brillos puntuales y un logotipo de gel rosa. La portada dice **«Let’s make a wish»** y el saludo **«ola ke ase!!!»** abre las experiencias. [Tablero de Lenay](https://pin.it/7ISRyYZXL)
 
-- [Web publicada](https://enmanuel2109.github.io/Lenay/)
+- [Web publicada](https://lenay-music.com/)
 - [Repositorio](https://github.com/enmanuel2109/Lenay)
 - [Historial de la rama publicada](https://github.com/enmanuel2109/Lenay/commits/codex/primer-sitio-lenay/)
 - [Pull request del sitio](https://github.com/enmanuel2109/Lenay/pull/1)
