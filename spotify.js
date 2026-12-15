@@ -1,18 +1,18 @@
+import { showAlbumWelcome } from './album.js?v=4860c1f2a421';
+import { readStoredJson, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
+
 const key = 'lenay.spotify-consent.v1';
+const storage = 'localStorage';
 const preferenceDuration = 365 * 24 * 60 * 60 * 1000;
-const settings = document.getElementById('preferencias-spotify');
+const dialog = document.getElementById('preferencias-cookies');
+const settings = document.getElementById('cambiar-cookies');
 const slots = [...document.querySelectorAll('[data-spotify-src]')];
 const tracklist = document.getElementById('album-tracklist');
-const status = document.getElementById('spotify-preference-status');
+const status = document.getElementById('cookie-status');
 
 function readChoice() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.expiresAt > Date.now() && ['allow', 'deny'].includes(saved.choice)) return saved.choice;
-  } catch {
-    // Pide una nueva elección si no se puede leer la preferencia guardada.
-  }
-  return null;
+  const saved = readStoredJson(storage, key);
+  return saved?.expiresAt > Date.now() && ['allow', 'deny'].includes(saved.choice) ? saved.choice : null;
 }
 
 function showPlayers(choice) {
@@ -35,32 +35,47 @@ function showPlayers(choice) {
     slot.hidden = !allowed;
   }
   tracklist.hidden = allowed;
-  status.textContent = allowed ? 'Reproductores de Spotify activados.' : 'Reproductores de Spotify desactivados.';
 }
 
-const choice = readChoice();
-settings.hidden = false;
-showPlayers(choice);
-settings.open = !choice || location.hash === '#preferencias-spotify';
-
-for (const button of settings.querySelectorAll('[data-spotify-choice]')) {
-  button.addEventListener('click', () => {
-    const preference = button.dataset.spotifyChoice;
-    try {
-      localStorage.setItem(key, JSON.stringify({ choice: preference, expiresAt: Date.now() + preferenceDuration }));
-    } catch {
-      // Aplica la elección a esta página si el navegador bloquea el almacenamiento.
-    }
-    showPlayers(preference);
-    settings.open = false;
-    settings.querySelector('summary').focus();
-  });
+function settingsRequested() {
+  return ['#preferencias-cookies', '#preferencias-spotify'].includes(location.hash);
 }
 
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#preferencias-spotify') settings.open = true;
+function openSettings() {
+  if (!dialog.open) dialog.showModal();
+}
+
+dialog.querySelector('form').addEventListener('submit', event => {
+  const choice = event.submitter?.value;
+  if (!['allow', 'deny'].includes(choice)) return;
+
+  writeStored(storage, key, JSON.stringify({ choice, expiresAt: Date.now() + preferenceDuration }));
+  showPlayers(choice);
+  status.textContent = choice === 'allow' ? 'Cookies opcionales aceptadas.' : 'Cookies opcionales rechazadas.';
 });
 
+const choice = readChoice();
+showPlayers(choice);
+if (typeof dialog.showModal === 'function') {
+  settings.hidden = false;
+  settings.addEventListener('click', event => {
+    event.preventDefault();
+    openSettings();
+  });
+  window.addEventListener('hashchange', () => {
+    if (settingsRequested()) openSettings();
+  });
+
+  if (settingsRequested()) {
+    openSettings();
+  } else if (!choice) {
+    dialog.addEventListener('close', showAlbumWelcome, { once: true });
+    openSettings();
+  } else {
+    showAlbumWelcome();
+  }
+}
+
 window.addEventListener('storage', event => {
-  if (event.key === key || event.key === null) showPlayers(readChoice());
+  if (event.storageArea === window.localStorage && (event.key === key || event.key === null)) showPlayers(readChoice());
 });

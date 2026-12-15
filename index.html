@@ -20,10 +20,9 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=29fa11a90f1e">
-  <link rel="stylesheet" href="once-once.css?v=a074d37b1273">
+  <link rel="stylesheet" href="once-once.css?v=66cd89209dad">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
-  <script type="module" src="album.js?v=44b82ddae759"></script>
-  <script type="module" src="spotify.js?v=5059abcdcd98"></script>
+  <script type="module" src="spotify.js?v=9443c830b6b7"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -240,15 +239,6 @@
         <h2 id="music-title">Canciones de 11:11</h2>
         <a class="button button-spotify" href="https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx">Abrir en Spotify</a>
       </div>
-      <details class="spotify-preference" id="preferencias-spotify" hidden>
-        <summary>Preferencias de Spotify</summary>
-        <p>Al permitir Spotify se cargarán sus reproductores y Spotify podrá usar cookies. Puedes cambiar tu elección aquí en cualquier momento. <a href="privacidad/#spotify">Privacidad y cookies</a></p>
-        <div class="spotify-options">
-          <button type="button" class="button button-spotify" data-spotify-choice="allow">Permitir Spotify</button>
-          <button type="button" class="button button-spotify" data-spotify-choice="deny">Rechazar Spotify</button>
-        </div>
-      </details>
-      <p class="spotify-preference-status" id="spotify-preference-status" role="status"></p>
       <div class="album-embed">
         <div class="spotify-info">
           <img class="spotify-cover" src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
@@ -522,16 +512,28 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="#inicio" aria-label="Lenay, volver al inicio"><img src="assets/once-once/lenay.webp" alt="" width="120" height="40" loading="lazy"></a>
-      <nav class="socials" aria-label="Redes de Lenay">
+      <nav class="socials" aria-label="Redes de Lenay y privacidad">
         <a href="https://www.youtube.com/@Lenayiskindofcool">YouTube</a>
         <a href="https://www.youtube.com/@LenayMusic">Lenay Music</a>
         <a href="https://www.instagram.com/lenay11/">Instagram</a>
         <a href="https://www.tiktok.com/@lenay">TikTok</a>
         <a href="https://giphy.com/lenaychantelle">GIPHY</a>
         <a href="privacidad/">Privacidad y cookies</a>
+        <a id="cambiar-cookies" href="#preferencias-cookies" hidden>Configurar cookies</a>
       </nav>
     </div>
   </footer>
+
+  <dialog class="cookie-dialog" id="preferencias-cookies" aria-labelledby="cookie-title" aria-describedby="cookie-description">
+    <h2 id="cookie-title" tabindex="-1" autofocus>Cookies y privacidad</h2>
+    <p id="cookie-description">Guardamos el progreso del juego y tus preferencias en este dispositivo. Si aceptas las cookies opcionales, Spotify podrá usar sus propias cookies para mostrar aquí el álbum y la playlist.</p>
+    <form method="dialog" class="cookie-actions">
+      <button class="button button-spotify" type="submit" value="allow">Aceptar todas</button>
+      <button class="button button-spotify" type="submit" value="deny">Rechazar opcionales</button>
+    </form>
+    <a class="cookie-policy-link" href="privacidad/">Más información</a>
+  </dialog>
+  <p class="cookie-status" id="cookie-status" role="status"></p>
 
   <dialog class="album-welcome" id="album-welcome" aria-labelledby="album-welcome-title">
     <div class="album-welcome-content">

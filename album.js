@@ -5,7 +5,9 @@ const platforms = document.querySelector('#escuchar .listen-grid');
 const storage = 'sessionStorage';
 const seenKey = 'lenay.album.welcomeSeen';
 
-if (welcome?.showModal && platforms && !readStored(storage, seenKey)) {
+export function showAlbumWelcome() {
+  if (!welcome?.showModal || !platforms || readStored(storage, seenKey)) return;
+
   welcome.querySelector('.album-welcome-platforms').append(platforms.cloneNode(true));
   welcome.showModal();
   writeStored(storage, seenKey, 'true');

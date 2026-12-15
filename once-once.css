@@ -380,7 +380,7 @@ header.site-header { position: relative; z-index: 1; }
 }
 
 html:has(.album-welcome) { scrollbar-gutter: stable; }
-html:has(.album-welcome[open]) { overflow: hidden; }
+html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
 
 .album-welcome {
   width: min(33rem, calc(100% - 1.5rem));
@@ -393,7 +393,7 @@ html:has(.album-welcome[open]) { overflow: hidden; }
   background: #fdf0fa;
   box-shadow: 0 1.2rem 3.5rem #3c194d59, 0 0 2.4rem #f0b2e377;
 }
-.album-welcome::backdrop {
+:is(.album-welcome, .cookie-dialog)::backdrop {
   background: #39204466;
   backdrop-filter: blur(.24rem);
 }
@@ -454,7 +454,57 @@ html:has(.album-welcome[open]) { overflow: hidden; }
   .album-welcome-header img { width: 2.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .album-welcome::backdrop { backdrop-filter: none; }
+  :is(.album-welcome, .cookie-dialog)::backdrop { backdrop-filter: none; }
+}
+
+.cookie-dialog {
+  inset: auto 0 max(.75rem, env(safe-area-inset-bottom));
+  width: min(32rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - max(1.5rem, env(safe-area-inset-bottom) + .75rem));
+  margin: 0 auto;
+  padding: clamp(1.2rem, 5vw, 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #fff9fd;
+  border-top: .24rem solid #e6a8da;
+  border-radius: 1.5rem;
+  background: linear-gradient(125deg, #fff5fa, #f8e8f7 53%, #eee4fa);
+  color: var(--caption-ink);
+  box-shadow: 0 1.2rem 3.5rem #3c194d59, 0 0 2.4rem #f0b2e377;
+}
+.cookie-dialog h2 {
+  margin: 0 0 .65rem;
+  color: var(--heading-berry);
+  font: 680 var(--title-section)/1.1 var(--display);
+}
+.cookie-dialog h2:focus { outline: none; }
+.cookie-dialog p { margin: 0 0 1.1rem; font-size: var(--subtitle-size); line-height: 1.55; }
+.cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.cookie-actions .button { min-height: 2.75rem; font-size: var(--label-size); }
+.cookie-policy-link {
+  display: grid;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin: .35rem auto -.65rem;
+  place-items: center;
+  color: var(--heading-lilac);
+  font-size: var(--label-size);
+  font-weight: 650;
+  text-decoration: underline;
+}
+.cookie-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 29rem) {
+  .cookie-actions { grid-template-columns: 1fr; }
 }
 
 .experience-heading p { font-style: italic; }
@@ -549,13 +599,10 @@ html:has(.album-welcome[open]) { overflow: hidden; }
   box-shadow: 0 .16rem .48rem #80498635;
 }
 .spotify-info-copy { display: grid; gap: .12rem; }
-.spotify-preference,
 .spotify-tracklist {
   color: var(--caption-ink);
   font-size: var(--subtitle-size);
 }
-.spotify-preference { margin-bottom: var(--card-gap); }
-.spotify-preference summary,
 .spotify-tracklist summary {
   width: fit-content;
   padding-block: .62rem;
@@ -563,19 +610,6 @@ html:has(.album-welcome[open]) { overflow: hidden; }
   cursor: pointer;
   font-weight: 650;
 }
-.spotify-preference p { max-width: 46rem; margin: .15rem 0 .7rem; }
-.spotify-options { display: flex; flex-wrap: wrap; gap: .55rem; }
-.spotify-options .button { min-height: 2.75rem; }
-.spotify-preference-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-  white-space: nowrap;
-}
-.spotify-preference p a,
 .info-page .info-panel p a { color: var(--heading-lilac); font-weight: 650; text-decoration: underline; }
 .spotify-tracklist ol {
   margin: 0;
