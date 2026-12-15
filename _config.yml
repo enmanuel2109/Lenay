@@ -2,3 +2,5 @@ exclude:
   - docs
   - scripts
   - README.md
+  - assets/gifs/gifs-lenay-11-11.zip
+  - assets/lenay-stickers.zip

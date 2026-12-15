@@ -25,6 +25,7 @@ class Page(HTMLParser):
         self.labels = []
         self.canonicals = []
         self.images_without_alt = []
+        self.content_security_policies = []
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -42,6 +43,8 @@ class Page(HTMLParser):
                 self.labels.extend(attrs[attribute].split())
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonicals.append(attrs.get('href'))
+        if tag == 'meta' and attrs.get('http-equiv', '').lower() == 'content-security-policy':
+            self.content_security_policies.append(attrs.get('content', ''))
         if tag == 'img' and 'alt' not in attrs:
             self.images_without_alt.append(attrs.get('src') or f'línea {self.getpos()[0]}')
 
@@ -103,6 +106,8 @@ def check_page(path, *, indexed=True):
     yield from (f'ID duplicado: {id}' for id, count in page.ids.items() if count > 1)
     yield from (f'Referencia de accesibilidad inexistente: {id}' for id in set(page.labels) if id not in page.ids)
     yield from (f'Imagen sin atributo alt: {image}' for image in page.images_without_alt)
+    if len(page.content_security_policies) != 1 or "default-src 'none'" not in page.content_security_policies[0]:
+        yield 'Falta una política de seguridad de contenido con bloqueo por defecto.'
     if indexed:
         canonical = canonical_url(path.relative_to(ROOT).as_posix())
         if page.canonicals != [canonical]:
