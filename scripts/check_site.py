@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = 'https://lenay-music.com/'
-PAGES = ('index.html', *(f'{folder}/index.html' for folder in ('boluda', 'cuarto', 'decora', 'juego', 'postales')))
+PAGES = ('index.html', *(f'{folder}/index.html' for folder in ('boluda', 'cuarto', 'decora', 'juego', 'postales', 'privacidad')))
 CSS_URL = re.compile(r'''url\(\s*["']?([^\s"')]+)["']?\s*\)''')
 JS_URL = re.compile(r'''(?:\bimport\s*(?:\(\s*)?|\bfrom\s+|\bnew URL\(\s*)["'](\.{1,2}/[^"'\n]+)["']''')
 
@@ -61,9 +61,12 @@ def asset_version(path):
 
 
 def local_file(source, url):
-    path = Path(unquote(url.path))
-    asset = (source.parent / path).resolve() if url.path else source
-    if path.is_absolute() or not asset.is_relative_to(ROOT):
+    path = unquote(url.path)
+    if path.startswith('/'):
+        asset = (ROOT / path.lstrip('/')).resolve()
+    else:
+        asset = (source.parent / path).resolve() if path else source
+    if not asset.is_relative_to(ROOT):
         raise ValueError('Ruta fuera de la raíz del proyecto')
     if asset.is_dir():
         asset /= 'index.html'
@@ -95,14 +98,15 @@ def check_references(source, references, *, versioned):
                 yield f'La integridad no coincide con {reference}'
 
 
-def check_page(path):
+def check_page(path, *, indexed=True):
     page = read_page(path)
     yield from (f'ID duplicado: {id}' for id, count in page.ids.items() if count > 1)
     yield from (f'Referencia de accesibilidad inexistente: {id}' for id in set(page.labels) if id not in page.ids)
     yield from (f'Imagen sin atributo alt: {image}' for image in page.images_without_alt)
-    canonical = canonical_url(path.relative_to(ROOT).as_posix())
-    if page.canonicals != [canonical]:
-        yield f'URL canónica esperada: {canonical}'
+    if indexed:
+        canonical = canonical_url(path.relative_to(ROOT).as_posix())
+        if page.canonicals != [canonical]:
+            yield f'URL canónica esperada: {canonical}'
     yield from check_references(path, page.references, versioned=True)
 
 
@@ -133,6 +137,7 @@ def main():
 
     for filename in PAGES:
         report(ROOT / filename, check_page(ROOT / filename))
+    report(ROOT / '404.html', check_page(ROOT / '404.html', indexed=False))
     for pattern, expression in (('*.css', CSS_URL), ('*.js', JS_URL)):
         for path in sorted(ROOT.rglob(pattern)):
             if any(part in ('vendor', 'node_modules', '.git') for part in path.relative_to(ROOT).parts):

@@ -120,7 +120,7 @@ El botón público «Añadir a WhatsApp» abre [el pack de Lenay en Sticker.ly](
 
 ### GIFs de 11:11
 
-Enmanuel compartió los originales en la carpeta [Gifs Lenay 1111](https://drive.google.com/drive/folders/1p4oDl0zmhwwxGFZqEZyhvda6RihGdaSo). Los trece GIFs sumaban alrededor de 110 MB. La primera colección se preparó en dos WebP por GIF en `assets/gifs/`, uno fijo con el sufijo `-imagen.webp` y otro animado con el sufijo `.webp`. El lado mayor mide hasta 192 px. Al reducir fotogramas se acumularon sus intervalos para conservar la duración del ciclo.
+Los archivos originales proceden de la carpeta de GIFs de Lenay. Los trece GIFs sumaban alrededor de 110 MB. La primera colección se preparó en dos WebP por GIF en `assets/gifs/`, uno fijo con el sufijo `-imagen.webp` y otro animado con el sufijo `.webp`. El lado mayor mide hasta 192 px. Al reducir fotogramas se acumularon sus intervalos para conservar la duración del ciclo.
 
 | GIF original | Nombre base en `assets/gifs/` | Dónde aparece |
 | --- | --- | --- |

@@ -20,9 +20,10 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=29fa11a90f1e">
-  <link rel="stylesheet" href="once-once.css?v=9a1aede59692">
+  <link rel="stylesheet" href="once-once.css?v=a074d37b1273">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
   <script type="module" src="album.js?v=44b82ddae759"></script>
+  <script type="module" src="spotify.js?v=4bc0ee1279bc"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -145,7 +146,7 @@
             </a>
           </li>
           <li>
-            <a class="listen-link" href="https://www.tidal.com/album/579486285" aria-label="Escuchar 11:11 en TIDAL">
+            <a class="listen-link" href="https://tidal.com/browse/album/579486285" aria-label="Escuchar 11:11 en TIDAL">
               <span class="listen-action">Escuchar</span>
               <span class="listen-service"><span>TIDAL</span><img src="assets/once-once/plataformas/tidal.webp" width="32" height="32" alt="" decoding="async"></span>
             </a>
@@ -239,6 +240,15 @@
         <h2 id="music-title">Canciones de 11:11</h2>
         <a class="button button-spotify" href="https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx">Abrir en Spotify</a>
       </div>
+      <details class="spotify-preference" id="preferencias-spotify" hidden>
+        <summary>Preferencias de Spotify</summary>
+        <p>Al permitir Spotify se cargarán sus reproductores y Spotify podrá usar cookies. Puedes cambiar tu elección aquí en cualquier momento. <a href="privacidad/#spotify">Privacidad y cookies</a></p>
+        <div class="spotify-options">
+          <button type="button" class="button button-spotify" data-spotify-choice="allow">Permitir Spotify</button>
+          <button type="button" class="button button-spotify" data-spotify-choice="deny">Rechazar Spotify</button>
+        </div>
+      </details>
+      <p class="spotify-preference-status" id="spotify-preference-status" role="status"></p>
       <div class="album-embed">
         <div class="spotify-info">
           <img class="spotify-cover" src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
@@ -247,10 +257,24 @@
             <p>Lenay · 11 canciones</p>
           </div>
         </div>
-        <iframe class="spotify-player" title="Álbum 11:11 de Lenay en Spotify"
-          src="https://open.spotify.com/embed/album/3I4ZLtJ3o1dXtaQ40it6sx"
-          width="640" height="352" loading="lazy"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <div data-spotify-src="https://open.spotify.com/embed/album/3I4ZLtJ3o1dXtaQ40it6sx"
+          data-spotify-title="Álbum 11:11 de Lenay en Spotify" hidden></div>
+        <details class="spotify-tracklist" id="album-tracklist">
+          <summary>Ver las 11 canciones</summary>
+          <ol>
+            <li>miami</li>
+            <li>drive for miles</li>
+            <li>rooftops</li>
+            <li>barcelona</li>
+            <li>airplane mode</li>
+            <li>no estás invitada</li>
+            <li>oh so nice</li>
+            <li>heavy</li>
+            <li>golden haze</li>
+            <li>meet me at arrivals</li>
+            <li>1111</li>
+          </ol>
+        </details>
       </div>
       <div class="album-playlist">
         <div class="spotify-info">
@@ -262,10 +286,8 @@
         <div class="playlist-interior">
           <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada" loading="lazy" decoding="async">
           <div>
-            <iframe class="spotify-player" title="Playlist This Is Lenay en Spotify"
-              src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
-              width="640" height="352" loading="lazy"
-              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+            <div data-spotify-src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB"
+              data-spotify-title="Playlist This Is Lenay en Spotify" hidden></div>
             <a class="button button-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
           </div>
         </div>
@@ -506,6 +528,7 @@
         <a href="https://www.instagram.com/lenay11/">Instagram</a>
         <a href="https://www.tiktok.com/@lenay">TikTok</a>
         <a href="https://giphy.com/lenaychantelle">GIPHY</a>
+        <a href="privacidad/">Privacidad y cookies</a>
       </nav>
     </div>
   </footer>
