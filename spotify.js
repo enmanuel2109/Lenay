@@ -1,4 +1,5 @@
 const key = 'lenay.spotify-consent.v1';
+const preferenceDuration = 365 * 24 * 60 * 60 * 1000;
 const settings = document.getElementById('preferencias-spotify');
 const slots = [...document.querySelectorAll('[data-spotify-src]')];
 const tracklist = document.getElementById('album-tracklist');
@@ -6,10 +7,12 @@ const status = document.getElementById('spotify-preference-status');
 
 function readChoice() {
   try {
-    return localStorage.getItem(key);
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.expiresAt > Date.now() && ['allow', 'deny'].includes(saved.choice)) return saved.choice;
   } catch {
-    return null;
+    // Pide una nueva elección si no se puede leer la preferencia guardada.
   }
+  return null;
 }
 
 function showPlayers(choice) {
@@ -44,7 +47,7 @@ for (const button of settings.querySelectorAll('[data-spotify-choice]')) {
   button.addEventListener('click', () => {
     const preference = button.dataset.spotifyChoice;
     try {
-      localStorage.setItem(key, preference);
+      localStorage.setItem(key, JSON.stringify({ choice: preference, expiresAt: Date.now() + preferenceDuration }));
     } catch {
       // Aplica la elección a esta página si el navegador bloquea el almacenamiento.
     }
