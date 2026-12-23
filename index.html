@@ -22,9 +22,9 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=29fa11a90f1e">
-  <link rel="stylesheet" href="once-once.css?v=3dfe7c8cb9d9">
+  <link rel="stylesheet" href="once-once.css?v=938b29588288">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
-  <script type="module" src="spotify.js?v=2d58d88cac2c"></script>
+  <script type="module" src="spotify.js?v=6ddd6ec2a255"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -316,6 +316,10 @@
                 </a>
               </li>
             </ol>
+            <div class="spotify-preview-note">
+              <p>El reproductor de Spotify solo se carga si aceptas las cookies opcionales.</p>
+              <button class="button button-spotify" type="button" data-cookie-settings>Activar reproductor</button>
+            </div>
           </div>
         </div>
       </div>
@@ -366,6 +370,10 @@
                     </a>
                   </li>
                 </ol>
+                <div class="spotify-preview-note">
+                  <p>El reproductor de Spotify solo se carga si aceptas las cookies opcionales.</p>
+                  <button class="button button-spotify" type="button" data-cookie-settings>Activar reproductor</button>
+                </div>
               </div>
             </div>
             <a class="button button-spotify" href="https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB">Abrir en Spotify</a>
@@ -605,20 +613,60 @@
         <a href="https://www.instagram.com/lenay11/">Instagram</a>
         <a href="https://www.tiktok.com/@lenay">TikTok</a>
         <a href="https://giphy.com/lenaychantelle">GIPHY</a>
-        <a href="privacidad/">Privacidad y cookies</a>
+        <a href="cookies/">Política de cookies</a>
+        <a href="privacidad/">Privacidad</a>
+        <a href="aviso-legal/">Aviso legal</a>
         <a id="cambiar-cookies" href="#preferencias-cookies" hidden>Configurar cookies</a>
       </nav>
     </div>
   </footer>
 
   <dialog class="cookie-dialog" id="preferencias-cookies" aria-labelledby="cookie-title" aria-describedby="cookie-description">
-    <h2 id="cookie-title" tabindex="-1" autofocus>Cookies y privacidad</h2>
-    <p id="cookie-description">Guardamos el progreso del juego y tus preferencias en este dispositivo. Si aceptas las cookies opcionales, Spotify podrá usar sus propias cookies para mostrar aquí el álbum y la playlist.</p>
-    <form method="dialog" class="cookie-actions">
-      <button class="button button-spotify" type="submit" value="allow">Aceptar todas</button>
-      <button class="button button-spotify" type="submit" value="deny">Rechazar opcionales</button>
-    </form>
-    <a class="cookie-policy-link" href="privacidad/">Más información</a>
+    <div class="cookie-head">
+      <img src="assets/once-once/lenay.webp" alt="Lenay" width="120" height="40" decoding="async">
+      <button class="cookie-close" type="button" data-cookie-close aria-label="Cerrar sin aceptar"><span aria-hidden="true">×</span></button>
+    </div>
+    <h2 id="cookie-title" tabindex="-1">Cookies y privacidad</h2>
+    <p id="cookie-description">Para que disfrutes de la mejor experiencia, en lenay-music.com utilizamos tecnologías como el almacenamiento local y las cookies para guardar información en tu dispositivo, como el progreso del juego de Copito. El consentimiento de estas tecnologías nos permitirá además cargar los reproductores de Spotify, que podrán usar sus propias cookies. No consentir o retirar el consentimiento puede afectar a ciertas características, como escuchar el álbum sin salir de la web. No utilizamos cookies de publicidad ni de seguimiento.</p>
+    <button class="cookie-manage" type="button" data-cookie-manage>Gestionar los servicios</button>
+    <div class="cookie-main">
+      <div class="cookie-actions">
+        <button class="button button-pink" type="button" data-cookie-choice="allow">Permitir</button>
+        <button class="button button-spotify" type="button" data-cookie-choice="deny">Denegar</button>
+        <button class="button cookie-prefs-button" type="button" data-cookie-manage>Ver preferencias</button>
+      </div>
+    </div>
+    <div class="cookie-prefs" hidden>
+      <div class="cookie-service">
+        <div>
+          <h3>Funcionales</h3>
+          <p>Necesarias para que la web funcione: el progreso y las cintas de Copito, los secretos de su cuarto, el aviso de bienvenida y tu elección de cookies. Siempre activas.</p>
+        </div>
+        <label class="cookie-switch">
+          <input type="checkbox" checked disabled aria-label="Cookies funcionales, siempre activas">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="cookie-service">
+        <div>
+          <h3>Spotify</h3>
+          <p>Permite cargar aquí los reproductores del álbum 11:11 y de la playlist This Is Lenay. Al activarlo, Spotify recibe la conexión de tu navegador y puede usar cookies propias.</p>
+        </div>
+        <label class="cookie-switch">
+          <input type="checkbox" id="cookie-spotify" aria-label="Permitir los reproductores de Spotify">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="cookie-actions">
+        <button class="button button-pink" type="button" data-cookie-save>Guardar preferencias</button>
+        <button class="button cookie-prefs-button" type="button" data-cookie-back>Volver</button>
+      </div>
+    </div>
+    <nav class="cookie-links" aria-label="Información legal">
+      <a href="cookies/">Política de cookies</a>
+      <a href="privacidad/">Privacidad</a>
+      <a href="aviso-legal/">Aviso legal</a>
+    </nav>
   </dialog>
   <p class="cookie-status" id="cookie-status" role="status"></p>
 
