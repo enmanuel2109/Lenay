@@ -380,7 +380,7 @@ header.site-header { position: relative; z-index: 1; }
 }
 
 html:has(.album-welcome) { scrollbar-gutter: stable; }
-html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
+html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 
 .album-welcome {
   width: min(33rem, calc(100% - 1.5rem));
@@ -458,13 +458,14 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
 }
 
 .cookie-dialog {
+  position: fixed;
   inset: auto 0 max(.75rem, env(safe-area-inset-bottom));
-  width: min(32rem, calc(100% - 1.5rem));
+  width: min(36rem, calc(100% - 1.5rem));
   max-width: none;
   max-height: calc(100vh - 1.5rem);
   max-height: calc(100dvh - max(1.5rem, env(safe-area-inset-bottom) + .75rem));
   margin: 0 auto;
-  padding: clamp(1.2rem, 5vw, 2rem);
+  padding: clamp(1rem, 4vw, 1.45rem);
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid #fff9fd;
@@ -474,25 +475,130 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
   color: var(--caption-ink);
   box-shadow: 0 1.2rem 3.5rem #3c194d59, 0 0 2.4rem #f0b2e377;
 }
+.cookie-dialog:not(:modal) {
+  z-index: 20;
+  box-shadow: 0 .8rem 2.2rem #3c194d40, 0 0 1.6rem #f0b2e355;
+  animation: cookie-arrive .45s ease-out;
+}
+@keyframes cookie-arrive {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie-dialog:not(:modal) { animation: none; }
+}
 .cookie-dialog h2 {
-  margin: 0 0 .65rem;
+  margin: 0 0 .45rem;
   color: var(--heading-berry);
-  font: 680 var(--title-section)/1.1 var(--display);
+  font: 680 var(--title-card)/1.15 var(--display);
 }
 .cookie-dialog h2:focus { outline: none; }
-.cookie-dialog p { margin: 0 0 1.1rem; font-size: var(--subtitle-size); line-height: 1.55; }
-.cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.cookie-actions .button { min-height: 2.75rem; font-size: var(--label-size); }
-.cookie-policy-link {
+.cookie-dialog p { margin: 0 0 .8rem; font-size: var(--subtitle-size); line-height: 1.55; }
+.cookie-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .55rem;
+}
+.cookie-head img { width: 5.6rem; height: auto; }
+.cookie-close {
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
-  width: fit-content;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #dab6df;
+  border-radius: 50%;
+  color: #6b2a5b;
+  background: linear-gradient(#fff9ff, #f3def7);
+  box-shadow: inset 0 1px #fff, 0 .16rem .45rem #8d569b29;
+  font: 500 1.6rem/1 var(--body);
+  cursor: pointer;
+}
+.cookie-close:hover { background: #f5d5ef; }
+.cookie-manage {
+  display: block;
   min-height: 2.75rem;
-  margin: .35rem auto -.65rem;
+  margin: 0 auto .35rem;
+  padding: 0 .5rem;
+  border: 0;
+  background: none;
+  color: var(--heading-lilac);
+  font: 650 var(--label-size) var(--body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cookie-actions { display: grid; gap: .55rem; }
+.cookie-actions .button { min-height: 3rem; font-size: var(--label-size); }
+.cookie-prefs-button { border-color: #e3b5d7; background: #fff9fd; color: #6b2a5b; }
+.cookie-prefs-button:hover { background: #fce0f1; }
+.cookie-service {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: .55rem;
+  padding: .85rem 1rem;
+  border: 1px solid #e8c1e8;
+  border-radius: 1rem;
+  background: #ffffff7a;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.cookie-service h3 {
+  margin: 0 0 .25rem;
+  color: var(--heading-berry);
+  font: 680 var(--label-size)/1.2 var(--display);
+}
+.cookie-service p { margin: 0; font-size: var(--label-size); line-height: 1.45; }
+.cookie-switch { flex: 0 0 auto; cursor: pointer; }
+.cookie-switch input { position: absolute; opacity: 0; }
+.cookie-switch span {
+  display: block;
+  width: 3.4rem;
+  height: 1.9rem;
+  border: 1px solid #d1b6ec;
+  border-radius: 999px;
+  background: linear-gradient(#fff9ff, #efe0f7);
+  box-shadow: inset 0 1px #fff;
+  transition: background .2s;
+}
+.cookie-switch span::after {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: .13rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 .12rem .35rem #8d569b40;
+  transition: transform .2s;
+}
+.cookie-switch input:checked + span { background: linear-gradient(120deg, #f2a9d8, #c9a7eb); }
+.cookie-switch input:checked + span::after { transform: translateX(1.5rem); }
+.cookie-switch input:focus-visible + span { outline: 2px solid var(--heading-lilac); outline-offset: 2px; }
+.cookie-switch input:disabled + span { opacity: .65; }
+@media (prefers-reduced-motion: reduce) {
+  .cookie-switch span, .cookie-switch span::after { transition: none; }
+}
+.cookie-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .2rem 1.1rem;
+  margin-top: .7rem;
+}
+.cookie-links a {
+  display: grid;
+  min-height: 2.75rem;
   place-items: center;
   color: var(--heading-lilac);
   font-size: var(--label-size);
   font-weight: 650;
   text-decoration: underline;
+}
+.cookie-dialog:has(.cookie-prefs:not([hidden])) :is(#cookie-description, .cookie-manage) { display: none; }
+@media (max-width: 29rem) {
+  .cookie-dialog p { font-size: .95rem; line-height: 1.45; }
+  .cookie-actions .button { min-height: 2.85rem; }
 }
 .cookie-status {
   position: absolute;
@@ -607,15 +713,37 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
 }
 .album-section .spotify-preview:not([hidden]) {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 22rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 24rem;
   overflow: hidden;
   color: var(--ink);
   background: linear-gradient(152deg, #f8d8ef, #f3e7fb 68%, #f9f0fc);
 }
 .album-playlist .spotify-preview:not([hidden]) {
+  height: auto;
   background: linear-gradient(148deg, #e8d9fc, #f4e3fa 65%, #fff3fa);
 }
+/* Sin reproductor, la vista previa ya trae portada y título:
+   la cabecera duplicada de la tarjeta se retira. */
+.album-embed:has(.spotify-preview:not([hidden])) .spotify-info,
+.album-playlist:has(.spotify-preview:not([hidden])) .spotify-info { display: none; }
+.spotify-preview-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+  padding: .65rem clamp(.8rem, 3vw, 1.35rem) .8rem;
+  border-top: 1px solid #6c3e7929;
+  background: #ffffff59;
+}
+.spotify-preview-note p {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--caption-ink);
+  font-size: var(--label-size);
+  line-height: 1.45;
+}
+.spotify-preview-note .button { min-height: 2.75rem; }
 .spotify-preview-header {
   display: flex;
   align-items: center;
@@ -623,6 +751,9 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
   gap: .85rem;
   padding: clamp(.85rem, 3vw, 1.35rem);
   border-bottom: 1px solid #6c3e7929;
+  background:
+    linear-gradient(110deg, #fff5faa8, #fde0f37a 59%, #e9d8f96b),
+    url("assets/once-once/cielo-dream-pop-movil.webp") center 62% / cover no-repeat;
 }
 .spotify-preview-art {
   flex: 0 0 auto;
@@ -652,16 +783,29 @@ html:has(:is(.album-welcome, .cookie-dialog)[open]) { overflow: hidden; }
 .spotify-preview-tracks li + li { border-top: 1px solid #6c3e7921; }
 .spotify-preview-tracks a {
   display: grid;
-  grid-template-columns: 1.3rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.7rem minmax(0, 1fr) auto;
   align-items: center;
   gap: .55rem;
   min-height: 2.75rem;
-  padding: .35rem .2rem;
+  padding: .35rem .45rem;
+  border-radius: .65rem;
   font-size: var(--label-size);
+  text-decoration: none;
 }
-.spotify-preview-tracks a:hover { color: var(--heading-berry); text-decoration: underline; }
+.spotify-preview-tracks a:hover { color: var(--heading-berry); background: #ffffff8c; text-decoration: underline; }
+.spotify-preview-tracks a span:first-child {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid #e3b5d7;
+  border-radius: 50%;
+  background: #fff5fc;
+  color: var(--heading-berry);
+  font-weight: 700;
+}
 .spotify-preview-tracks a:focus-visible { outline-offset: -2px; }
-.spotify-preview-tracks a span:first-child,
+.spotify-preview-tracks a span:first-child { font-variant-numeric: tabular-nums; }
 .spotify-preview-tracks time { color: var(--caption-ink); font-variant-numeric: tabular-nums; }
 .album-playlist {
   margin-top: var(--card-gap);

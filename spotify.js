@@ -1,13 +1,17 @@
 import { showAlbumWelcome } from './album.js?v=4860c1f2a421';
-import { readStoredJson, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
+import { readStored, readStoredJson, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
 
 const key = 'lenay.spotify-consent.v1';
+const bannerClosedKey = 'lenay.cookies.bannerClosed';
 const storage = 'localStorage';
 const preferenceDuration = 365 * 24 * 60 * 60 * 1000;
 const dialog = document.getElementById('preferencias-cookies');
 const settings = document.getElementById('cambiar-cookies');
 const slots = [...document.querySelectorAll('[data-spotify-src]')];
 const status = document.getElementById('cookie-status');
+const mainView = dialog.querySelector('.cookie-main');
+const prefsView = dialog.querySelector('.cookie-prefs');
+const spotifyToggle = dialog.querySelector('#cookie-spotify');
 
 function readChoice() {
   const saved = readStoredJson(storage, key);
@@ -36,21 +40,50 @@ function showPlayers(choice) {
   }
 }
 
+function saveChoice(choice) {
+  writeStored(storage, key, JSON.stringify({ choice, expiresAt: Date.now() + preferenceDuration }));
+  showPlayers(choice);
+  status.textContent = choice === 'allow' ? 'Cookies opcionales aceptadas.' : 'Cookies opcionales rechazadas.';
+  dialog.close();
+}
+
+function showView(preferences) {
+  mainView.hidden = preferences;
+  prefsView.hidden = !preferences;
+  if (preferences) spotifyToggle.checked = readChoice() === 'allow';
+}
+
 function settingsRequested() {
   return ['#preferencias-cookies', '#preferencias-spotify'].includes(location.hash);
 }
 
 function openSettings() {
-  if (!dialog.open) dialog.showModal();
+  showView(true);
+  if (dialog.open) dialog.close();
+  dialog.showModal();
+  dialog.querySelector('h2')?.focus();
 }
 
-dialog.querySelector('form').addEventListener('submit', event => {
-  const choice = event.submitter?.value;
-  if (!['allow', 'deny'].includes(choice)) return;
+function openCookieBanner() {
+  showView(false);
+  if (!dialog.open) dialog.show();
+}
 
-  writeStored(storage, key, JSON.stringify({ choice, expiresAt: Date.now() + preferenceDuration }));
-  showPlayers(choice);
-  status.textContent = choice === 'allow' ? 'Cookies opcionales aceptadas.' : 'Cookies opcionales rechazadas.';
+for (const button of dialog.querySelectorAll('[data-cookie-choice]')) {
+  button.addEventListener('click', () => saveChoice(button.dataset.cookieChoice));
+}
+for (const button of dialog.querySelectorAll('[data-cookie-manage]')) {
+  button.addEventListener('click', () => showView(true));
+}
+dialog.querySelector('[data-cookie-back]').addEventListener('click', () => showView(false));
+dialog.querySelector('[data-cookie-save]').addEventListener('click', () => {
+  saveChoice(spotifyToggle.checked ? 'allow' : 'deny');
+});
+dialog.querySelector('[data-cookie-close]').addEventListener('click', () => {
+  // Cerrar sin elegir no es consentir: los reproductores quedan apagados
+  // y el aviso solo se esconde durante esta pestaña.
+  writeStored('sessionStorage', bannerClosedKey, 'true');
+  dialog.close();
 });
 
 const choice = readChoice();
@@ -61,17 +94,24 @@ if (typeof dialog.showModal === 'function') {
     event.preventDefault();
     openSettings();
   });
+  for (const button of document.querySelectorAll('[data-cookie-settings]')) {
+    button.addEventListener('click', openSettings);
+  }
   window.addEventListener('hashchange', () => {
     if (settingsRequested()) openSettings();
   });
 
   if (settingsRequested()) {
     openSettings();
-  } else if (!choice) {
-    dialog.addEventListener('close', showAlbumWelcome, { once: true });
-    openSettings();
-  } else {
-    showAlbumWelcome();
+  } else if (!choice && !readStored('sessionStorage', bannerClosedKey)) {
+    // Primera visita: solo el aviso de cookies, como banda inferior que no
+    // bloquea el hero. La bienvenida del álbum espera a la siguiente visita,
+    // para no encadenar dos interrupciones nada más entrar.
+    openCookieBanner();
+  } else if (choice) {
+    // Con la elección ya guardada, la bienvenida aparece una vez por pestaña,
+    // tras un instante para que el hero se vea primero.
+    window.setTimeout(showAlbumWelcome, 700);
   }
 }
 
