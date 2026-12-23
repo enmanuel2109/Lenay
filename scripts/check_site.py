@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = 'https://lenay-music.com/'
-PAGES = ('index.html', *(f'{folder}/index.html' for folder in ('boluda', 'cuarto', 'decora', 'juego', 'postales', 'privacidad')))
+PAGES = ('index.html', *(f'{folder}/index.html' for folder in ('boluda', 'cuarto', 'decora', 'juego', 'postales', 'privacidad', 'cookies', 'aviso-legal')))
 CSS_URL = re.compile(r'''url\(\s*["']?([^\s"')]+)["']?\s*\)''')
 JS_URL = re.compile(r'''(?:\bimport\s*(?:\(\s*)?|\bfrom\s+|\bnew URL\(\s*)["'](\.{1,2}/[^"'\n]+)["']''')
 
