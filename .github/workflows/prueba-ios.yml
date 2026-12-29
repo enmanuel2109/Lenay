@@ -1,0 +1,38 @@
+name: Prueba en iPhone
+
+on:
+  push:
+    branches: [codex/primer-sitio-lenay]
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - scripts/prueba_ios.py
+      - .github/workflows/prueba-ios.yml
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrancar un iPhone
+        run: |
+          nombre=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67][^(]*' | sed 's/ *$//' | sort -r | head -1)
+          echo "DISPOSITIVO=$nombre" >> "$GITHUB_ENV"
+          xcrun simctl boot "$nombre"
+          xcrun simctl bootstatus "$nombre" -b
+          sudo safaridriver --enable
+      - name: Probar la web en Safari
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet selenium
+          /tmp/venv/bin/python scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-iphone
+          path: resultado-ios
