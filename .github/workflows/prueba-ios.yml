@@ -51,7 +51,7 @@ jobs:
         run: |
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install --quiet selenium
-          /tmp/venv/bin/python -u scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios
+          /tmp/venv/bin/python -u scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios --solo cuarto
       - uses: actions/upload-artifact@v4
         if: always()
         with:

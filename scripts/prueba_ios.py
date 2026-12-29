@@ -8,6 +8,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import subprocess
 import threading
 import time
@@ -44,6 +45,10 @@ class Handler(SimpleHTTPRequestHandler):
     """Sirve el sitio y, solo en la prueba, deja la escena del juego a la vista del jugador automático."""
 
     def do_GET(self):
+        requested = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
+        if requested:
+            self.send_part(Path(self.translate_path(self.path)), requested)
+            return
         if self.path.split('?')[0] != '/juego/escena.js':
             super().do_GET()
             return
@@ -54,6 +59,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def send_part(self, path, requested):
+        """Safari exige respuestas parciales para reproducir vídeo, como las que da GitHub Pages."""
+        if not path.is_file():
+            self.send_error(404)
+            return
+        data = path.read_bytes()
+        start = int(requested[1])
+        end = min(int(requested[2] or len(data) - 1), len(data) - 1)
+        if start > end:
+            self.send_error(416)
+            return
+        self.send_response(206)
+        self.send_header('Content-Type', self.guess_type(str(path)))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', f'bytes {start}-{end}/{len(data)}')
+        self.send_header('Content-Length', str(end - start + 1))
+        self.end_headers()
+        try:
+            self.wfile.write(data[start:end + 1])
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # El navegador corta la descarga cuando ya tiene lo que necesita.
 
     def log_message(self, *_):
         pass
@@ -194,18 +221,22 @@ class Prueba:
         return {'niveles': 5, 'estrellas': saved, 'sonido activado': sound}
 
     def room(self):
+        self.open('')
         self.js("localStorage.setItem('lenay.copito.cintas',arguments[0])", json.dumps(dict.fromkeys(TAPES, 3)))
         self.open('cuarto/')
         self.js("document.getElementById('hint-dialog').close()")
         videos = {}
         for name in ('saturno', 'boluda', 'planeta'):
             self.click(f'.room-object[data-secret={name}]')
-            self.wait("const v=document.getElementById('secret-video');return v.readyState>=1&&!v.error&&v.currentSrc")
+            print('Vídeo', name, flush=True)
+            self.wait("const v=document.getElementById('secret-video');return v.readyState>=1&&!v.error&&v.currentSrc", 60)
             # El clic simulado no cuenta como gesto: en silencio, iOS sí deja reproducir.
             self.js("const v=document.getElementById('secret-video');v.muted=true;v.play()")
             videos[name] = self.wait("return document.getElementById('secret-video').currentTime>.3&&document.getElementById('secret-video').duration")
             self.shot(f'cuarto-{name}')
             self.js("document.getElementById('secret-dialog').close()")
+            # El reproductor se vacía al cerrar; una persona nunca abre el siguiente en el mismo instante.
+            self.wait("return !document.getElementById('secret-video').hasAttribute('src')")
         return videos
 
 
@@ -227,6 +258,7 @@ def main():
     parser.add_argument('--salida', type=Path, default=ROOT / 'resultado-ios')
     parser.add_argument('--chrome', help='Ruta de chromedriver, para validar la prueba sin un Mac')
     parser.add_argument('--binario')
+    parser.add_argument('--solo', help='Nombre de una única prueba')
     args = parser.parse_args()
     args.salida.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT))
@@ -251,7 +283,8 @@ def main():
               driver.capabilities.get('platformName'), driver.capabilities.get('safari:platformVersion', ''))
         for name, action in (('páginas', test.pages), ('cookies', test.cookies), ('postales', test.postcard),
                              ('decora', test.decorate), ('chat', test.chat), ('juego', test.game), ('cuarto', test.room)):
-            test.step(name, action)
+            if args.solo in (None, name):
+                test.step(name, action)
         (args.salida / 'resultado.json').write_text(json.dumps(test.results, ensure_ascii=False, indent=2), encoding='utf-8')
     finally:
         driver.quit()
