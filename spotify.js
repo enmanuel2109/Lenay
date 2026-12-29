@@ -11,6 +11,7 @@ const slots = [...document.querySelectorAll('[data-spotify-src]')];
 const status = document.getElementById('cookie-status');
 const mainView = dialog.querySelector('.cookie-main');
 const prefsView = dialog.querySelector('.cookie-prefs');
+const dialogTitle = dialog.querySelector('h2');
 const spotifyToggle = dialog.querySelector('#cookie-spotify');
 
 function readChoice() {
@@ -61,7 +62,7 @@ function openSettings() {
   showView(true);
   if (dialog.open) dialog.close();
   dialog.showModal();
-  dialog.querySelector('h2')?.focus();
+  dialogTitle.focus();
 }
 
 function openCookieBanner() {
@@ -73,9 +74,15 @@ for (const button of dialog.querySelectorAll('[data-cookie-choice]')) {
   button.addEventListener('click', () => saveChoice(button.dataset.cookieChoice));
 }
 for (const button of dialog.querySelectorAll('[data-cookie-manage]')) {
-  button.addEventListener('click', () => showView(true));
+  button.addEventListener('click', () => {
+    showView(true);
+    dialogTitle.focus();
+  });
 }
-dialog.querySelector('[data-cookie-back]').addEventListener('click', () => showView(false));
+dialog.querySelector('[data-cookie-back]').addEventListener('click', () => {
+  showView(false);
+  dialogTitle.focus();
+});
 dialog.querySelector('[data-cookie-save]').addEventListener('click', () => {
   saveChoice(spotifyToggle.checked ? 'allow' : 'deny');
 });

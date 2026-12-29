@@ -480,6 +480,10 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   box-shadow: 0 .8rem 2.2rem #3c194d40, 0 0 1.6rem #f0b2e355;
   animation: cookie-arrive .45s ease-out;
 }
+/* En pantallas anchas deja libres los botones de la portada. */
+@media (min-width: 60rem) {
+  .cookie-dialog:not(:modal) { width: 28rem; margin-right: 1.25rem; }
+}
 @keyframes cookie-arrive {
   from { opacity: 0; transform: translateY(1rem); }
 }
@@ -487,20 +491,20 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .cookie-dialog:not(:modal) { animation: none; }
 }
 .cookie-dialog h2 {
-  margin: 0 0 .45rem;
+  margin: 0;
   color: var(--heading-berry);
   font: 680 var(--title-card)/1.15 var(--display);
 }
 .cookie-dialog h2:focus { outline: none; }
-.cookie-dialog p { margin: 0 0 .8rem; font-size: var(--subtitle-size); line-height: 1.55; }
+.cookie-dialog p { margin: 0 0 .8rem; font-size: var(--label-size); line-height: 1.45; }
+#cookie-description a { color: var(--heading-lilac); font-weight: 650; }
 .cookie-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: .55rem;
+  margin-bottom: .35rem;
 }
-.cookie-head img { width: 5.6rem; height: auto; }
 .cookie-close {
   width: 2.75rem;
   height: 2.75rem;
@@ -519,7 +523,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .cookie-manage {
   display: block;
   min-height: 2.75rem;
-  margin: 0 auto .35rem;
+  margin: .2rem auto -.45rem;
   padding: 0 .5rem;
   border: 0;
   background: none;
@@ -528,8 +532,11 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   text-decoration: underline;
   cursor: pointer;
 }
-.cookie-actions { display: grid; gap: .55rem; }
-.cookie-actions .button { min-height: 3rem; font-size: var(--label-size); }
+.cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.cookie-actions .button { min-height: 2.85rem; font-size: var(--label-size); }
+/* Aceptar y rechazar pesan lo mismo a la vista. */
+.cookie-actions [data-cookie-choice] { border-color: #dba6d3; background: #fbdcef; color: #6b2a5b; }
+.cookie-actions [data-cookie-choice]:hover { background: #f7cbe6; }
 .cookie-prefs-button { border-color: #e3b5d7; background: #fff9fd; color: #6b2a5b; }
 .cookie-prefs-button:hover { background: #fce0f1; }
 .cookie-service {
@@ -595,11 +602,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   font-weight: 650;
   text-decoration: underline;
 }
-.cookie-dialog:has(.cookie-prefs:not([hidden])) :is(#cookie-description, .cookie-manage) { display: none; }
-@media (max-width: 29rem) {
-  .cookie-dialog p { font-size: .95rem; line-height: 1.45; }
-  .cookie-actions .button { min-height: 2.85rem; }
-}
 .cookie-status {
   position: absolute;
   width: 1px;
@@ -608,9 +610,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   clip-path: inset(50%);
   overflow: hidden;
   white-space: nowrap;
-}
-@media (max-width: 29rem) {
-  .cookie-actions { grid-template-columns: 1fr; }
 }
 
 .experience-heading p { font-style: italic; }

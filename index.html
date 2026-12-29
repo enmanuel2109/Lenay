@@ -22,9 +22,9 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=29fa11a90f1e">
-  <link rel="stylesheet" href="once-once.css?v=938b29588288">
+  <link rel="stylesheet" href="once-once.css?v=7fb0fb2345dd">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
-  <script type="module" src="spotify.js?v=6ddd6ec2a255"></script>
+  <script type="module" src="spotify.js?v=0666badc4e33"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -623,18 +623,16 @@
 
   <dialog class="cookie-dialog" id="preferencias-cookies" aria-labelledby="cookie-title" aria-describedby="cookie-description">
     <div class="cookie-head">
-      <img src="assets/once-once/lenay.webp" alt="Lenay" width="120" height="40" decoding="async">
+      <h2 id="cookie-title" tabindex="-1" autofocus>Cookies y privacidad</h2>
       <button class="cookie-close" type="button" data-cookie-close aria-label="Cerrar sin aceptar"><span aria-hidden="true">×</span></button>
     </div>
-    <h2 id="cookie-title" tabindex="-1">Cookies y privacidad</h2>
-    <p id="cookie-description">Para que disfrutes de la mejor experiencia, en lenay-music.com utilizamos tecnologías como el almacenamiento local y las cookies para guardar información en tu dispositivo, como el progreso del juego de Copito. El consentimiento de estas tecnologías nos permitirá además cargar los reproductores de Spotify, que podrán usar sus propias cookies. No consentir o retirar el consentimiento puede afectar a ciertas características, como escuchar el álbum sin salir de la web. No utilizamos cookies de publicidad ni de seguimiento.</p>
-    <button class="cookie-manage" type="button" data-cookie-manage>Gestionar los servicios</button>
     <div class="cookie-main">
+      <p id="cookie-description">Guardamos en tu dispositivo lo necesario para que la web funcione, como tu partida de Copito. Si lo permites, también cargamos los reproductores de Spotify, que pueden usar sus propias cookies. Sin publicidad ni seguimiento. <a href="cookies/">Política de cookies</a></p>
       <div class="cookie-actions">
-        <button class="button button-pink" type="button" data-cookie-choice="allow">Permitir</button>
-        <button class="button button-spotify" type="button" data-cookie-choice="deny">Denegar</button>
-        <button class="button cookie-prefs-button" type="button" data-cookie-manage>Ver preferencias</button>
+        <button class="button" type="button" data-cookie-choice="deny">Denegar</button>
+        <button class="button" type="button" data-cookie-choice="allow">Permitir</button>
       </div>
+      <button class="cookie-manage" type="button" data-cookie-manage>Ver preferencias</button>
     </div>
     <div class="cookie-prefs" hidden>
       <div class="cookie-service">
@@ -661,12 +659,12 @@
         <button class="button button-pink" type="button" data-cookie-save>Guardar preferencias</button>
         <button class="button cookie-prefs-button" type="button" data-cookie-back>Volver</button>
       </div>
+      <nav class="cookie-links" aria-label="Información legal">
+        <a href="cookies/">Política de cookies</a>
+        <a href="privacidad/">Privacidad</a>
+        <a href="aviso-legal/">Aviso legal</a>
+      </nav>
     </div>
-    <nav class="cookie-links" aria-label="Información legal">
-      <a href="cookies/">Política de cookies</a>
-      <a href="privacidad/">Privacidad</a>
-      <a href="aviso-legal/">Aviso legal</a>
-    </nav>
   </dialog>
   <p class="cookie-status" id="cookie-status" role="status"></p>
 
