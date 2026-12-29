@@ -13,6 +13,7 @@ import time
 import traceback
 
 from selenium import webdriver
+from selenium.common.exceptions import SessionNotCreatedException
 from selenium.webdriver.common.by import By
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -198,6 +199,18 @@ class Prueba:
         return videos
 
 
+def open_safari(options, attempts=4):
+    """El primer arranque de Safari en el simulador puede superar el límite de safaridriver."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return webdriver.Safari(options=options)
+        except SessionNotCreatedException as error:
+            print(f'Intento {attempt} de {attempts}: {error.msg}', flush=True)
+            if attempt == attempts:
+                raise
+            time.sleep(15)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dispositivo', default='iPhone 17')
@@ -221,7 +234,7 @@ def main():
         options.set_capability('safari:useSimulator', True)
         options.set_capability('safari:deviceType', 'iPhone')
         options.set_capability('safari:deviceName', args.dispositivo)
-        driver = webdriver.Safari(options=options)
+        driver = open_safari(options)
     try:
         test = Prueba(driver, f'http://127.0.0.1:{server.server_port}/', args.salida)
         print(driver.capabilities.get('browserName'), driver.capabilities.get('browserVersion'),
