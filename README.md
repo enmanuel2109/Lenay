@@ -27,14 +27,15 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [styles.css](styles.css) | Tipografía, navegación, botones y componentes compartidos |
 | [once-once.css](once-once.css) | Identidad visual de 11:11, portada y jerarquía tipográfica |
 | [experiencias.css](experiencias.css) | Estilos comunes de las cinco experiencias, con estilos propios en sus carpetas |
-| [album.js](album.js), [gifs.js](gifs.js) y [spotify.js](spotify.js) | Ventana de bienvenida, controles de la galería y preferencias de los reproductores |
+| [album.js](album.js), [gifs.js](gifs.js) y [spotify.js](spotify.js) | Ventana de bienvenida, controles de la galería, aviso de cookies y carga de los reproductores |
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
 | [cuarto/](cuarto/) | Habitación de Copito con tres vídeos ocultos que se desbloquean al completar el juego |
 | [boluda/](boluda/) | Chat ficticio con Boluda, respuestas al azar y reacciones |
 | [juego/](juego/) | Plataformas en Phaser y cinco cintas que desbloquean el cuarto |
 | [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y almacenamiento del progreso |
-| [privacidad/](privacidad/) y [404.html](404.html) | Privacidad y página de error |
+| [privacidad/](privacidad/), [cookies/](cookies/) y [aviso-legal/](aviso-legal/) | Páginas legales |
+| [404.html](404.html) | Página de error |
 | [sitemap.xml](sitemap.xml) | URLs canónicas de las páginas |
 | [assets/](assets/) | Imágenes, fuentes con sus licencias y versiones para preparar los stickers |
 | [scripts/check_site.py](scripts/check_site.py) | Valida el mapa del sitio, referencias HTML, módulos, estilos, integridad y versiones de recursos |

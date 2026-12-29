@@ -10,6 +10,10 @@ Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea 
 | Sticker de Boluda | No estás invitada.MP4 | [Boluda](https://giphy.com/stickers/lenaychantelle-1111-boludo-boluda-s6NaqREPpsoWeBpy6R) |
 | Lámpara planeta | Meet me at arrivals Planet.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
 
+## Alcance del bloqueo
+
+El cuarto es una recompensa del juego y su bloqueo vive en el navegador. GitHub Pages sirve archivos estáticos, así que los vídeos de `cuarto/media/` se pueden abrir con su dirección directa. Publica aquí solo material que pueda verse sin jugar. Para un estreno o un contenido reservado haría falta un alojamiento con control de acceso.
+
 ## Mantenimiento
 
 - `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor encaja el vídeo completo dentro del espacio que deja la barra de controles, también en móvil horizontal, y libera el archivo al cerrar la pista.

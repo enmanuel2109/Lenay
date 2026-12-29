@@ -19,7 +19,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#inicio` | Logo rosa de Lenay, retrato, televisor de 11:11 y accesos al álbum y a las postales |
 | `#escuchar` | Seis plataformas para escuchar 11:11, también disponibles en el aviso de bienvenida |
 | `#experiencias` | Postales, editor de fotos, chat, juego y cuarto |
-| `#musica` | Álbum 11:11 y playlist This Is Lenay incrustados en Spotify, visibles al llegar a la sección |
+| `#musica` | Álbum 11:11 y playlist This Is Lenay. Muestra las canciones con enlaces a Spotify y carga los reproductores si se aceptan las cookies opcionales |
 | `#videos` | Tarjetas de «no estás invitada», «miami» y «heavy» que abren YouTube |
 | `#stickers` | Boludino, Disco Concha y De fiesta, con un botón que abre el pack de Sticker.ly |
 | `#gifs` | Dieciocho animaciones de 11:11 con controles de reproducción y pausa |
@@ -29,11 +29,13 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cinco cintas recuperadas abren la habitación de Copito |
 | `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
 | `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
-| Pie de página | Los dos canales de YouTube y los perfiles principales de Instagram, TikTok y GIPHY |
+| `/privacidad/`, `/cookies/` y `/aviso-legal/` | Páginas legales, enlazadas desde el pie y desde las preferencias de cookies |
+| Pie de página | Los dos canales de YouTube, los perfiles principales de Instagram, TikTok y GIPHY, las páginas legales y «Configurar cookies» |
 
 ## Accesos de la portada
 
-- El selector de plataformas está al inicio, antes de «Experiencias». El aviso de entrada muestra los mismos enlaces en la primera visita de cada pestaña y se cierra con la X.
+- El selector de plataformas está al inicio, antes de «Experiencias». En la primera visita aparece solo el aviso de cookies. Cuando ya hay una elección guardada, la ventana de bienvenida muestra los mismos enlaces una vez por pestaña y se cierra con la X.
+- El aviso de cookies ofrece «Denegar» y «Permitir» con el mismo peso visual. «Ver preferencias» abre el detalle por servicio. El texto debe seguir siendo breve para no tapar la portada en móvil. La lógica está en `spotify.js`.
 - Las experiencias aparecen en orden de postales, editor, chat, juego y cuarto. Cada página tiene un botón «Volver a Lenay» en la cabecera.
 - Después de las experiencias aparecen el álbum y la playlist, los videoclips, los stickers, los GIFs y la tienda. La galería muestra doce animaciones al inicio y seis al abrir «Ver más».
 
@@ -138,7 +140,7 @@ Los archivos originales proceden de la carpeta de GIFs de Lenay. Los trece GIFs 
 | `Iguana2.gif` | `iguana-dibujo` | Ver más |
 | `Mango.gif` | `mango` | Ver más |
 
-La sección «Stickers de Lenay» añadió «Deseo en las nubes», «Copito bajo la luna», «Guitarra», «Lenay se asoma» y «Lenay de neón». Están en la galería y en los dos editores. Sus cinco GIFs se pueden descargar desde la galería.
+La sección «Stickers de Lenay» añadió «Deseo en las nubes», «Copito bajo la luna», «Guitarra», «Lenay se asoma» y «Lenay de neón». Están en la galería y en los dos editores. Con ellos la colección suma dieciocho animaciones. La galería ya no ofrece descargas.
 
 La palmera de la galería viene de la carpeta de 11:11. El patrón de fondo viene del GIF de la tienda. La concha de la galería y la imagen del sticker también tienen orígenes distintos.
 
@@ -146,8 +148,8 @@ La palmera de la galería viene de la carpeta de 11:11. El patrón de fondo vien
 
 - [Inter](https://fonts.google.com/specimen/Inter) se guarda en `assets/inter.woff2` con su [licencia OFL](../assets/OFL-Inter.txt).
 - [Fraunces](https://fonts.google.com/specimen/Fraunces) se guarda en `assets/fraunces.woff2` con su [licencia OFL](../assets/OFL-Fraunces.txt).
-- El reproductor de Spotify usa un iframe con carga diferida y enlace directo a la misma playlist. [Documentación de Spotify Embeds](https://developer.spotify.com/documentation/embeds)
-- GitHub Pages sirve la raíz de la rama publicada. Las rutas de recursos son relativas para que funcionen bajo `/Lenay/` y en la vista local. [Configuración de GitHub Pages por rama](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+- Los reproductores de Spotify son iframes con carga diferida que `spotify.js` crea tras el consentimiento. Sin él, la página no contacta con Spotify. [Documentación de Spotify Embeds](https://developer.spotify.com/documentation/embeds)
+- GitHub Pages sirve la raíz de la rama publicada. Las rutas de recursos son relativas para que funcionen en `lenay-music.com` y en la vista local. [Configuración de GitHub Pages por rama](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## Decisiones de las revisiones
 
