@@ -8,6 +8,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import subprocess
 import threading
 import time
 import traceback
@@ -59,8 +60,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 class Prueba:
-    def __init__(self, driver, base, output):
-        self.d, self.base, self.output, self.results = driver, base, output, []
+    def __init__(self, driver, base, output, simulator):
+        self.d, self.base, self.output, self.simulator, self.results = driver, base, output, simulator, []
 
     def js(self, code, *args):
         return self.d.execute_script(code, *args)
@@ -86,7 +87,15 @@ class Prueba:
         raise AssertionError(f'Sin respuesta en {timeout} s: {code}')
 
     def shot(self, name):
-        self.d.save_screenshot(str(self.output / f'{name}.png'))
+        path = str(self.output / f'{name}.png')
+        if self.simulator:
+            # La captura de safaridriver puede bloquear la sesión; la del simulador es independiente.
+            try:
+                subprocess.run(['xcrun', 'simctl', 'io', 'booted', 'screenshot', path], timeout=90, check=False, capture_output=True)
+            except subprocess.TimeoutExpired:
+                print(f'Captura omitida: {name}', flush=True)
+        else:
+            self.d.save_screenshot(path)
 
     def step(self, name, action):
         try:
@@ -105,12 +114,13 @@ class Prueba:
         wide = []
         for path in PAGES:
             self.open(path)
+            print('Página', path or 'portada', flush=True)
             self.shot('pagina-' + (path.strip('/').replace('.', '-') or 'portada'))
             extra = self.js('return document.documentElement.scrollWidth-innerWidth')
             broken = self.js("return [...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)")
             if extra > 0 or broken:
                 wide.append((path, extra, broken))
-        assert not wide, wide
+        assert not wide, f'Desbordes o imágenes rotas: {wide}'
         return f'{len(PAGES)} páginas sin desbordes ni imágenes rotas'
 
     def cookies(self):
@@ -236,7 +246,7 @@ def main():
         options.set_capability('safari:deviceName', args.dispositivo)
         driver = open_safari(options)
     try:
-        test = Prueba(driver, f'http://127.0.0.1:{server.server_port}/', args.salida)
+        test = Prueba(driver, f'http://127.0.0.1:{server.server_port}/', args.salida, not args.chrome)
         print(driver.capabilities.get('browserName'), driver.capabilities.get('browserVersion'),
               driver.capabilities.get('platformName'), driver.capabilities.get('safari:platformVersion', ''))
         for name, action in (('páginas', test.pages), ('cookies', test.cookies), ('postales', test.postcard),

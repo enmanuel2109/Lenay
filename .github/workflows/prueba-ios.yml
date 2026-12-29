@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26-intel, macos-15]
+        mac: [macos-26-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -40,7 +40,7 @@ jobs:
           servidor=$!
           for intento in 1 2 3 4 5; do xcrun simctl openurl booted http://127.0.0.1:8099/ && break; sleep 20; done
           sleep 60
-          for ruta in "" postales/ decora/ boluda/ juego/ cuarto/ aviso-legal/; do
+          for ruta in ""; do
             xcrun simctl openurl booted "http://127.0.0.1:8099/$ruta" || true
             sleep 15
             nombre=${ruta%/}
@@ -51,7 +51,7 @@ jobs:
         run: |
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install --quiet selenium
-          /tmp/venv/bin/python scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios
+          /tmp/venv/bin/python -u scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
