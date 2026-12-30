@@ -28,7 +28,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/boluda/` | Chat ficticio con respuestas de Boluda y reacciones |
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las cinco cintas recuperadas abren la habitación de Copito |
 | `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
-| `#tienda` | Foto del pack No estás invitada y enlace a la tienda oficial |
+| `#tienda` | Camiseta 11:11, sudadera Yay, póster 11:11 y stickers Yay, cada uno con enlace a su ficha, y acceso a toda la tienda |
 | `/privacidad/`, `/cookies/` y `/aviso-legal/` | Páginas legales, enlazadas desde el pie y desde las preferencias de cookies |
 | Pie de página | Los dos canales de YouTube, los perfiles principales de Instagram, TikTok y GIPHY, las páginas legales y «Configurar cookies» |
 
@@ -110,7 +110,8 @@ La [tienda oficial](https://lenay.shop/) aportó el logo, el arte y los producto
 | --- | --- |
 | `assets/logo.webp` | Logo transparente de Lenay para la cabecera, la portada y el pie. [PNG original](https://lenay.shop/cdn/shop/files/logo.png?v=1754761172) |
 | `assets/pink-palmeras.webp` | Foto de 800 × 800 para la portada y la vista previa al compartir. [Póster Pink Palmeras](https://lenay.shop/products/poster-pink-palmeras), [PNG original](https://lenay.shop/cdn/shop/files/1752426773_1.png?v=1754783238) |
-| `assets/pack.webp` | Foto de 650 × 650 para la tarjeta de la tienda. [Pack No estás invitada](https://lenay.shop/products/pack-no-estas-invitada), [JPG original](https://lenay.shop/cdn/shop/files/pack.jpg?v=1755906498) |
+| `assets/tienda/*.webp` | Fotos de la [camiseta 11:11](https://lenay.shop/products/11-11-t-shirt), la [sudadera Yay](https://lenay.shop/products/yay-a-hoodie), el [póster 11:11](https://lenay.shop/products/11-11-poster) y los [stickers Yay](https://lenay.shop/products/yay-stickers), tomadas de la tienda el 30 de diciembre de 2026. La portada no muestra precios para que no queden desfasados |
+| `assets/pack.webp` | Sin uso. El pack ya no está en la tienda. Foto de 650 × 650 de la tarjeta anterior. [Pack No estás invitada](https://lenay.shop/products/pack-no-estas-invitada), [JPG original](https://lenay.shop/cdn/shop/files/pack.jpg?v=1755906498) |
 | `assets/palmera-fondo.png` | Patrón PNG de 266 × 266 de la palmera oficial, aplicado de forma repetida con opacidad de 0,28. [GIF original](https://cdn.shopify.com/s/files/1/0968/5395/0832/files/palm_giphy.gif?v=1754778895) |
 | `assets/palmera.webp` | Variante estática tintada que se conserva de la primera versión del fondo. [Mismo recurso original](https://cdn.shopify.com/s/files/1/0968/5395/0832/files/palm_giphy.gif?v=1754778895) |
 | `assets/stickers/boludino.webp` y `assets/stickers/fiesta.webp` | Recortes de Boludino y De fiesta, a 320 × 320. [Hoja de stickers](https://lenay.shop/products/stickers-no-estas-invitada-1), [foto original](https://lenay.shop/cdn/shop/files/kiss-cut-sticker-sheet-white-front-68a8e70f9b1a3.jpg?v=1755899675), [Boludino holográfico](https://lenay.shop/products/sticker-holografico-boludino) |
