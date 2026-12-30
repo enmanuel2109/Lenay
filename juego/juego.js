@@ -71,6 +71,11 @@ let closeUp = false;
 let target; // Milisegundos de la marca que se intenta superar.
 
 function sceneWidth() {
+  // Con el móvil tumbado, la escena toma la forma del hueco entre los dos mandos.
+  if (sideControls.matches && screen.clientWidth) {
+    const room = expanded ? screen.clientHeight : innerHeight - 16;
+    return Math.round(Math.min(1480, Math.max(960, baseHeight * screen.clientWidth / Math.max(1, room))));
+  }
   if (expanded && shortLandscape.matches) return 1170;
   if (narrow.matches) return 580;
   return fitsWindow() ? fittedWidth(closeUp) : 960;
@@ -104,6 +109,9 @@ function approach() {
 
 // A pantalla completa, el juego crece en vertical hasta llenar el hueco disponible.
 function sceneHeight(width) {
+  if (expanded && sideControls.matches && screen.clientWidth) {
+    return Math.round(Math.min(1100, Math.max(baseHeight, width * screen.clientHeight / screen.clientWidth)));
+  }
   if (!expanded || shortLandscape.matches || !stage.clientWidth) return baseHeight;
   const available = stage.clientHeight - touchControls.offsetHeight;
   return Math.round(Math.min(1100, Math.max(baseHeight, width * available / stage.clientWidth)));
@@ -549,6 +557,7 @@ sideControls.addEventListener('change', resizeGame);
 window.addEventListener('resize', resizeGame);
 const resizes = new ResizeObserver(resizeGame);
 resizes.observe(stage);
+resizes.observe(screen);
 resizes.observe(cabinet.previousElementSibling);
 soundButton.addEventListener('click', async event => {
   soundButton.disabled = true;
