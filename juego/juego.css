@@ -570,3 +570,9 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
   .game-hud .game-lives { --heart-size: .85rem; }
   .game-shift { --shift-clearance: 3.4rem; }
 }
+/* Portátiles pequeños: un título más bajo deja que el juego quepa entero. */
+@media (min-width: 42rem) and (max-height: 40rem) {
+  .copito-page.atelier-page .copito-main { padding-block-start: .45rem; }
+  .copito-page .atelier-heading { margin-block-end: .45rem; padding-block: .15rem; }
+  .copito-page .atelier-heading .atelier-sticker { width: 5rem; height: auto; }
+}

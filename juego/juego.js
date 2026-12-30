@@ -30,6 +30,7 @@ const audio = createSound(() => message('No se pudo cargar la música de Copito.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 680px)');
 const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
+const sideControls = matchMedia('(orientation: landscape) and (max-height: 530px) and (any-pointer: coarse)');
 const outsideCabinet = [
   ...[...cabinet.parentElement.children].filter(element => element !== cabinet),
   ...[...document.body.children].filter(element => element !== cabinet.parentElement),
@@ -58,10 +59,38 @@ let expanded = false;
 let displayedLives = hearts.length;
 let lossAnimation;
 let confirmFrom = 0;
+let closeUp = false;
 
 function sceneWidth() {
   if (expanded && shortLandscape.matches) return 1170;
-  return narrow.matches ? 580 : 960;
+  if (narrow.matches) return 580;
+  return fitsWindow() ? fittedWidth(closeUp) : 960;
+}
+
+function fitsWindow() {
+  return !expanded && !narrow.matches && !sideControls.matches;
+}
+
+// En ventanas bajas, el juego cabe entero enseñando más ciudad a los lados.
+// De cerca solo descuenta su barra; antes de empezar, también la cabecera y el título.
+function fittedWidth(near) {
+  const top = stage.getBoundingClientRect().top - (near ? cabinet.getBoundingClientRect().top : -scrollY);
+  const room = Math.max(1, innerHeight - top - touchControls.offsetHeight - 16);
+  return Math.round(Math.min(1480, Math.max(960, baseHeight * stage.clientWidth / room)));
+}
+
+// Al empezar a jugar, se acerca y se coloca con su barra a la vista.
+function approach() {
+  if (!fitsWindow()) {
+    if (!expanded) stage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    return;
+  }
+  if (sceneWidth() > 1060) {
+    closeUp = true;
+    resizeGame();
+  }
+  const { top } = cabinet.getBoundingClientRect();
+  if (top < 0 || stage.getBoundingClientRect().bottom > innerHeight) scrollBy({ top: top - 8, behavior: 'instant' });
 }
 
 // A pantalla completa, el juego crece en vertical hasta llenar el hueco disponible.
@@ -120,6 +149,7 @@ function syncFullscreen() {
   fullscreenButton.setAttribute('aria-label', label);
   fullscreenButton.title = label;
   resizeGame();
+  if (fitsWindow() && ['playing', 'paused', 'finished', 'gameover'].includes(state)) approach();
 }
 
 async function toggleFullscreen() {
@@ -216,7 +246,7 @@ function play() {
   hud.hidden = false;
   updateControls();
   screen.focus({ preventScroll: true });
-  if (!expanded) stage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  approach();
   scene.setRunning(true);
   scene.saveRun();
   audio.ambience(true);
@@ -265,7 +295,8 @@ function finish(score) {
 }
 
 function showCabinet() {
-  if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  if (closeUp) approach();
+  else if (!expanded) cabinet.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
 function openChapter(position, { startNow = false, restart = false } = {}) {
@@ -417,7 +448,11 @@ fullscreenButton.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', syncFullscreen);
 narrow.addEventListener('change', resizeGame);
 shortLandscape.addEventListener('change', resizeGame);
-new ResizeObserver(resizeGame).observe(stage);
+sideControls.addEventListener('change', resizeGame);
+window.addEventListener('resize', resizeGame);
+const resizes = new ResizeObserver(resizeGame);
+resizes.observe(stage);
+resizes.observe(cabinet.previousElementSibling);
 soundButton.addEventListener('click', async event => {
   soundButton.disabled = true;
   try {
@@ -537,6 +572,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 renderChapters();
+resizeGame();
 if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
