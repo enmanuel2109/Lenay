@@ -72,9 +72,10 @@ def frame():
     _, cell = cKDTree(points).query(np.stack([xx, yy], -1).reshape(-1, 2))
     cell = cell.reshape(n, n)
     phase = rng.uniform(0, 1, len(points))
-    level = rng.uniform(.5, 1.08, len(points))
+    level = rng.uniform(.84, 1.09, len(points))
     tint = np.array([(1, 1, 1), (1, .8, .95), (.82, .86, 1), (1, .93, .75), (.78, 1, .97)], np.float32)[rng.integers(0, 5, len(points))]
-    stops = np.array([(.86, .09, .56), (1, .36, .74), (.62, .25, .9), (.42, .4, .97), (.95, .3, .8), (.86, .09, .56)], np.float32)
+    # Rosas y lilas pastel de la página: #f3a0d3, #fbbde4, #d5aff3, #bdb8f7 y #f6abdb.
+    stops = np.array([(.953, .627, .827), (.984, .741, .894), (.835, .686, .953), (.741, .722, .969), (.965, .671, .859), (.953, .627, .827)], np.float32)
     turn = (np.arctan2(cy, cx) / TAU + .5) * 5
     low = np.clip(turn.astype(int), 0, 4)
     mix = (turn - low)[..., None]
@@ -96,7 +97,7 @@ def frame():
     for t in np.arange(frames) / frames:
         out = np.zeros((n, n, 4), np.float32)
         glow = np.exp(-np.maximum(sdf, 0) / (unit * .055)) * (sdf > -1)
-        over(out, (.95, .3, .75), glow * .5)
+        over(out, (.965, .66, .87), glow * .55)
         shine = np.maximum(0, np.cos(TAU * (phase + t))) ** 10
         color = base * level[cell][..., None]
         s = np.clip(shine[cell] * 1.15, 0, 1)[..., None]
@@ -110,14 +111,14 @@ def frame():
             box = (slice(max(0, y0 - 6), y0 + 7), slice(max(0, x0 - 6), x0 + 7))
             r = np.hypot(xx[box] - x, yy[box] - y)
             part = out[box]
-            over(part, (.93, .35, .78), .5 * power * np.exp(-(r / (size * 2)) ** 2))
+            over(part, (.95, .6, .85), .55 * power * np.exp(-(r / (size * 2)) ** 2))
             over(part, (1, .97, 1), power * np.exp(-(r / size) ** 2))
             out[box] = part
         for sx, sy, size, p in stars:
             pulse = .5 + .5 * np.cos(TAU * (p + t))
             power = .12 + .95 * pulse ** 2.2
             core, halo = flare((n, n), (n - 1) / 2 + sx * e, (n - 1) / 2 + sy * e, unit * size * (.55 + .45 * pulse), power)
-            over(out, (1, .45, .82), halo * .8)
+            over(out, (.98, .6, .86), halo * .8)
             over(out, (1, 1, 1), core)
         shots.append(image(out))
     shots[0].save(OUT / 'purpurina.webp', save_all=True, append_images=shots[1:], duration=100, loop=0, quality=60, method=6, minimize_size=True)

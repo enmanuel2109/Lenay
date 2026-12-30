@@ -216,7 +216,7 @@
   z-index: 1;
   border-color: transparent;
   border-radius: 18%;
-  background: linear-gradient(155deg, #ffd0ef, #e9b8f3 55%, #c9b0fb);
+  background: linear-gradient(155deg, #fff0fa, #fbdcf3 50%, #e6d6fd);
 }
 .postcard-gif[aria-pressed="true"]::after {
   position: absolute;
