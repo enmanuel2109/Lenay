@@ -1031,7 +1031,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .album-home .header-inner { padding-block-start: .55rem; }
   .album-home .navigation { justify-content: space-between; gap: 0 .45rem; }
   .album-home .navigation a { font-size: .8rem; }
-  .album-home .gif-hint { padding-inline: .6rem; font-size: var(--small-size); letter-spacing: -.01em; }
+  .album-home .gif-hint { padding-inline: .6rem; letter-spacing: -.01em; }
   .album-hero {
     min-height: 0;
     grid-template-columns: 1fr;
@@ -1068,7 +1068,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .video-featured .button { margin-top: .8rem; }
 }
 @media (max-width: 23.25rem) {
-  .album-home .gif-hint { font-size: .75rem; letter-spacing: -.015em; }
+  .album-home .lenay-gifs .gif-hint { font-size: var(--small-size); }
 }
 @media (max-width: 24rem) {
   .album-home .navigation a { font-size: .76rem; }
