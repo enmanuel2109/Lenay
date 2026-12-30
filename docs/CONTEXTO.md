@@ -53,7 +53,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 A las 11:11, por la mañana y por la noche y según el reloj de cada persona, la portada se convierte durante un minuto en un cielo donde pedir un deseo. La idea reúne el [tablero dream pop](https://pin.it/2KiJdXYYy), con su chica que sopla estrellas y su cielo lila, y la portada del álbum, donde Copito mira una estrella fugaz.
 
-El gato de la portada de 11:11 es Copito, el mismo del juego y del cuarto. Los textos lo llaman siempre por su nombre. En «Escucha 11:11», su dibujo cobra vida: una luz recorre la estela dibujada, se encienden las estrellas y Copito mueve la cola; al tocarlo se abre el juego. `scripts/copito_portada.py` genera sus fotogramas (`assets/once-once/copito-lapiz.webp`) deformando el lápiz original, sin dibujar nada nuevo. Con movimiento reducido, el dibujo queda quieto.
+El gato de la portada de 11:11 es Copito, el mismo del juego y del cuarto. Los textos lo llaman siempre por su nombre. En «Escucha 11:11», su dibujo cobra vida: una luz recorre la estela dibujada, se encienden las estrellas y Copito mueve la cola. Va sin texto ni botón, solo con los enlaces a las plataformas, para no repetir la tarjeta del juego. `scripts/copito_portada.py` genera sus fotogramas (`assets/once-once/copito-lapiz.webp`) deformando el lápiz original, sin dibujar nada nuevo. Con movimiento reducido, el dibujo queda quieto.
 
 - El 11:11 se dibuja con brillantina y once estrellas. Cada deseo enciende una. Con once se completa la constelación.
 - El deseo se escribe, se sopla y sus letras se deshacen hasta formar la estrella. El texto no se guarda ni se envía. Solo pasa a Postales, dentro de la misma pestaña, si la persona elige escribirlo en una postal.

@@ -382,8 +382,7 @@ header.site-header { position: relative; z-index: 1; }
   gap: clamp(1rem, 3.5vw, 2.75rem);
 }
 .copito-cover {
-  position: relative;
-  padding: .6rem .6rem .7rem;
+  padding: .6rem;
   margin: 0;
   border-radius: 1rem;
   background: #fffafd;
@@ -455,18 +454,6 @@ header.site-header { position: relative; z-index: 1; }
   0%, 22% { transform: translateX(0); animation-timing-function: steps(15); }
   50%, 100% { transform: translateX(-93.75%); }
 }
-.copito-cover figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  padding: .65rem .15rem 0 .3rem;
-  color: var(--heading-berry);
-  font: 650 1rem/1.2 var(--display);
-}
-.copito-cover figcaption span { text-wrap: balance; }
-.copito-cover .button { flex: none; }
-.copito-cover .button::after { position: absolute; z-index: 2; inset: 0; border-radius: 1rem; content: ""; }
 .listen-panel--cover .listen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .listen-panel--cover .listen-link { min-height: 4.6rem; padding-inline: 1.25rem; }
 @media (min-width: 42.01rem) and (max-width: 56rem) {
