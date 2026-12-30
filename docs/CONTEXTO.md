@@ -20,7 +20,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `#escuchar` | Seis plataformas para escuchar 11:11, también disponibles en el aviso de bienvenida |
 | `#experiencias` | Postales, editor de fotos, chat, juego y cuarto |
 | `#musica` | Álbum 11:11 y playlist This Is Lenay. Muestra las canciones con enlaces a Spotify y carga los reproductores si se aceptan las cookies opcionales |
-| `#videos` | Tarjetas de «no estás invitada», «miami» y «heavy» que abren YouTube |
+| `#videos` | El visualizer de «11:11» destacado y las tarjetas de «no estás invitada», «miami» y «heavy». Todas abren YouTube |
 | `#stickers` | Boludino, Disco Concha y De fiesta, con un botón que abre el pack de Sticker.ly |
 | `#gifs` | Dieciocho animaciones de 11:11 con controles de reproducción y pausa |
 | `/postales/` | Editor de deseos de las 11:11. Miami, Barcelona, GIFs y descarga en PDF |
@@ -84,7 +84,7 @@ En Lenay, las acciones describen su destino con frases breves como «Ver videocl
 | [Lenay Music](https://www.youtube.com/@LenayMusic) | Canal de referencia para títulos, vídeos y miniaturas |
 | [Lenay](https://www.youtube.com/@Lenayiskindofcool) | Canal de contenido y vlogs, enlazado desde el pie |
 | [This Is Lenay](https://open.spotify.com/playlist/37i9dQZF1DZ06evO2OE1yB) | Playlist facilitada por Enmanuel, con [reproductor integrado](https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2OE1yB) y enlace directo |
-| [11:11](https://www.youtube.com/watch?v=9T7vFBToPtA) | Vídeo enlazado junto a la galería. El [enlace de la canción](https://ffm.to/lenay_11) se consultó como referencia |
+| [11:11](https://www.youtube.com/watch?v=9T7vFBToPtA) | Visualizer que encabeza los videoclips. El [enlace de la canción](https://ffm.to/lenay_11) se consultó como referencia |
 | [No estás invitada](https://ffm.to/noestasinvitada) | Enlace de plataformas consultado para el lanzamiento que inspira la portada |
 | [GIPHY de Lenay](https://giphy.com/lenaychantelle) | Referencia de animaciones y enlace público desde la galería y el pie |
 | [Instagram @lenay11](https://www.instagram.com/lenay11/) y [TikTok @lenay](https://www.tiktok.com/@lenay) | Perfiles principales enlazados en el pie |
@@ -96,11 +96,12 @@ También se tuvieron como referencias los perfiles facilitados por Enmanuel sobr
 
 | Archivo local | Vídeo | Miniatura original |
 | --- | --- | --- |
+| `assets/visualizer-1111.webp` | [11:11](https://www.youtube.com/watch?v=9T7vFBToPtA) | [YouTube](https://i.ytimg.com/vi/9T7vFBToPtA/maxresdefault.jpg) |
 | `assets/no-estas-invitada.webp` | [no estás invitada](https://www.youtube.com/watch?v=isovKgY6cks) | [YouTube](https://i.ytimg.com/vi/isovKgY6cks/maxresdefault.jpg) |
 | `assets/miami.webp` | [miami](https://www.youtube.com/watch?v=me9K9opFQrU) | [YouTube](https://i.ytimg.com/vi/me9K9opFQrU/maxresdefault.jpg) |
 | `assets/heavy.webp` | [heavy](https://www.youtube.com/watch?v=zb3QswJ-WQ8) | [YouTube](https://i.ytimg.com/vi/zb3QswJ-WQ8/maxresdefault.jpg) |
 
-Las tarjetas usan miniaturas WebP de 640 × 360 píxeles. La reproducción de esos vídeos se hace en YouTube. Las muestras de los editores usan el retrato con café y la miniatura de «deja vu». [Postales](POSTALES-11-11.md#diseño-y-archivos) · [Decora tu foto](DECORA-1111.md#archivos)
+Las tarjetas usan miniaturas WebP de 640 × 360 píxeles, salvo la destacada, de 960 × 540. La reproducción de esos vídeos se hace en YouTube. Las muestras de los editores usan el retrato con café y la miniatura de «deja vu». [Postales](POSTALES-11-11.md#diseño-y-archivos) · [Decora tu foto](DECORA-1111.md#archivos)
 
 ### Tienda, portada y stickers
 

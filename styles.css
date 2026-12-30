@@ -290,18 +290,6 @@ section[id] { scroll-margin-block-start: 1.6rem; }
   bottom: calc(100% + .5px);
   transform: translateX(-50%);
 }
-.icon-video { width: 1.21rem; height: .88rem; border: 1.5px solid currentColor; border-radius: .18rem; }
-.icon-video::after {
-  position: absolute;
-  content: "";
-  width: .35rem;
-  height: .42rem;
-  left: 50%;
-  top: 50%;
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transform: translate(-36%, -50%);
-}
 .icon-glitter { display: grid; width: auto; height: auto; place-items: center; font: 1.32rem/1 var(--body); }
 
 /* Secciones de la portada */
