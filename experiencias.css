@@ -3,6 +3,8 @@
   --atelier-halo: #b36ba92d;
   --atelier-polish: inset 0 1px 0 #fff, 0 .48rem 1.45rem var(--atelier-halo);
   accent-color: #a13783;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 .atelier-page::before {
   background:
@@ -16,13 +18,6 @@
 .atelier-page :is(.subpage-header, main.wrap) { width: var(--page-width); }
 .atelier-page .subpage-header { max-width: none; }
 .atelier-page .subpage-return { min-height: 2.75rem; font-size: var(--label-size); }
-.atelier-page .site-header .subpage-return,
-.atelier-page .button-pink,
-.atelier-page .button-spotify,
-.atelier-page .button-store {
-  background-image: linear-gradient(180deg, #ffffffad 0%, #fff5 47%, #965cac10 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 .16rem .54rem #88417e20;
-}
 .atelier-page .button:focus-visible { outline-offset: 3px; }
 
 .atelier-heading {
@@ -157,7 +152,7 @@
   padding-block: clamp(.55rem, 1.45dvh, .95rem);
 }
 .atelier-page .boluda-layout { max-width: 52rem; }
-.atelier-page .boluda-visualizer { background-color: #f3daf5; font-size: var(--label-size); }
+.atelier-page .boluda-visualizer { font-size: var(--label-size); }
 .atelier-page .chat-shell { grid-template-columns: minmax(0, 1fr); }
 .atelier-page .chat-topbar {
   background: linear-gradient(116deg, #fff1fbd9 12%, #f2dcfaba 72%, #fddaf2d4),
@@ -169,6 +164,7 @@
 }
 .atelier-page .chat-compose { background: #faeaf8; }
 .atelier-page .chat-bubble { box-shadow: 0 .17rem .45rem #a66a9a23; }
+.atelier-page .chat-send:disabled { border-color: #d9c0e2; color: #6f5480; background: #eee0f6; }
 .atelier-page .chat-send:not(:disabled) {
   color: #fff;
   background: linear-gradient(180deg, #a4478d, #822664);
@@ -187,7 +183,7 @@
   background-image: linear-gradient(180deg, #fff7 0%, #fff2 46%, #a567b321 100%);
   box-shadow: inset 0 1px 0 #fff8, 0 .12rem .35rem #8e4a8f26;
 }
-.atelier-page .room-dialog {
+.atelier-page :is(.room-dialog, .chat-dialog) {
   border-color: #ebbbdf;
   border-radius: 1.2rem;
   background-image: linear-gradient(130deg, #fff6fc, #eee1fa);

@@ -10,7 +10,7 @@
 .room-lock, .room-cabinet {
   border: 1px solid #d5afb9;
   border-radius: 1rem;
-  background: #fffaf7;
+  background: #fff8fe;
   box-shadow: .24rem .28rem 0 #e7cbd3;
 }
 .room-lock {
@@ -90,7 +90,7 @@
   content: "";
   border: 1px solid currentColor;
   border-radius: .2rem;
-  background: radial-gradient(circle at 25% 50%, currentColor 14%, transparent 16%), radial-gradient(circle at 75% 50%, currentColor 14%, transparent 16%), #fff5e8;
+  background: radial-gradient(circle at 25% 50%, currentColor 14%, transparent 16%), radial-gradient(circle at 75% 50%, currentColor 14%, transparent 16%), #fff5fc;
 }
 .lock-copy .lock-progress { font-size: .88rem; font-weight: 650; }
 
@@ -184,7 +184,7 @@
 .room-object--planeta { --sprite: url("media/planeta-pixel.webp"); --x: 79%; --y: 52.25%; --size: 16.2%; --delay: -3.4s; }
 
 .room-dialog {
-  --dialog-paper: #fff5e9;
+  --dialog-paper: #fff5fc;
   width: min(calc(100% - 1.5rem), 48rem);
   max-height: calc(100dvh - 1.5rem);
   margin: auto;
@@ -193,7 +193,7 @@
   border-radius: 1.15rem;
   background: var(--dialog-paper);
   color: var(--ink);
-  box-shadow: .27rem .32rem 0 #7b4667a3, 0 1rem 2.5rem #30172b49;
+  box-shadow: 0 1rem 2.6rem #30172b59;
 }
 .room-dialog[open] { animation: room-reveal .22s ease-out both; }
 .room-dialog::backdrop { background: #372039ba; }
@@ -225,13 +225,14 @@
   border: 1px solid #cfaec1;
   border-radius: 50%;
   color: #70274d;
-  background: #ffeef6;
-  font: 600 1.6rem/1 var(--body);
+  background: linear-gradient(#fff9ff, #f3def7);
+  box-shadow: inset 0 1px #fff, 0 .16rem .45rem #8d569b29;
+  font: 500 1.6rem/1 var(--body);
   cursor: pointer;
 }
-.room-close:hover { background: #ffdbe9; }
+.room-close:hover { background: #f5d5ef; }
 .secret-dialog[data-secret="saturno"] { --dialog-paper: #f4edff; }
-.secret-dialog[data-secret="planeta"] { --dialog-paper: #ecf5ee; }
+.secret-dialog[data-secret="planeta"] { --dialog-paper: #eef0ff; }
 .secret-heading {
   display: flex;
   align-items: center;
@@ -266,7 +267,7 @@
   height: 100%;
   object-fit: contain;
 }
-.video-controls { padding: .42rem clamp(.25rem, 1.1vw, .5rem) .55rem; background: #fff2ec; }
+.video-controls { padding: .42rem clamp(.25rem, 1.1vw, .5rem) .55rem; background: linear-gradient(120deg, #fff0fa, #eee0fb); }
 .video-progress, .video-buttons { display: flex; align-items: center; gap: .34rem; }
 .video-buttons { flex-wrap: wrap; gap: clamp(.19rem, .98vw, .34rem); }
 .video-progress { padding-inline: .21rem; }
@@ -282,7 +283,7 @@
   border: 1px solid #cfaec1;
   border-radius: 50%;
   color: #70274d;
-  background: #fff8f8;
+  background: #fff8fe;
   font: 700 .83rem/1 var(--body);
   cursor: pointer;
 }

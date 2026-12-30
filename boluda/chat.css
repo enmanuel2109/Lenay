@@ -1,7 +1,7 @@
 .boluda-page {
   --chat-rose: #79264b;
   --chat-line: #d7acc0;
-  --chat-cream: #fffaf5;
+  --chat-cream: #fff7fd;
   --chat-received: #ffe2ee;
   --chat-sent: #e8e7fc;
   display: grid;
@@ -37,8 +37,6 @@
 .boluda-intro .boluda-visualizer {
   min-height: 2.75rem;
   padding-inline: clamp(.65rem, 2vw, 1.13rem);
-  border-radius: 2rem;
-  background: #fae3ee;
   white-space: nowrap;
   font-size: clamp(.7rem, 2.6vw, .92rem);
 }
@@ -62,7 +60,7 @@
   padding: .68rem .7rem .62rem;
   border: 1px solid var(--chat-line);
   border-radius: .9rem .9rem 0 0;
-  background: linear-gradient(112deg, #fffaf3 9%, #ffebf3 54%, #f6e5f7);
+  background: linear-gradient(112deg, #fff5fc 9%, #ffebf3 54%, #f6e5f7);
 }
 .chat-clock {
   margin-top: .43rem;
@@ -83,7 +81,7 @@
   border: 1px solid #cb8ca7;
   border-radius: 50%;
   background: #ffecf4;
-  box-shadow: .12rem .19rem 0 #d9acc5;
+  box-shadow: 0 .24rem .6rem #8f4f8c33;
   overflow: hidden;
 }
 .chat-avatar img {
@@ -114,8 +112,9 @@
   padding: .3rem;
   justify-self: end;
   border: 1px solid #dcb4c8;
-  border-radius: .55rem;
-  background: #fff8f8;
+  border-radius: 50%;
+  background: linear-gradient(#fff9ff, #f3def7);
+  box-shadow: inset 0 1px #fff, 0 .16rem .45rem #8d569b29;
   color: var(--chat-rose);
   cursor: pointer;
 }
@@ -130,7 +129,7 @@
   scrollbar-width: thin;
   padding: clamp(.6rem, 2.3vw, 1.05rem);
   border-inline: 1px solid var(--chat-line);
-  background: linear-gradient(125deg, #fff9f0c2, #f8e9f4ae), url("../assets/palmera-fondo.png") center top / 8rem #fff7f5;
+  background: linear-gradient(125deg, #fff5fcc2, #f8e9f4ae), url("../assets/palmera-fondo.png") center top / 8rem #fff7fd;
 }
 .chat-history:focus-visible { outline-offset: -3px; }
 .chat-day {
@@ -140,7 +139,7 @@
   border: 1px solid #dcc5d0;
   border-radius: 1rem;
   color: #674150;
-  background: #fff9f3;
+  background: #fff8fe;
   font: 650 .71rem/1.5 var(--body);
 }
 .chat-messages {
@@ -217,7 +216,7 @@
   padding-inline: .2rem;
   border: 1px solid #d9b7c5;
   border-radius: 1rem;
-  background: #fff8f5;
+  background: #fff8fe;
 }
 .chat-reaction:is(:hover, [aria-expanded="true"]) span, .chat-reaction[data-emoji] span {
   border-color: #ca87a9;
@@ -233,8 +232,8 @@
   margin-bottom: .28rem;
   border: 1px solid #d1a2b9;
   border-radius: .7rem;
-  background: #fffcf8;
-  box-shadow: .12rem .17rem 0 #a15a7a28;
+  background: #fffafe;
+  box-shadow: 0 .3rem .9rem #8f4f8c33;
   animation: bubble-arrive 160ms ease-out both;
 }
 .chat-emoji-picker button {
@@ -302,7 +301,7 @@
   min-width: 2.85rem;
   padding: .35rem .7rem;
   border: 1px solid #76234b;
-  border-radius: 1.2rem;
+  border-radius: 999px;
   color: #fff5f9;
   background: #912954;
   cursor: pointer;
@@ -327,13 +326,12 @@
   border-radius: .7rem;
   background: #fff8f3;
   color: var(--ink);
-  box-shadow: .22rem .28rem 0 #c895af99;
+  box-shadow: 0 1rem 2.6rem #3c194d4d;
 }
 .chat-dialog::backdrop { background: #39182976; }
 .chat-dialog h2 { font-size: 1.85rem; }
 .chat-dialog p { margin-top: .48rem; color: var(--muted); }
 .chat-dialog-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
-.chat-dialog-actions .button:not(.button-pink) { border-color: #d9bdc9; color: #613751; background: #fffdfa; }
 
 @keyframes avatar-glance {
   0%, 15%, 100% { transform: none; }

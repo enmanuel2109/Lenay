@@ -123,8 +123,8 @@
 }
 .postcard-steps li + li { border-inline-start: 1px dashed var(--quick-divider); }
 .postcard-steps li:nth-child(1) { --step-color: var(--pastel-pink); }
-.postcard-steps li:nth-child(2) { --step-color: var(--pastel-peach); }
-.postcard-steps li:nth-child(3) { --step-color: var(--pastel-mint); }
+.postcard-steps li:nth-child(2) { --step-color: var(--pastel-lilac); }
+.postcard-steps li:nth-child(3) { --step-color: var(--pastel-blue); }
 .postcard-steps [aria-current] {
   background: var(--step-color);
   box-shadow: inset 0 -2px var(--ink);
@@ -136,7 +136,7 @@
 .postcard-options { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
 .postcard-options legend { margin-bottom: .35rem; padding: 0; }
 .postcard-options label { position: relative; }
-.postcard-options label:has(:checked) { border-color: currentColor; }
+.postcard-options label:has(:checked) { border-color: #a5237c; background-color: var(--pastel-pink); color: var(--pink-deep); }
 .postcard-options label:has(:focus-visible) { outline: 3px solid #8846a0; outline-offset: 4px; }
 .postcard-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .postcard-photo-actions { display: flex; flex-wrap: wrap; gap: .45rem; }

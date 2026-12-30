@@ -40,6 +40,13 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - Las experiencias aparecen en orden de postales, editor, chat, juego y cuarto. Cada página tiene un botón «Volver a Lenay» en la cabecera.
 - Después de las experiencias aparecen las playlists, los videoclips, los stickers, los GIFs y la tienda. La galería muestra doce animaciones al inicio y seis al abrir «Ver más».
 
+## Estilo compartido
+
+- Hay un solo botón en toda la web, `.button`, lila y con brillo. `.button-pink` marca la acción principal de una tarjeta o página. No hacen falta más variantes.
+- En la portada, cada título de sección lleva como mucho una acción, siempre un `.button` a la derecha y con un texto corto para que quepa en la misma línea en el móvil.
+- Las tarjetas y los paneles usan degradados rosa y lila con sombra suave. El crema queda para dibujos, postales, los relojes del juego y sus botones.
+- Las subpáginas, las páginas legales y la 404 comparten la cabecera y el cielo de `experiencias.css`.
+
 ## Chat con Boluda
 
 En `/boluda/` se puede escribirle a Boluda y reaccionar con emojis. La conversación usa las frases de Enmanuel, el dibujo de Boludino con su lazo rosa y una animación de escritura basada en el video de referencia. [Contexto y archivos del chat](CHAT-CON-BOLUDA.md).
