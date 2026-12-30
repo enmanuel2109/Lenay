@@ -311,16 +311,20 @@ header.site-header { position: relative; z-index: 1; }
   position: absolute;
   width: clamp(.9rem, 3vw, 2.7rem);
   aspect-ratio: 1;
-  filter: drop-shadow(0 0 .5rem #fff4fe) drop-shadow(0 0 .5rem #ec84c4);
   pointer-events: none;
 }
 .album-glint::before {
+  position: absolute;
+  inset: -75%;
   content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #fff9fc;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  background: url("assets/brillos/destello.webp") center / contain no-repeat;
+  animation: glint 3.4s ease-in-out infinite;
+}
+.album-glint:nth-of-type(2n)::before { animation-duration: 4.3s; animation-delay: -1.7s; }
+.album-glint:nth-of-type(3n)::before { animation-duration: 2.7s; animation-delay: -.8s; }
+@keyframes glint { 50% { transform: scale(.55); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .album-glint::before { animation: none; }
 }
 .album-glint--one { top: 17%; right: -1%; }
 .album-glint--two { bottom: 1%; left: 10%; width: clamp(.85rem, 2.2vw, 1.65rem); }

@@ -1,4 +1,4 @@
-import { site } from './historia.js?v=d151a0c121f3';
+import { site } from './historia.js?v=7023ced34acb';
 
 const byId = id => document.getElementById(id);
 const dialog = byId('share-dialog');

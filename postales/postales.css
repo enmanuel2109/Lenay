@@ -193,8 +193,8 @@
 .postcard-palette {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .55rem;
-  margin: .75rem 0 0;
+  gap: .7rem;
+  margin: .85rem 0 0;
 }
 .postcard-gif {
   position: relative;
@@ -210,36 +210,24 @@
   cursor: pointer;
 }
 .postcard-gif:hover { filter: brightness(.97); }
-/* GIF elegido: marco brillante que gira y dos destellos en las esquinas. */
-@property --shine {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 20deg;
-}
+/* GIF elegido: marco de purpurina animada con destellos de luz, como los del
+   tablero dream pop de Lenay. La imagen sobresale un 20 % por cada lado. */
 .postcard-page .postcard-gif[aria-pressed="true"] {
-  border: 3px solid transparent;
-  background:
-    linear-gradient(150deg, #fff8fe, #ffd9f3) padding-box,
-    conic-gradient(from var(--shine), #d12a93, #ffb4e2 12%, #fff 17%, #ffb4e2 22%, #8f45d0 38%, #d9b8ff 50%, #fff 55%, #d9b8ff 60%, #d12a93 76%, #ffd98a 88%, #d12a93) border-box;
-  box-shadow: 0 0 0 1px #b8257f, 0 0 .85rem #e562b5b0;
-  animation: gif-shine 3.6s linear infinite;
+  z-index: 1;
+  border-color: transparent;
+  border-radius: 18%;
+  background: linear-gradient(155deg, #ffd0ef, #e9b8f3 55%, #c9b0fb);
 }
-.postcard-gif[aria-pressed="true"]::before,
 .postcard-gif[aria-pressed="true"]::after {
   position: absolute;
-  z-index: 1;
-  width: 1.35rem;
-  aspect-ratio: 1;
+  inset: calc(-20% - 1.4px);
   content: "";
-  background: url("../assets/iconos/destello.svg") center / contain no-repeat;
-  filter: drop-shadow(0 0 .2rem #ff8bd3);
+  background: url("../assets/brillos/purpurina.webp") center / 100% 100% no-repeat;
   pointer-events: none;
-  animation: gif-twinkle 1.8s ease-in-out infinite;
 }
-.postcard-gif[aria-pressed="true"]::before { top: -.55rem; right: -.5rem; }
-.postcard-gif[aria-pressed="true"]::after { bottom: -.4rem; left: -.4rem; width: .95rem; animation-delay: -.9s; }
-@keyframes gif-shine { to { --shine: 380deg; } }
-@keyframes gif-twinkle { 50% { transform: scale(.72) rotate(18deg); opacity: .75; } }
+/* Cada marco gira distinto para que no brillen todos a la vez igual. */
+.postcard-gif[aria-pressed="true"]:nth-child(3n + 1)::after { transform: rotate(90deg); }
+.postcard-gif[aria-pressed="true"]:nth-child(3n + 2)::after { transform: scaleX(-1); }
 .postcard-gif img { max-height: 4rem; width: 100%; object-fit: contain; }
 .postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: .85rem; }
 .postcard-feedback:empty { display: none; }
@@ -266,5 +254,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .postcard-turn, .postcard-decal { transition: none; animation: none; }
-  .postcard-page .postcard-gif, .postcard-gif::before, .postcard-gif::after { animation: none !important; }
+  .postcard-gif[aria-pressed="true"]::after { background-image: url("../assets/brillos/purpurina-imagen.webp"); }
 }

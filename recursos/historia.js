@@ -5,7 +5,7 @@ export const storyWidth = 1080;
 export const storyHeight = 1920;
 export const site = 'lenay-music.com';
 
-const asset = name => new URL(`../assets/once-once/${name}`, import.meta.url).href;
+const asset = name => new URL(`../assets/${name}`, import.meta.url).href;
 const sans = 'Inter, Arial, sans-serif';
 const script = '"Homemade Apple", cursive';
 const middle = storyWidth / 2;
@@ -13,8 +13,9 @@ let shared;
 
 function loadShared() {
   shared ??= Promise.all([
-    loadImage(asset('cielo-dream-pop.webp')),
-    loadImage(asset('lenay-gel.webp')),
+    loadImage(asset('once-once/cielo-dream-pop.webp')),
+    loadImage(asset('once-once/lenay-gel.webp')),
+    loadImage(asset('brillos/destello.webp')),
     document.fonts.load(`700 38px ${sans}`),
     document.fonts.load(`400 66px ${script}`),
   ]).catch(error => {
@@ -33,16 +34,10 @@ function roundedBox(context, x, y, width, height, radius) {
 
 const sizeOf = image => [image.naturalWidth || image.width, image.naturalHeight || image.height];
 
-function glint(context, x, y, size, opacity = 1) {
-  const points = [[50, 0], [58, 42], [100, 50], [58, 58], [50, 100], [42, 58], [0, 50], [42, 42]];
+function glint(context, light, x, y, size, opacity = 1) {
   context.save();
   context.globalAlpha = opacity;
-  context.fillStyle = '#fffafd';
-  context.shadowColor = '#f08cce';
-  context.shadowBlur = 26;
-  context.beginPath();
-  for (const [left, top] of points) context.lineTo(x + (left / 100 - .5) * size, y + (top / 100 - .5) * size);
-  context.fill();
+  context.drawImage(light, x - size / 2, y - size / 2, size, size);
   context.restore();
 }
 
@@ -100,7 +95,7 @@ function address(context, y) {
 
 // Instagram tapa unos 250 px arriba y 340 px abajo: todo lo importante va en medio.
 export async function paintStory(drawContent) {
-  const [sky, logo] = await loadShared();
+  const [sky, logo, light] = await loadShared();
   const canvas = document.createElement('canvas');
   canvas.width = storyWidth;
   canvas.height = storyHeight;
@@ -110,10 +105,10 @@ export async function paintStory(drawContent) {
   const [skyWidth, skyHeight] = sizeOf(sky);
   const crop = skyHeight * storyWidth / storyHeight;
   context.drawImage(sky, (skyWidth - crop) * .3, 0, crop, skyHeight, 0, 0, storyWidth, storyHeight);
-  const light = context.createRadialGradient(middle, 900, 80, middle, 900, 900);
-  light.addColorStop(0, '#fff4fcb0');
-  light.addColorStop(1, '#fff4fc00');
-  context.fillStyle = light;
+  const mist = context.createRadialGradient(middle, 900, 80, middle, 900, 900);
+  mist.addColorStop(0, '#fff4fcb0');
+  mist.addColorStop(1, '#fff4fc00');
+  context.fillStyle = mist;
   context.fillRect(0, 0, storyWidth, storyHeight);
 
   const [logoWidth, logoHeight] = sizeOf(logo);
@@ -128,11 +123,11 @@ export async function paintStory(drawContent) {
 
   drawContent(context);
   address(context, 1562);
-  glint(context, 126, 420, 74);
-  glint(context, 962, 352, 52, .9);
-  glint(context, 90, 1500, 46, .85);
-  glint(context, 985, 1478, 82);
-  glint(context, 214, 292, 34, .8);
+  const lights = [
+    [126, 420, 250], [962, 352, 190, .95], [214, 262, 120, .9], [842, 196, 105, .85], [60, 640, 100, .8],
+    [1012, 610, 120, .85], [90, 1500, 170, .95], [985, 1478, 270], [300, 1640, 110, .8], [820, 1690, 150, .9], [540, 96, 90, .7],
+  ];
+  for (const spot of lights) glint(context, light, ...spot);
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .92));
   canvas.width = canvas.height = 0;

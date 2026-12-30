@@ -42,20 +42,23 @@
   position: absolute;
   z-index: -1;
   aspect-ratio: 1;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  background: url("assets/brillos/destello.webp") center / contain no-repeat;
   pointer-events: none;
+  animation: glint 3.6s ease-in-out infinite;
 }
 .atelier-heading::after {
-  top: 17%;
-  right: 12%;
-  width: clamp(.9rem, 2.6vw, 2rem);
-  background: #fff7ff;
+  top: -2%;
+  right: 8%;
+  width: clamp(2.6rem, 7vw, 5rem);
 }
 .atelier-heading::before {
-  top: 64%;
-  right: 4.5%;
-  width: clamp(.66rem, 1.75vw, 1.35rem);
-  background: #ffe6fa;
+  bottom: -8%;
+  right: 1%;
+  width: clamp(2.2rem, 5vw, 3.8rem);
+  animation-delay: -1.8s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-heading::before, .atelier-heading::after { animation: none; }
 }
 .atelier-heading h1 {
   margin: 0;
