@@ -5,6 +5,7 @@ import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoPro
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
 const screen = byId('game-screen');
+const stage = byId('game-stage');
 const overlay = byId('overlay');
 const primary = byId('primary');
 const secondary = byId('secondary');
@@ -48,7 +49,7 @@ let index = savedChapter >= 0 ? savedChapter : nextChapter >= 0 ? nextChapter : 
 let state = 'loading';
 let scene;
 let game;
-let gameHeight;
+let baseHeight = 520;
 let autoPlay = false;
 let expanded = false;
 let displayedLives = hearts.length;
@@ -59,10 +60,20 @@ function sceneWidth() {
   return narrow.matches ? 580 : 960;
 }
 
+// A pantalla completa, el juego crece en vertical hasta llenar el hueco disponible.
+function sceneHeight(width) {
+  if (!expanded || shortLandscape.matches || !stage.clientWidth) return baseHeight;
+  const available = stage.clientHeight - touchControls.offsetHeight;
+  return Math.round(Math.min(1100, Math.max(baseHeight, width * available / stage.clientWidth)));
+}
+
 function resizeGame() {
   const width = sceneWidth();
+  const height = sceneHeight(width);
   cabinet.style.setProperty('--game-width', width);
-  if (game && game.scale.gameSize.width !== width) game.scale.setGameSize(width, gameHeight);
+  cabinet.style.setProperty('--game-height', height);
+  const size = game?.scale.gameSize;
+  if (size && (size.width !== width || size.height !== height)) game.scale.setGameSize(width, height);
 }
 
 function syncFullscreen() {
@@ -169,7 +180,7 @@ function play() {
   hud.hidden = false;
   updateControls();
   screen.focus({ preventScroll: true });
-  if (!expanded) byId('game-stage').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  if (!expanded) stage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   scene.setRunning(true);
   scene.saveRun();
   audio.ambience(true);
@@ -359,6 +370,7 @@ fullscreenButton.addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', syncFullscreen);
 narrow.addEventListener('change', resizeGame);
 shortLandscape.addEventListener('change', resizeGame);
+new ResizeObserver(resizeGame).observe(stage);
 soundButton.addEventListener('click', async () => {
   soundButton.disabled = true;
   try {
@@ -466,9 +478,9 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=62eb20248334');
+    const { CopitoScene, height } = await import('./escena.js?v=df2d1a194aee');
     const { Phaser } = window;
-    gameHeight = height;
+    baseHeight = height;
     resizeGame();
     game = new Phaser.Game({
       type: Phaser.CANVAS,

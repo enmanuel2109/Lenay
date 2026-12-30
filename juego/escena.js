@@ -78,11 +78,7 @@ export class CopitoScene extends Phaser.Scene {
     }
     const camera = this.cameras.main;
     this.physics.world.setBounds(0, 0, this.level.width, height + 200, true, true, true, false);
-    camera.setBounds(0, 0, this.level.width, height);
     this.scenery = this.add.image(0, 0, this.city).setOrigin(.5, 0).setScrollFactor(0).setDepth(-10);
-    this.resizeScenery();
-    this.scale.on('resize', this.resizeScenery, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.resizeScenery, this));
     this.platforms = this.physics.add.staticGroup();
     this.ferries = this.physics.add.group({ allowGravity: false, immovable: true, frictionX: 1 });
     this.surfaces = this.level.platforms.map(data => this.buildPlatform(...data));
@@ -92,6 +88,9 @@ export class CopitoScene extends Phaser.Scene {
     this.door = this.buildDoor(...this.level.exit);
     this.sparks = this.level.sparks.flatMap(([x, y], id) => this.collectedSparks.has(id) ? [] : [{ ...this.buildSpark(x, y), id }]);
     this.tape = this.tapeTaken ? null : this.buildTape(...this.level.tape);
+    this.resizeView();
+    this.scale.on('resize', this.resizeView, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.resizeView, this));
 
     const [x, y] = this.checkpoint;
     this.cat = this.add.rectangle(x, y - catHeight / 2, catWidth, catHeight).setVisible(false);
@@ -109,9 +108,19 @@ export class CopitoScene extends Phaser.Scene {
     this.handlers.ready(this);
   }
 
+  // Una pantalla más alta que el recorrido enseña más cielo arriba y algo más de suelo abajo.
+  resizeView() {
+    const view = this.scale.gameSize.height;
+    const extra = Math.max(0, view - height);
+    this.below = Math.round(Math.min(110, extra * .28));
+    this.cameras.main.setBounds(0, this.below - extra, this.level.width, view);
+    this.surfaces.forEach(platform => this.paintPlatform(platform));
+    this.resizeScenery();
+  }
+
   resizeScenery() {
-    const width = this.scale.gameSize.width;
-    const scale = Math.max(height / this.scenery.height, (width + 60) / this.scenery.width);
+    const { width, height: view } = this.scale.gameSize;
+    const scale = Math.max(view / this.scenery.height, (width + 60) / this.scenery.width);
     this.scenery.setScale(scale);
     this.moveScenery();
   }
@@ -174,7 +183,8 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   paintPlatform(platform) {
-    const { city, x, y, width, thickness, art, surface } = platform;
+    const { city, x, y, width, art, surface } = platform;
+    const thickness = platform.thickness + (y >= 425 ? this.below : 0);
     const active = (!city || city === this.city) && !platform.missing;
     surface.body.enable = active;
     const palette = cities[city ?? this.city];
@@ -389,7 +399,7 @@ export class CopitoScene extends Phaser.Scene {
       handlers.sound('jump');
     }
 
-    if (cat.y > height + 95) {
+    if (cat.y > height + this.below + 95) {
       this.loseLife();
       return;
     }
@@ -426,7 +436,7 @@ export class CopitoScene extends Phaser.Scene {
     const camera = this.cameras.main;
     handlers.clockPosition(clock && {
       x: 100 * (clock.x + 82 - camera.scrollX) / camera.width,
-      y: 100 * (clock.y - 89) / camera.height,
+      y: 100 * (clock.y - 89 - camera.scrollY) / camera.height,
     });
     const overlaps = item => Math.abs(cat.x - item.art.x) < 39 && Math.abs(cat.y - item.art.y) < 36;
     this.sparks = this.sparks.filter(spark => {
