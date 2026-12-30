@@ -1,5 +1,5 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=83657844a58a';
-import { pieces, pieceScale, sheetVersion } from './piezas.js?v=be6fc7f7c727';
+import { chapters, cities, trailFrom } from './niveles.js?v=6898838e73b5';
+import { pieces, pieceScale, sheetVersion } from './piezas.js?v=af9bdc4c7c5f';
 
 const Phaser = window.Phaser;
 export const height = 520;
@@ -83,7 +83,7 @@ export class CopitoScene extends Phaser.Scene {
     this.platforms = this.physics.add.staticGroup();
     this.ferries = this.physics.add.group({ allowGravity: false, immovable: true, frictionX: 1 });
     this.surfaces = this.level.platforms.map((data, id) => this.buildPlatform(id, ...data));
-    this.moving = this.surfaces.filter(platform => platform.travel);
+    this.moving = this.surfaces.filter(platform => platform.travel || platform.rise);
     this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
     this.door = this.buildDoor(...this.level.exit);
@@ -232,10 +232,10 @@ export class CopitoScene extends Phaser.Scene {
     return key;
   }
 
-  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false, bounce = false } = {}) {
+  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false, bounce = false, rise = 0, high = false } = {}) {
     const thickness = y >= 425 ? height - y + 5 : 20;
     const surface = this.add.rectangle(x + width / 2, y + thickness / 2, width, thickness).setVisible(false);
-    const group = travel ? this.ferries : this.platforms;
+    const group = travel || rise ? this.ferries : this.platforms;
     group.add(surface);
     if (travel) {
       const rail = this.add.graphics().setDepth(0);
@@ -244,11 +244,22 @@ export class CopitoScene extends Phaser.Scene {
       this.piece(surface.x, y + 13, 'polea').setDepth(0);
       this.piece(surface.x + travel, y + 13, 'polea').setDepth(0);
     }
+    let cabin;
+    if (rise) {
+      const rail = this.add.graphics().setDepth(0);
+      rail.lineStyle(2, 0x56364b, .5);
+      for (const side of [x + 12, x + width - 12]) {
+        rail.lineBetween(side, y - rise - 78, side, y + 14);
+        this.piece(side, y - rise - 78, 'polea', .8).setDepth(0);
+      }
+      cabin = this.piece(surface.x, y, `${city}-cabina`).setOrigin(.5, 1).setDepth(.8);
+      if (high) surface.y -= rise;
+    }
     const skins = Object.fromEntries((city ? [city] : Object.keys(cities)).map(name => [
       name, this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel, bounce }),
     ]));
     return {
-      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile, bounce, skins,
+      x, y, width, thickness, city, surface, travel, rise, cabin, pace, direction: high ? -1 : 1, fragile, bounce, skins,
       skin: this.add.image(x, y - 2, Object.values(skins)[0]).setOrigin(0).setScale(1 / pieceScale).setDepth(1),
       crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1.1),
     };
@@ -271,9 +282,32 @@ export class CopitoScene extends Phaser.Scene {
     });
   }
 
+  // Un ascensor sube desde su altura hasta `rise` unidades más arriba y vuelve.
+  lift(platform, foot, grounded) {
+    const { surface, cabin, x, width, y, thickness, rise, pace } = platform;
+    const position = y + thickness / 2 - surface.y;
+    platform.art.y = -position;
+    platform.skin.y = y - 2 - position;
+    cabin.y = y - position;
+    if (!surface.body.enable) return;
+    if (position >= rise && platform.direction > 0) {
+      platform.direction = -1;
+      // Copito baja con él, sin despegar las patas por la inercia.
+      const { body } = this.cat;
+      const riding = grounded && body.velocity.y > -jumpSpeed && Math.abs(foot - y + position) < 4 && Math.abs(this.cat.x - x - width / 2) < (width + catWidth) / 2;
+      if (riding) body.setVelocityY(pace);
+    }
+    else if (position <= 0) platform.direction = 1;
+    surface.body.setVelocityY(-platform.direction * pace);
+  }
+
   updateTerrain(delta, foot, grounded) {
     for (const platform of this.moving) {
       const { surface, x, width, travel, pace } = platform;
+      if (platform.rise) {
+        this.lift(platform, foot, grounded);
+        continue;
+      }
       const position = surface.x - x - width / 2;
       platform.art.x = position;
       platform.skin.x = x + position;
@@ -315,6 +349,7 @@ export class CopitoScene extends Phaser.Scene {
     const active = (!city || city === this.city) && !platform.missing;
     surface.body.enable = active;
     skin.setVisible(active);
+    platform.cabin?.setVisible(active);
     art.clear();
     if (!active) {
       art.fillStyle(0xfff9ec, .25);

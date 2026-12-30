@@ -261,6 +261,24 @@ def bouncer(name, ink, tones, cream, post, base):
 bouncer('miami-rebote', M_INK, ('#e0709a', '#ffc46f'), '#fff0df', ('#ffe3c2', '#cf8791'), ('#b7647d', '#87405f'))
 bouncer('barcelona-rebote', B_INK, ('#5f9f8a', '#e88fc0'), '#fff3dc', ('#fbe6c8', '#b98a76'), ('#6b9484', '#3f6b61'))
 
+# --- Ascensores: una cabina abierta de forja, con su aguja de pisos -----------------------
+def cabin(name, ink, metal, glow_tone):
+    defs = grad('metal', (0, metal[0]), (1, metal[1]), across=True) + f'<linearGradient id="air" x2="0" y2="1"><stop stop-color="{glow_tone}" stop-opacity=".5"/><stop offset="1" stop-color="{glow_tone}" stop-opacity=".12"/></linearGradient>'
+    outline = 'M8 88V32a34 24 0 0 1 68 0V88'
+    svg = path(outline + 'Z', 'url(#air)')
+    for x in (20, 31, 42, 53, 64):  # Barrotes con un aro, como las rejas de los balcones.
+        top = 32 - 24 * math.sqrt(1 - ((x - 42) / 34) ** 2) + 2
+        svg += path(f'M{x} {top:.1f}V88', stroke=ink, width=1.700, extra='opacity=".6"') + path(f'M{x} {top:.1f}V88', stroke=metal[0], width=.700, extra='opacity=".8"')
+    svg += path('M9 40H75M9 74H75', stroke=ink, width=2.200) + path('M9 40H75M9 74H75', stroke=metal[0], width=.900)
+    svg += path(outline, stroke=ink, width=5.600) + path(outline, stroke='url(#metal)', width=3.200)
+    svg += circle(42, 11, 9, '#fff3dc', f'stroke="{ink}" stroke-width="1.6"') + path('M42 12L46.500 6.500', stroke='#c0477f', width=1.800) + circle(42, 12, 1.500, ink)
+    svg += ''.join(circle(round(42 + 6 * math.cos(a), 1), round(12 - 6 * math.sin(a), 1), .600, ink) for a in (.2, .95, 1.57, 2.2, 2.95))
+    piece(name, 84, 90, svg, defs)
+
+
+cabin('miami-cabina', M_INK, ('#ffd9b8', '#d58494'), '#ffd6e4')
+cabin('barcelona-cabina', B_INK, ('#f6dfb4', '#7fae97'), '#e6f6df')
+
 # --- Bombillas de las plataformas compartidas ------------------------------------------
 glow = '<radialGradient id="g"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd980" stop-opacity=".45"/><stop offset="1" stop-color="#ffc864" stop-opacity="0"/></radialGradient>'
 piece('bombilla', 20, 22, circle(10, 12, 10, 'url(#g)') + rect(8.7, 5.4, 2.6, 3, '#4b2f45', .6) + circle(10, 11.4, 3.3, '#fff2b5', 'stroke="#a0603f" stroke-width=".8"') + circle(9, 10.4, 1, '#fff'), glow)

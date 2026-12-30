@@ -11,7 +11,7 @@ export const cities = {
 export const trailFrom = 5;
 
 // Plataformas [x, y, anchura, ciudad, opciones]. Sin ciudad son compartidas.
-// Opciones: travel y pace la mueven, fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
+// Opciones: travel y pace la mueven, rise y pace la suben y bajan (high empieza arriba), fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
 // La estrella escondida (secret) [x, y, ciudad] pide salirse del camino: saltar en la ciudad que no toca,
 // volver en el aire, ir hacia atrás al empezar o tras cambiar de ciudad, o pasar por encima de la puerta.
 export const chapters = [
@@ -138,5 +138,27 @@ export const chapters = [
     tape: [1683, 132],
     secret: [2172, 126, 'miami'],
     exit: [3310, 440],
+  },
+  {
+    id: 'ascensor',
+    name: 'Último piso',
+    intro: 'La cinta está en el ático. Los ascensores no esperan a nadie, ni siquiera a Copito.',
+    width: 3630,
+    city: 'miami',
+    platforms: [
+      [0, 440, 230], [270, 418, 100, 'miami', { rise: 210, pace: 80 }], [425, 214, 150],
+      [645, 292, 96, 'barcelona'], [860, 400, 100, 'barcelona', { rise: 230, pace: 88 }], [1015, 172, 110, 'barcelona'], [1180, 240, 140],
+      [1375, 400, 100, 'miami', { rise: 240, pace: 92 }], [1540, 400, 100, 'miami', { rise: 240, pace: 92, high: true }],
+      [1700, 180, 110, 'miami'], [1860, 250, 140],
+      [2055, 402, 104, 'barcelona', { bounce: true }], [2235, 330, 100, 'barcelona', { rise: 190, pace: 100 }], [2395, 168, 140],
+      [2590, 252, 90, 'miami', { fragile: true }], [2735, 405, 100, 'miami', { rise: 250, pace: 105 }],
+      [2900, 405, 100, 'miami', { rise: 250, pace: 105, high: true }], [3065, 186, 140],
+      [3265, 300, 90, 'barcelona', { fragile: true }], [3400, 440, 230],
+    ],
+    clocks: [[500, 214], [1250, 240], [1930, 250], [2465, 168], [3135, 186]],
+    sparks: [[320, 112], [1508, 262], [2950, 352]],
+    tape: [1755, 136],
+    secret: [2155, 60, 'barcelona'],
+    exit: [3540, 440],
   },
 ];
