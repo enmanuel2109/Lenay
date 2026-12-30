@@ -1,9 +1,9 @@
-import { chapters, cities } from './niveles.js?v=2b4067baead2';
+import { chapters, cities } from './niveles.js?v=333b5bc2d414';
 import { createSound } from './sonido.js?v=ddb862838340';
 import {
-  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, saveCopitoMark, saveCopitoProgress,
-  saveCopitoRun,
-} from '../recursos/cintas-copito.js?v=cad78a84e3fd';
+  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
+  saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
+} from '../recursos/cintas-copito.js?v=1d904134acd1';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -27,6 +27,7 @@ const runClock = byId('run-clock');
 const markStars = byId('mark-stars');
 const markTime = byId('mark-time');
 const markCaption = byId('mark-caption');
+const secretCount = byId('secret-count');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
@@ -209,7 +210,20 @@ function drawStars(container, count) {
   }));
 }
 
+function renderSecrets(found) {
+  secretCount.querySelector('.secret-stars').replaceChildren(...chapters.map(({ id }) => {
+    const star = document.createElement('span');
+    star.className = found.includes(id) ? 'mark-star is-secret' : 'mark-star';
+    return star;
+  }));
+  secretCount.querySelector('.secret-label').textContent = found.length === chapters.length
+    ? 'Las tienes todas. Copito deja un rastro de estrellas.'
+    : `${found.length} de ${chapters.length} estrellas escondidas`;
+}
+
 function renderChapters() {
+  const secrets = readCopitoSecrets();
+  renderSecrets(secrets);
   const progress = readCopitoProgress();
   const marks = readCopitoMarks();
   const activeRun = readCopitoRun();
@@ -225,6 +239,13 @@ function renderChapters() {
     number.className = 'chapter-number';
     number.textContent = String(position + 1).padStart(2, '0');
     title.textContent = name;
+    if (secrets.includes(id)) {
+      const star = document.createElement('span');
+      star.className = 'mark-star is-secret';
+      star.setAttribute('role', 'img');
+      star.setAttribute('aria-label', 'Estrella escondida encontrada');
+      title.append(' ', star);
+    }
     const locked = position > 0 && !Object.hasOwn(progress, chapters[position - 1].id);
     const mark = marks[id];
     if (!locked && Object.hasOwn(progress, id)) {
@@ -500,6 +521,16 @@ const handlers = {
   },
   sound: audio.play,
   clock: showTime,
+  secrets: readCopitoSecrets,
+  secret(id) {
+    saveCopitoSecret(id);
+    const found = readCopitoSecrets();
+    renderChapters();
+    message(found.length === chapters.length
+      ? '¡Las cinco estrellas escondidas! Copito ya deja un rastro de estrellas.'
+      : `¡Estrella escondida! Llevas ${found.length} de ${chapters.length}.`);
+    return found;
+  },
   pace: checkPace,
   ready(current) {
     const initial = !scene;
@@ -684,7 +715,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=b4581a83c630');
+    const { CopitoScene, height } = await import('./escena.js?v=7d582c1ec763');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

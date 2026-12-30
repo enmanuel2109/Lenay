@@ -3,9 +3,11 @@ import { readStoredJson, writeStored } from './almacenamiento.js?v=e1f94ec466d6'
 const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';
 const markKey = 'lenay.copito.marcas';
+const secretKey = 'lenay.copito.escondidas';
 export const tapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
 const session = {};
 const sessionMarks = {};
+const sessionSecrets = new Set();
 const storage = ['localStorage', 'sessionStorage'];
 
 function write(item, value) {
@@ -61,6 +63,17 @@ export function saveCopitoMark(id, stars, time) {
   sessionMarks[id] = mark;
   write(markKey, { ...marks, [id]: mark });
   return true;
+}
+
+export function readCopitoSecrets() {
+  const saved = storage.map(name => readStoredJson(name, secretKey)).filter(Array.isArray).flat();
+  return tapeIds.filter(id => sessionSecrets.has(id) || saved.includes(id));
+}
+
+export function saveCopitoSecret(id) {
+  if (!tapeIds.includes(id)) return;
+  sessionSecrets.add(id);
+  write(secretKey, readCopitoSecrets());
 }
 
 export function readCopitoRun() {

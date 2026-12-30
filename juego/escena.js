@@ -1,5 +1,5 @@
-import { chapters, cities } from './niveles.js?v=2b4067baead2';
-import { pieces, pieceScale } from './piezas.js?v=e786a7e6f5ae';
+import { chapters, cities } from './niveles.js?v=333b5bc2d414';
+import { pieces, pieceScale } from './piezas.js?v=42b196d8fd2f';
 
 const Phaser = window.Phaser;
 export const height = 520;
@@ -88,6 +88,9 @@ export class CopitoScene extends Phaser.Scene {
     this.door = this.buildDoor(...this.level.exit);
     this.sparks = this.level.sparks.flatMap(([x, y], id) => this.collectedSparks.has(id) ? [] : [{ ...this.buildSpark(x, y), id }]);
     this.tape = this.tapeTaken ? null : this.buildTape(...this.level.tape);
+    this.found = this.handlers.secrets();
+    this.secret = this.found.includes(this.level.id) ? null : this.buildSecret(...this.level.secret);
+    this.trail = 0;
     this.resizeView();
     this.scale.on('resize', this.resizeView, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.resizeView, this));
@@ -357,6 +360,44 @@ export class CopitoScene extends Phaser.Scene {
     return this.float(this.piece(x, y, 'cinta').setDepth(5), y, 0);
   }
 
+  // De lejos solo es un destello de vez en cuando. Se enciende cuando Copito está cerca, en su ciudad.
+  buildSecret(x, y, city) {
+    const glint = this.piece(x, y, 'chispa', 1.15).setDepth(4).setAlpha(this.reducedMotion ? .45 : 0);
+    if (!this.reducedMotion) {
+      this.tweens.add({ targets: glint, alpha: 1, angle: 90, duration: 460, yoyo: true, hold: 320, repeat: -1, repeatDelay: 2100, delay: 700 });
+    }
+    return { x, y, city, glint, lit: false, ...this.float(this.piece(x, y, 'escondida', .95).setDepth(5).setAlpha(0), y, 0) };
+  }
+
+  watchSecret() {
+    const { secret, cat } = this;
+    if (!secret) return;
+    const here = !secret.city || secret.city === this.city;
+    secret.glint.setVisible(here && !secret.lit);
+    const lit = here && Math.hypot(cat.x - secret.x, cat.y - secret.y) < 190;
+    if (lit !== secret.lit) {
+      secret.lit = lit;
+      this.tweens.killTweensOf(secret.shine ?? {});
+      secret.shine = { value: secret.art.alpha };
+      this.tweens.add({
+        targets: secret.shine, value: lit ? 1 : 0, duration: this.reducedMotion ? 1 : 260,
+        onUpdate: () => secret.art.active && secret.art.setAlpha(secret.shine.value),
+      });
+      if (lit) this.burst(secret.x, secret.y, ['chispa'], 3, { rise: 22, spread: 34, time: 520 });
+    }
+    if (!lit || Math.abs(cat.x - secret.x) > 39 || Math.abs(cat.y - secret.y) > 36) return;
+    secret.glint.destroy();
+    this.collect(secret, ['corazon', 'chispa', 'confeti-rosa', 'confeti-lila'], 18);
+    this.secret = null;
+    this.found = this.handlers.secret(this.level.id);
+    const note = this.add.text(secret.x, secret.y - 30, `Escondida ${this.found.length}/${chapters.length}`, {
+      fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: `${17 * this.detail}px`, color: '#8a2a76', stroke: '#fff5fb', strokeThickness: 5 * this.detail,
+    }).setOrigin(.5).setScale(1 / this.detail).setDepth(9);
+    this.tweens.add({ targets: note, y: secret.y - 62, duration: 1700, ease: 'Sine.Out' });
+    this.tweens.add({ targets: note, alpha: 0, delay: 1200, duration: 500, onComplete: () => note.destroy() });
+    this.handlers.sound('tape');
+  }
+
   float(art, y, offset) {
     const tween = this.reducedMotion ? undefined : this.tweens.add({
       targets: art, y: y - 6, duration: 720 + offset % 280,
@@ -561,8 +602,8 @@ export class CopitoScene extends Phaser.Scene {
     this.handlers.message(`Vuelves ${place}. ${this.lives === 1 ? 'Te queda una vida.' : `Te quedan ${this.lives} vidas.`}`);
   }
 
-  collect(item) {
-    this.burst(item.art.x, item.art.y, item === this.tape ? confetti : ['chispa'], item === this.tape ? 14 : 7, { rise: 46, spread: 58, time: 620 });
+  collect(item, names = item === this.tape ? confetti : ['chispa'], count = item === this.tape ? 14 : 7) {
+    this.burst(item.art.x, item.art.y, names, count, { rise: 46, spread: 58, time: 620 });
     item.tween?.stop();
     item.art.destroy();
   }
@@ -638,6 +679,12 @@ export class CopitoScene extends Phaser.Scene {
       handlers.pace(1000 * this.frames / (time - this.pacedAt));
       this.pacedAt = time;
       this.frames = 0;
+    }
+    this.watchSecret();
+    // Con las cinco escondidas, Copito deja un rastro de estrellas.
+    if (this.found.length === chapters.length && (direction || !grounded) && time > this.trail) {
+      this.trail = time + 55;
+      this.fly(Phaser.Utils.Array.GetRandom(['chispa', 'chispa', 'corazon']), cat.x - (this.portrait.flipX ? -22 : 22), foot - 14, { rise: 14, spread: 18, time: 640, scale: .85 });
     }
     const overlaps = item => Math.abs(cat.x - item.art.x) < 39 && Math.abs(cat.y - item.art.y) < 36;
     this.sparks = this.sparks.filter(spark => {

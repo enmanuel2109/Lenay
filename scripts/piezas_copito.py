@@ -1,4 +1,4 @@
-"""Genera juego/assets/piezas.webp, estrella.webp, estrella-vacia.webp y juego/piezas.js: plataformas, reloj, puerta, cinta y estrella.
+"""Genera juego/assets/piezas.webp, estrella.webp, estrella-escondida.webp, estrella-vacia.webp y juego/piezas.js: plataformas, reloj, puerta, cinta y estrella.
 
 Las piezas se dibujan aquí en SVG con los motivos de los fondos (toldos y abanicos en Miami,
 forja y buganvilla en Barcelona) y reciben la textura de papel de esos mismos fondos.
@@ -310,9 +310,15 @@ c4 = 'M24 4.500C25.400 17.500 30.500 22.600 43.500 24C30.500 25.400 25.400 30.50
 shine = path(c4, 'url(#shine)', '#8b5140', 1.500) + path('M24 10.500C24.800 19.500 27 22.500 24 24C21 22.500 23.200 19.500 24 10.500Z', '#fffef0', extra='opacity=".9"') + circle(20, 20.400, 1.300, '#fff')
 shine_defs = grad('shine', (0, '#fffbd9'), (.55, '#ffe48c'), (1, '#ffbf6b'))
 piece('estrella', 48, 48, circle(24, 24, 22, 'url(#g)') + shine, glow + shine_defs)
+# La estrella escondida: rosa y lila, con un corazón dentro.
+secret = path(c4, 'url(#shine)', '#7d2f74', 1.500) + path('M24 28.500C20 25.400 18.700 23.300 19.800 21.300C21 19.500 23.300 20 24 21.900C24.700 20 27 19.500 28.200 21.300C29.300 23.300 28 25.400 24 28.500Z', '#fff4fb', '#c0509a', .7)
+secret_defs = grad('shine', (0, '#ffd9ef'), (.5, '#ff9dcf'), (1, '#b892f0'))
+rosy = glow.replace('#fff3b8', '#ffe0f4').replace('#ffd980', '#ff9ed2').replace('#ffc864', '#c79bff')
+piece('escondida', 48, 48, circle(24, 24, 23, 'url(#g)') + secret, rosy + secret_defs)
 # Las mismas estrellas para las ventanas y la lista de cintas, sueltas y sin halo.
 loose = {
     'estrella': (shine, shine_defs),
+    'estrella-escondida': (secret, secret_defs),
     'estrella-vacia': (path(c4, '#efe2f6', '#b79bcb', 1.500, 'stroke-dasharray="2.600 2.800"'), ''),
 }
 

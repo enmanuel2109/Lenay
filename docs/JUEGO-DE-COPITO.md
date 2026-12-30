@@ -52,6 +52,20 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 - Su reloj marca las 11:11 y el aro se llena hasta la marca: rosa, ámbar en el último quinto y lila al pasarla. El resultado va en una etiqueta de casete (`.mark-card`), dorada si hay marca nueva, con `estrella.webp` y `estrella-vacia.webp`.
 - Las cintas recuperadas antes de medir el tiempo conservan sus estrellas. Una partida a medias de entonces termina sin tiempo.
 
+## Estrellas escondidas
+
+Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada pocos segundos y se encienden cuando Copito está a menos de 190 unidades, solo en su ciudad. Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel.
+
+| Nivel | Dónde está |
+| --- | --- |
+| La cinta de la ventana | En Barcelona, saltando desde el segundo reloj hacia la puerta sin cambiar a Miami |
+| Debajo del toldo | En Miami, saltando al vacío desde el primer balcón y volviendo en el aire |
+| Un minuto más | En Barcelona, detrás del punto de salida |
+| Cuando sube la marea | En Miami, a la izquierda del tercer reloj, saltando y volviendo |
+| Antes de las doce | Detrás de la puerta, saltando por encima sin entrar |
+
+Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con las cinco, Copito deja un rastro de estrellas y corazones.
+
 ## Nitidez
 
 El lienzo tiene los píxeles reales de la pantalla. `sceneDetail()` en `juego.js` calcula cuántos corresponden a cada unidad del recorrido, hasta 2,25, y la cámara acerca la escena en esa proporción. Las posiciones de los niveles no cambian. Si el juego baja de 40 fotogramas por segundo, prueba con menos detalle y lo conserva solo si mejora la fluidez.

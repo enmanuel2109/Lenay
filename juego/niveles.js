@@ -8,6 +8,8 @@ export const cities = {
 };
 
 // Plataformas [x, y, anchura, ciudad, opciones]. Sin ciudad son compartidas.
+// La estrella escondida (secret) [x, y, ciudad] pide salirse del camino: saltar en la ciudad que no toca,
+// volver en el aire, ir hacia atrás al empezar o tras cambiar de ciudad, o pasar por encima de la puerta.
 export const chapters = [
   {
     id: 'ventana',
@@ -23,6 +25,7 @@ export const chapters = [
     clocks: [[497, 310], [1042, 275]],
     sparks: [[329, 328], [674, 203], [1203, 304]],
     tape: [858, 167],
+    secret: [1235, 150, 'barcelona'],
     exit: [1440, 440],
   },
   {
@@ -41,6 +44,7 @@ export const chapters = [
     clocks: [[115, 440], [631, 362], [1088, 292], [1733, 304]],
     sparks: [[303, 324], [935, 187], [1854, 326]],
     tape: [1404, 124],
+    secret: [350, 318, 'miami'],
     exit: [1970, 440],
   },
   {
@@ -60,6 +64,7 @@ export const chapters = [
     clocks: [[127, 440], [563, 232], [1026, 402], [1613, 231], [2051, 293]],
     sparks: [[414, 246], [850, 303], [1903, 188]],
     tape: [1453, 139],
+    secret: [34, 310, 'barcelona'],
     exit: [2350, 440],
   },
   {
@@ -79,6 +84,7 @@ export const chapters = [
     clocks: [[431, 284], [1049, 286], [1456, 220], [2098, 287]],
     sparks: [[287, 316], [1314, 105], [2262, 314]],
     tape: [1952, 174],
+    secret: [1275, 122, 'miami'],
     exit: [2637, 440],
   },
   {
@@ -105,6 +111,7 @@ export const chapters = [
     clocks: [[539, 177], [944, 368], [1495, 161], [2100, 255], [2524, 308]],
     sparks: [[395, 215], [1629, 192], [2819, 375]],
     tape: [2243, 131],
+    secret: [3205, 332],
     exit: [3115, 440],
   },
 ];

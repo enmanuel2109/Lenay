@@ -257,6 +257,11 @@
   background: url("assets/estrella-vacia.webp") center / contain no-repeat;
 }
 .mark-star.is-on { background-image: url("assets/estrella.webp"); }
+.mark-star.is-secret { background-image: url("assets/estrella-escondida.webp"); }
+.chapter-list .mark-star.is-secret { --star-size: 1.12em; margin-left: .1em; vertical-align: -.2em; }
+.help-lives .mark-star { --star-size: 1.05rem; margin-top: .04rem; }
+.secret-count { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; color: #6b3a70; font: 600 var(--small-size)/1.35 var(--body); }
+.secret-stars { --star-size: 1.16rem; display: inline-flex; flex: 0 0 auto; }
 .mark-stars { display: inline-flex; align-items: center; }
 .mark-clock {
   position: relative;
