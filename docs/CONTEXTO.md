@@ -110,7 +110,7 @@ La [tienda oficial](https://lenay.shop/) aportó el logo, el arte y los producto
 | Archivo local | Uso y procedencia |
 | --- | --- |
 | `assets/logo.webp` | Logo transparente de Lenay para la cabecera, la portada y el pie. [PNG original](https://lenay.shop/cdn/shop/files/logo.png?v=1754761172) |
-| `assets/pink-palmeras.webp` | Foto de 800 × 800 para la portada y la vista previa al compartir. [Póster Pink Palmeras](https://lenay.shop/products/poster-pink-palmeras), [PNG original](https://lenay.shop/cdn/shop/files/1752426773_1.png?v=1754783238) |
+| `assets/pink-palmeras.webp` | Foto de 800 × 800 para la playlist This Is Lenay. La foto con la bebida helada queda solo en la cabecera de la portada. [Póster Pink Palmeras](https://lenay.shop/products/poster-pink-palmeras), [PNG original](https://lenay.shop/cdn/shop/files/1752426773_1.png?v=1754783238) |
 | `assets/tienda/*.webp` | Fotos de la [camiseta 11:11](https://lenay.shop/products/11-11-t-shirt), la [sudadera Yay](https://lenay.shop/products/yay-a-hoodie), el [póster 11:11](https://lenay.shop/products/11-11-poster) y los [stickers Yay](https://lenay.shop/products/yay-stickers), tomadas de la tienda el 30 de diciembre de 2026. La portada no muestra precios para que no queden desfasados |
 | `assets/pack.webp` | Sin uso. El pack ya no está en la tienda. Foto de 650 × 650 de la tarjeta anterior. [Pack No estás invitada](https://lenay.shop/products/pack-no-estas-invitada), [JPG original](https://lenay.shop/cdn/shop/files/pack.jpg?v=1755906498) |
 | `assets/palmera-fondo.png` | Patrón PNG de 266 × 266 de la palmera oficial, aplicado de forma repetida con opacidad de 0,28. [GIF original](https://cdn.shopify.com/s/files/1/0968/5395/0832/files/palm_giphy.gif?v=1754778895) |
