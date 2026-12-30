@@ -144,7 +144,7 @@ class Prueba:
             print('Página', path or 'portada', flush=True)
             self.shot('pagina-' + (path.strip('/').replace('.', '-') or 'portada'))
             extra = self.js('return document.documentElement.scrollWidth-innerWidth')
-            broken = self.js("return [...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)")
+            broken = self.js("return [...document.images].filter(i=>i.hasAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src)")
             if extra > 0 or broken:
                 wide.append((path, extra, broken))
         assert not wide, f'Desbordes o imágenes rotas: {wide}'
