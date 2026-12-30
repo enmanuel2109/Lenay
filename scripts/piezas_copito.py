@@ -1,4 +1,4 @@
-"""Genera juego/assets/piezas.webp y juego/piezas.js: plataformas, reloj, puerta, cinta y estrella.
+"""Genera juego/assets/piezas.webp, estrella.webp, estrella-vacia.webp y juego/piezas.js: plataformas, reloj, puerta, cinta y estrella.
 
 Las piezas se dibujan aquí en SVG con los motivos de los fondos (toldos y abanicos en Miami,
 forja y buganvilla en Barcelona) y reciben la textura de papel de esos mismos fondos.
@@ -307,8 +307,14 @@ piece('cinta', 72, 72, svg, glow + grad('shell', (0, '#f6a7c6'), (1, '#cc6796'))
 
 points = ' '.join(f'{24 + (17 if k % 2 == 0 else 6.3) * math.sin(k * math.pi / 5):.2f},{24.6 - (17 if k % 2 == 0 else 6.3) * math.cos(k * math.pi / 5):.2f}' for k in range(10))
 c4 = 'M24 4.500C25.400 17.500 30.500 22.600 43.500 24C30.500 25.400 25.400 30.500 24 43.500C22.600 30.500 17.500 25.400 4.500 24C17.500 22.600 22.600 17.500 24 4.500Z'
-svg = circle(24, 24, 22, 'url(#g)') + path(c4, 'url(#shine)', '#8b5140', 1.500) + path('M24 10.500C24.800 19.500 27 22.500 24 24C21 22.500 23.200 19.500 24 10.500Z', '#fffef0', extra='opacity=".9"') + circle(20, 20.400, 1.300, '#fff')
-piece('estrella', 48, 48, svg, glow + grad('shine', (0, '#fffbd9'), (.55, '#ffe48c'), (1, '#ffbf6b')))
+shine = path(c4, 'url(#shine)', '#8b5140', 1.500) + path('M24 10.500C24.800 19.500 27 22.500 24 24C21 22.500 23.200 19.500 24 10.500Z', '#fffef0', extra='opacity=".9"') + circle(20, 20.400, 1.300, '#fff')
+shine_defs = grad('shine', (0, '#fffbd9'), (.55, '#ffe48c'), (1, '#ffbf6b'))
+piece('estrella', 48, 48, circle(24, 24, 22, 'url(#g)') + shine, glow + shine_defs)
+# Las mismas estrellas para las ventanas y la lista de cintas, sueltas y sin halo.
+loose = {
+    'estrella': (shine, shine_defs),
+    'estrella-vacia': (path(c4, '#efe2f6', '#b79bcb', 1.500, 'stroke-dasharray="2.600 2.800"'), ''),
+}
 
 # --- Carteles y celebración ------------------------------------------------------------
 plate = grad('plate', (0, '#fffaea'), (1, '#fbdcc0'))
@@ -347,6 +353,10 @@ async def main():
             fade = np.minimum(np.arange(art.shape[1]), np.arange(art.shape[1])[::-1]).clip(0, 9) / 9
             art[..., :3] = np.clip(art[..., :3] * (1 + grain[..., None] * fade[None, :, None] * .035), 0, 255)
             drawn[name] = Image.fromarray(art.round().astype('u1'), 'RGBA')
+        for name, (body, defs) in loose.items():
+            await page.set_content(f'<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="3.500 3.500 41 41" style="display:block"><defs>{defs}</defs>{body}</svg>')
+            shot = await page.screenshot(omit_background=True, clip={'x': 0, 'y': 0, 'width': 32, 'height': 32})
+            Image.open(io.BytesIO(shot)).convert('RGBA').save(f'juego/assets/{name}.webp', quality=90, method=6)
         await browser.close()
     # Estantes sencillos, de la más alta a la más baja.
     width, x, y, shelf, frames = 1200, gap, gap, 0, {}

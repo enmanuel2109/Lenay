@@ -49,6 +49,7 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 
 - La lista de cintas y la ventana de inicio enseñan la marca. La ventana final dice «¡Nueva marca!» o recuerda la que hay que superar.
 - El cronómetro solo aparece durante la partida cuando ya hay una marca. La primera vez se juega con calma.
+- Su reloj marca las 11:11 y el aro se llena hasta la marca: rosa, ámbar en el último quinto y lila al pasarla. El resultado va en una etiqueta de casete (`.mark-card`), dorada si hay marca nueva, con `estrella.webp` y `estrella-vacia.webp`.
 - Las cintas recuperadas antes de medir el tiempo conservan sus estrellas. Una partida a medias de entonces termina sin tiempo.
 
 ## Nitidez

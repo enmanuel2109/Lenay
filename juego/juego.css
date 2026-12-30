@@ -248,20 +248,86 @@
 .game-overlay[data-state="paused"] .note-pause,
 .game-overlay[data-state="gameover"] .note-heart { display: block; }
 .game-overlay:is([data-state="paused"], [data-state="gameover"]) .note-cassette { display: none; }
-.game-note .note-score:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  padding: .18rem .54rem;
-  border: 1px solid #d1b6ec;
-  border-radius: 1rem;
-  background: #f3e6ff;
-  color: #523672;
-  font: 650 .77rem/1.26 var(--body);
+/* La marca: estrellas del juego, tiempo y un reloj a las 11:11 cuyo aro se va llenando. */
+.mark-star {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--star-size, 1em);
+  aspect-ratio: 1;
+  background: url("assets/estrella-vacia.webp") center / contain no-repeat;
 }
-.note-stars { color: #a5237c; letter-spacing: .1em; }
-.game-note .note-score.is-record { border-color: #e2b45f; background: linear-gradient(120deg, #fff6d3, #ffe3ef); color: #6b3560; }
-.game-time, .chapter-list button small { font-variant-numeric: tabular-nums; }
+.mark-star.is-on { background-image: url("assets/estrella.webp"); }
+.mark-stars { display: inline-flex; align-items: center; }
+.mark-clock {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.3em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fffdf4 0 52%, #0000 55%),
+    conic-gradient(var(--ring, #e0709f) var(--run, 100%), #ecd3e2 0);
+  box-shadow: 0 0 0 1px #7b3d63;
+}
+.mark-clock::before, .mark-clock::after {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - .045em);
+  width: .09em;
+  border-radius: .05em;
+  background: #6d2f55;
+  content: "";
+  transform-origin: 50% 100%;
+}
+.mark-clock::before { height: .24em; transform: rotate(-24deg); }
+.mark-clock::after { height: .34em; transform: rotate(66deg); }
+.game-time, .mark-card, .chapter-mark { font-variant-numeric: tabular-nums; }
+.game-time { transition: background-color .4s, color .4s; }
+.game-hud .game-time.is-close { --ring: #eba23f; background: #fff1cf; }
+.game-hud .game-time.is-over { --ring: #a58abf; background: #f1e8f8; color: #6f5489; }
+.game-hud .mark-star { --star-size: 1.12em; }
+
+/* Etiqueta de casete con el resultado. */
+.mark-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .1rem .8rem;
+  margin-top: .62rem;
+  padding: .5rem .72rem .46rem;
+  border: 1px solid #e3bfd6;
+  border-radius: .62rem;
+  background:
+    linear-gradient(90deg, #f7a9c9 0 60%, #cdb2ef 60% 82%, #ffe0a3 82%) top / 100% .26rem no-repeat,
+    repeating-linear-gradient(#0000 0 1.24rem, #e9cfe07a 1.24rem calc(1.24rem + 1px)) 0 .62rem,
+    #fffaf3;
+  color: #6b2f5b;
+  box-shadow: 0 .16rem .5rem #9a5a8a24, inset 0 0 0 1px #fff9;
+}
+.mark-card .mark-stars { --star-size: clamp(1.5rem, 6cqi, 1.95rem); gap: .06rem; }
+.mark-time { transform-origin: 100% 50%; display: inline-flex; align-items: center; justify-content: end; gap: .34rem; font-size: clamp(1.3rem, 5cqi, 1.62rem); }
+.mark-time strong { font: 680 1em/1.1 var(--display); letter-spacing: -.02em; color: var(--heading-berry); }
+.mark-time .mark-clock { width: 1.02em; font-size: .92em; }
+.mark-caption { grid-column: 1 / -1; font: 600 .8rem/1.35 var(--body); color: #7d5a86; }
+.mark-card.is-record {
+  border-color: #e3b252;
+  background:
+    linear-gradient(90deg, #f3b94c, #ffe39a 50%, #f3b94c) top / 100% .26rem no-repeat,
+    repeating-linear-gradient(#0000 0 1.24rem, #efd7a17a 1.24rem calc(1.24rem + 1px)) 0 .62rem,
+    linear-gradient(120deg, #fff8dd, #ffeaf3);
+  box-shadow: 0 .18rem .7rem #e2a83a4d, inset 0 0 0 1px #fffc;
+}
+.mark-card.is-record .mark-clock { --ring: #eba23f; }
+@media (prefers-reduced-motion: no-preference) {
+  .mark-card.is-fresh .mark-star.is-on { animation: star-pop .46s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .mark-card.is-fresh .mark-star:nth-child(1) { animation-delay: .12s; }
+  .mark-card.is-fresh .mark-star:nth-child(2) { animation-delay: .27s; }
+  .mark-card.is-fresh .mark-star:nth-child(3) { animation-delay: .42s; }
+  .mark-card.is-fresh.is-record .mark-time { animation: mark-pop .5s .62s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+}
+@keyframes star-pop { from { opacity: 0; transform: scale(.2) rotate(-70deg); } }
+@keyframes mark-pop { from { transform: scale(.7); } }
 .game-actions { display: flex; flex-wrap: wrap; gap: .34rem; margin-top: .7rem; }
 .game-actions #secondary { background: var(--pastel-lilac); border-color: #cab8db; color: #513367; }
 /* Los controles táctiles nunca tapan el juego: van debajo o, en un móvil en horizontal, a los lados. */
@@ -367,6 +433,8 @@
 }
 .chapter-list button .chapter-number { color: #8c4f6c; font: 650 1.22rem/1 var(--display); }
 .chapter-list button small { font-size: var(--small-size); font-weight: 550; color: var(--muted); }
+.chapter-list button .chapter-mark { display: grid; justify-items: end; gap: .12rem; color: #6b3a70; font-weight: 650; line-height: 1.1; }
+.chapter-mark .mark-stars { --star-size: 1.02rem; }
 .chapter-list button:disabled { color: #6b5378; cursor: default; background: #f3e8f8; }
 .chapter-list button[aria-current="true"] { border-color: #dc98c6; background: linear-gradient(120deg, #ffe9f7, #fbd5ee); }
 .game-help {
@@ -512,7 +580,14 @@
   .game-note .note-clock { display: none; }
   .game-note .note-art { width: 2.3rem; }
   .game-note .game-note-head { margin-bottom: .4rem; padding-bottom: .4rem; }
-  .game-note .game-actions { margin-top: .45rem; }
+  .game-note .game-actions { margin-top: .42rem; }
+  .game-overlay { padding: .42rem; }
+  .game-note #overlay-body { margin-top: .36rem; font-size: .82rem; line-height: 1.34; }
+  .mark-card { margin-top: .42rem; padding: .42rem .6rem .34rem; }
+  .mark-card .mark-stars { --star-size: 1.32rem; }
+  .mark-time { font-size: 1.2rem; }
+  .mark-caption { font-size: .74rem; line-height: 1.25; }
+  .game-overlay[data-state="ready"] .mark-caption { display: none; }
   .game-note .game-actions { gap: .35rem; }
   .game-note .game-actions .button { padding-inline: .68rem; }
 }

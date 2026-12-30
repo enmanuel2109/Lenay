@@ -22,6 +22,10 @@ const lifeCount = byId('life-count');
 const hearts = [...livesIndicator.querySelectorAll(':scope > .pixel-heart')];
 const overlayScore = byId('overlay-score');
 const timer = byId('run-time');
+const runClock = byId('run-clock');
+const markStars = byId('mark-stars');
+const markTime = byId('mark-time');
+const markCaption = byId('mark-caption');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
@@ -63,6 +67,7 @@ let displayedLives = hearts.length;
 let lossAnimation;
 let confirmFrom = 0;
 let closeUp = false;
+let target; // Milisegundos de la marca que se intenta superar.
 
 function sceneWidth() {
   if (expanded && shortLandscape.matches) return 1170;
@@ -186,6 +191,16 @@ function formatTime(milliseconds) {
   return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')},${tenths % 10}`;
 }
 
+function drawStars(container, count) {
+  container.setAttribute('role', 'img');
+  container.setAttribute('aria-label', count === 1 ? '1 de 3 estrellas' : `${count} de 3 estrellas`);
+  container.replaceChildren(...[0, 1, 2].map(position => {
+    const star = document.createElement('span');
+    star.className = position < count ? 'mark-star is-on' : 'mark-star';
+    return star;
+  }));
+}
+
 function renderChapters() {
   const progress = readCopitoProgress();
   const marks = readCopitoMarks();
@@ -204,7 +219,16 @@ function renderChapters() {
     title.textContent = name;
     const locked = position > 0 && !Object.hasOwn(progress, chapters[position - 1].id);
     const mark = marks[id];
-    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3${mark ? ` · ${formatTime(mark.time)}` : ''}` : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
+    if (!locked && Object.hasOwn(progress, id)) {
+      const stars = document.createElement('span');
+      stars.className = 'mark-stars';
+      drawStars(stars, progress[id]);
+      status.className = 'chapter-mark';
+      status.append(stars);
+      if (mark) status.append(formatTime(mark.time));
+    } else {
+      status.textContent = locked ? 'Bloqueada' : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
+    }
     button.type = 'button';
     button.disabled = locked || state === 'loading' || state === 'error';
     if (position === index) button.setAttribute('aria-current', 'true');
@@ -215,13 +239,16 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = '', room = false, focus = true, score, detail, record = false } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, focus = true, mark } = {}) {
   overlay.dataset.state = state;
-  overlayScore.hidden = score === undefined;
-  if (score !== undefined) {
-    overlayScore.querySelector('.note-stars').textContent = '✦'.repeat(score) + '✧'.repeat(3 - score);
-    overlayScore.querySelector('.note-score-label').textContent = detail ?? `${score} de 3 estrellas`;
-    overlayScore.classList.toggle('is-record', record);
+  overlayScore.hidden = !mark;
+  if (mark) {
+    drawStars(markStars, mark.stars);
+    markTime.hidden = !Number.isFinite(mark.time);
+    markTime.lastElementChild.textContent = markTime.hidden ? '' : formatTime(mark.time);
+    markCaption.textContent = mark.caption;
+    overlayScore.classList.toggle('is-record', Boolean(mark.record));
+    overlayScore.classList.toggle('is-fresh', state === 'finished');
   }
   heading.textContent = title;
   description.textContent = text;
@@ -290,11 +317,21 @@ function gameOver() {
   else showEnd();
 }
 
+function describeMark(stars, time) {
+  return Number.isFinite(time) ? `${stars}/3 en ${formatTime(time)}` : `${stars}/3`;
+}
+
 // Lo que cuenta la ventana final cuando la cinta ya estaba recuperada.
-function describeMark(record, stars, mark) {
-  const time = mark ? ` en ${formatTime(mark.time)}` : '';
-  const before = `${stars} de 3 estrellas${time}`;
-  return record ? `Antes tenías ${before}.` : `Tu mejor marca sigue siendo ${before}.`;
+function compareMark(record, score, elapsed, stars, mark) {
+  const tenths = mark && Number.isFinite(elapsed) ? Math.abs(Math.floor(elapsed / 100) - Math.floor(mark.time / 100)) : undefined;
+  if (tenths === 0 && score === stars) return 'Has clavado tu marca. Por un pelo de Copito.';
+  const gap = tenths && (tenths < 600 ? `${Math.floor(tenths / 10)},${tenths % 10} segundos` : formatTime(tenths * 100));
+  if (record) {
+    if (score > stars) return score - stars === 1 ? 'Has encontrado una estrella más que nunca.' : `Has encontrado ${score - stars} estrellas más que nunca.`;
+    return gap ? `Has bajado ${gap}. Copito casi vuela.` : 'Ya tienes un tiempo que superar.';
+  }
+  if (score < stars) return stars === 3 ? 'Tu marca tiene las tres estrellas. Búscalas todas.' : `Tu marca tiene ${stars} estrellas. Busca alguna más.`;
+  return gap ? `Te han faltado ${gap} para superar tu marca.` : 'Vuelves a tener la cinta. Otra vuelta y mides tu tiempo.';
 }
 
 function finish(score, elapsed) {
@@ -318,9 +355,14 @@ function finish(score, elapsed) {
     audio.ambience(false);
     showOverlay(
       record ? '¡Nueva marca!' : last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-      repeated ? describeMark(record, stars, mark) : last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
+      repeated ? compareMark(record, score, elapsed, stars, mark) : last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
-      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score, record, detail: Number.isFinite(elapsed) ? `${score} de 3 · ${formatTime(elapsed)}` : undefined },
+      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), mark: {
+        stars: score,
+        time: elapsed,
+        record,
+        caption: !repeated ? 'Tu primera marca' : `${record ? 'Antes' : 'Tu marca'}: ${describeMark(stars, mark?.time)}`,
+      } },
     );
   });
 }
@@ -370,12 +412,18 @@ function use(action) {
   }
 }
 
-// El cronómetro solo aparece cuando ya hay una marca que superar.
+// El cronómetro solo aparece cuando ya hay una marca que superar. Su aro se llena hasta ella.
 function showTime(elapsed) {
   if (timer.hidden) return;
   const seconds = Math.floor(elapsed / 1000);
   const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-  if (timer.textContent !== text) timer.textContent = text;
+  if (runClock.textContent !== text) runClock.textContent = text;
+  const share = Math.min(100, Math.floor(100 * elapsed / target));
+  if (timer.dataset.share === String(share)) return;
+  timer.dataset.share = share;
+  timer.style.setProperty('--run', `${share}%`);
+  timer.classList.toggle('is-close', share >= 80 && share < 100);
+  timer.classList.toggle('is-over', share >= 100);
 }
 
 function renderLives(remaining) {
@@ -457,6 +505,7 @@ const handlers = {
     handlers.score(current.score);
     renderLives(current.lives);
     const mark = readCopitoMarks()[current.level.id];
+    target = mark?.time;
     timer.hidden = !mark || Number.isNaN(current.elapsed);
     showTime(current.elapsed);
     handlers.clockPosition(null);
@@ -474,7 +523,7 @@ const handlers = {
       const chapter = chapters[index];
       const stars = readCopitoProgress()[chapter.id];
       showOverlay(chapter.name, chapter.intro, 'Jugar', {
-        score: stars, detail: mark ? `Tu marca: ${formatTime(mark.time)}` : 'Tu mejor marca',
+        mark: stars === undefined ? undefined : { stars, time: mark?.time, caption: 'Tu mejor marca' },
       });
     }
   },
