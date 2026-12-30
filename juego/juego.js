@@ -57,6 +57,7 @@ let autoPlay = false;
 let expanded = false;
 let displayedLives = hearts.length;
 let lossAnimation;
+let confirmFrom = 0;
 
 function sceneWidth() {
   if (expanded && shortLandscape.matches) return 1170;
@@ -190,6 +191,8 @@ function showOverlay(title, text, action, { replay = false, room = false, focus 
   hud.hidden = true;
   overlay.hidden = false;
   overlay.scrollTop = 0;
+  // Quien aún está saltando al ganar o perder no debe cerrar la ventana sin leerla.
+  confirmFrom = performance.now() + (state === 'finished' || state === 'gameover' ? 700 : 0);
   if (focus) heading.focus({ preventScroll: true });
 }
 
@@ -271,6 +274,7 @@ function openChapter(position, { startNow = false, restart = false } = {}) {
   if (position > 0 && !Object.hasOwn(progress, chapters[position - 1].id)) return;
   if (!restart && position === index && (state === 'ready' || state === 'playing' || state === 'paused')) {
     showCabinet();
+    returnToGame();
     return;
   }
   const run = readCopitoRun();
@@ -286,6 +290,11 @@ function openChapter(position, { startNow = false, restart = false } = {}) {
   renderChapters();
   scene.scene.restart({ index, resume: !restart && isSavedChapter ? run : null });
   showCabinet();
+}
+
+// Tras un clic en un botón, las teclas vuelven a Copito o a la ventana abierta.
+function returnToGame() {
+  (state === 'playing' ? screen : heading).focus({ preventScroll: true });
 }
 
 function use(action) {
@@ -401,12 +410,15 @@ primary.addEventListener('click', () => {
 });
 secondary.addEventListener('click', () => openChapter(index, { restart: true }));
 pauseButton.addEventListener('click', pause);
-fullscreenButton.addEventListener('click', toggleFullscreen);
+fullscreenButton.addEventListener('click', async () => {
+  await toggleFullscreen();
+  returnToGame();
+});
 document.addEventListener('fullscreenchange', syncFullscreen);
 narrow.addEventListener('change', resizeGame);
 shortLandscape.addEventListener('change', resizeGame);
 new ResizeObserver(resizeGame).observe(stage);
-soundButton.addEventListener('click', async () => {
+soundButton.addEventListener('click', async event => {
   soundButton.disabled = true;
   try {
     const enabled = await audio.toggle();
@@ -415,7 +427,10 @@ soundButton.addEventListener('click', async () => {
   } catch {
     message('El navegador no pudo activar el sonido.');
   } finally {
+    const waiting = document.activeElement === document.body;
     soundButton.disabled = false;
+    if (event.detail) returnToGame();
+    else if (waiting) soundButton.focus({ preventScroll: true });
   }
 });
 
@@ -480,9 +495,18 @@ for (const button of controls) {
   });
 }
 
-cabinet.addEventListener('focusout', event => {
-  if (!cabinet.contains(event.relatedTarget)) clearInput();
-});
+// Las teclas son del juego mientras se vea al menos la mitad de su pantalla.
+function gameInView() {
+  const { top, bottom, height } = screen.getBoundingClientRect();
+  return Math.min(bottom, innerHeight) - Math.max(top, 0) >= Math.min(height, innerHeight) / 2;
+}
+
+// Intro y espacio pulsan el botón principal de la ventana abierta.
+function confirmOverlay(key) {
+  if (overlay.hidden || performance.now() < confirmFrom) return;
+  if (!primary.hidden) primary.click();
+  else if (!archive.hidden && key !== 'Space') archive.click();
+}
 
 window.addEventListener('keydown', event => {
   if (event.code === 'Escape' && expanded) {
@@ -492,15 +516,19 @@ window.addEventListener('keydown', event => {
     }
     return;
   }
-  if (!cabinet.contains(event.target)) return;
-  const action = keyboard[event.code];
-  if (!action || (state !== 'playing' && !(state === 'paused' && action === 'pause'))) return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
-  if (event.code === 'Space' && event.target.closest?.('button, a')) return;
-  event.preventDefault();
-  if (event.repeat) return;
-  pressed.set(event.code, action);
-  use(action);
+  if (!cabinet.contains(event.target) && !gameInView()) return;
+  const confirms = event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Space';
+  if (confirms && event.target.closest?.('button, a')) return;
+  const action = keyboard[event.code];
+  if (state === 'playing' ? action : state === 'paused' && action === 'pause') {
+    event.preventDefault();
+    pressed.set(event.code, action);
+    if (!event.repeat) use(action);
+  } else if (confirms && state !== 'playing') {
+    event.preventDefault();
+    if (!event.repeat) confirmOverlay(event.code);
+  }
 });
 window.addEventListener('keyup', event => pressed.delete(event.code));
 window.addEventListener('blur', pause);

@@ -65,7 +65,7 @@
   border: 1px solid #b88e9c;
   background: #744761 url("assets/miami.webp") center / cover no-repeat;
 }
-.game-screen:focus-visible { outline-offset: 3px; }
+.game-screen:focus { outline: none; }
 #game-viewport { position: absolute; inset: 0; }
 #game-viewport canvas { display: block; width: 100% !important; height: 100% !important; }
 .game-hud {
