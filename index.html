@@ -23,8 +23,9 @@
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="styles.css?v=a15abe5a2413">
   <link rel="stylesheet" href="once-once.css?v=602029133438">
+  <link rel="stylesheet" href="deseo/deseo.css?v=0c506c358b5a">
   <script src="gifs.js?v=061e9b2ac340" defer></script>
-  <script type="module" src="spotify.js?v=b8152a2d1794"></script>
+  <script type="module" src="spotify.js?v=8a8c06ea11c9"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -89,6 +90,7 @@
             <a class="button button-pink" href="#escuchar"><span class="triangle" aria-hidden="true"></span>Escuchar el álbum</a>
             <a class="button" href="postales/"><span aria-hidden="true">✧</span>Pedir un deseo</a>
           </div>
+          <button type="button" class="wish-countdown" id="wish-countdown" hidden><span aria-hidden="true"></span><span></span></button>
         </div>
 
         <div class="album-collage">
@@ -682,6 +684,32 @@
     </div>
   </dialog>
   <p class="cookie-status" id="cookie-status" role="status"></p>
+
+  <dialog class="wish-scene" id="wish-scene" aria-labelledby="wish-title">
+    <div class="wish-sky" aria-hidden="true"></div>
+    <img class="wish-cat" src="assets/brillos/copito-nube.svg" width="420" height="270" alt="" loading="lazy">
+    <canvas data-wish="canvas" aria-hidden="true"></canvas>
+    <button type="button" class="wish-close" data-wish-close aria-label="Cerrar"><span aria-hidden="true">×</span></button>
+    <div class="wish-content">
+      <div data-wish="panel-ask">
+        <h2 id="wish-title" lang="en" tabindex="-1" autofocus>Let’s make a wish</h2>
+        <p>Son las 11:11. <span data-wish="time"></span></p>
+        <form data-wish="form">
+          <input data-wish="input" type="text" maxlength="60" placeholder="Ojalá…" aria-label="Escribe tu deseo" autocomplete="off" enterkeyhint="send">
+          <button class="button button-pink" type="submit" disabled>Soplar mi deseo</button>
+          <p>Solo lo verá el cielo. No se guarda.</p>
+        </form>
+      </div>
+      <div data-wish="panel-done" hidden>
+        <h2 data-wish="done-title" tabindex="-1">Ya es una estrella</h2>
+        <p data-wish="stars"></p>
+        <div class="wish-actions">
+          <a class="button button-pink" data-wish="postcard" href="postales/">Escribirlo en una postal</a>
+          <button type="button" class="button" data-wish-close>Volver a la página</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="album-welcome" id="album-welcome" aria-labelledby="album-welcome-title">
     <div class="album-welcome-content">

@@ -1,0 +1,54 @@
+import { readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
+
+const minute = 60_000;
+export const totalStars = 11;
+const key = 'lenay.deseos';
+
+// Con ?hora=1111 la página cree que acaban de dar las 11:11. Sirve para probar
+// la escena a cualquier hora y no guarda estrellas.
+export const rehearsal = new URLSearchParams(location.search).get('hora') === '1111';
+
+function wishAt(date, hour) {
+  const time = new Date(date);
+  time.setHours(hour, 11, 0, 0);
+  return time;
+}
+
+let offset = 0;
+if (rehearsal) {
+  const now = new Date();
+  offset = wishAt(now, 11) - now;
+}
+
+export const now = () => new Date(Date.now() + offset);
+
+// Hay dos 11:11 al día, por la mañana y por la noche, en la hora de cada persona.
+export function isWishTime(date = now()) {
+  return date.getHours() % 12 === 11 && date.getMinutes() === 11;
+}
+
+export function wishEnds(date = now()) {
+  return wishAt(date, date.getHours()).getTime() + minute;
+}
+
+export function nextWish(date = now()) {
+  const tomorrow = new Date(date);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return [wishAt(date, 11), wishAt(date, 23), wishAt(tomorrow, 11)].find(time => time > date);
+}
+
+export const wishId = (date = now()) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}-${date.getHours()}`;
+
+export function readStars() {
+  const saved = readStoredJson('localStorage', key);
+  return Number.isInteger(saved?.stars) && saved.stars > 0 ? saved : { stars: 0, last: '' };
+}
+
+// Una estrella por cada 11:11. Del deseo solo se guarda que existió, nunca el texto.
+export function addStar(id) {
+  const saved = readStars();
+  if (rehearsal || saved.last === id) return Math.max(1, saved.stars);
+  const next = { stars: saved.stars + 1, last: id };
+  writeStored('localStorage', key, JSON.stringify(next));
+  return next.stars;
+}

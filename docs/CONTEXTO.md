@@ -49,6 +49,17 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - Los brillos siguen el [tablero dream pop de Lenay](https://pin.it/2KiJdXYYy): un punto blanco intenso, rayos finos, halo rosa y purpurina que cambia de color. No se usan estrellitas planas. Están en `assets/brillos/` y se generan con `python3 scripts/brillos.py assets/brillos`: `destello.webp` para la portada, las cabeceras y la imagen de Stories, y `purpurina.webp` para el marco de los GIFs elegidos en Postales, con una versión fija para quien reduce el movimiento. `assets/iconos/destello.svg` ya no se usa.
 - La 404 ocupa la ventana entera con el cielo de la portada y el televisor marcando las 4:04, con Copito en Miami. No usa JavaScript y sus rutas son absolutas, porque GitHub Pages la sirve desde cualquier dirección.
 
+## Las 11:11
+
+A las 11:11, por la mañana y por la noche y según el reloj de cada persona, la portada se convierte durante un minuto en un cielo donde pedir un deseo. La idea reúne el [tablero dream pop](https://pin.it/2KiJdXYYy), con su chica que sopla estrellas y su cielo lila, y la portada del álbum, donde un gato mira una estrella fugaz.
+
+- El 11:11 se dibuja con brillantina y once estrellas. Cada deseo enciende una. Con once se completa la constelación.
+- El deseo se escribe, se sopla y sus letras se deshacen hasta formar la estrella. El texto no se guarda ni se envía. Solo pasa a Postales, dentro de la misma pestaña, si la persona elige escribirlo en una postal.
+- La escena va antes que la ventana del álbum si se entra en ese minuto. Si dan las 11:11 con otra ventana abierta, espera a que se cierre. Sale una vez por pestaña y se puede volver a abrir desde el contador.
+- El resto del día, el televisor marca la hora real y el contador de la portada dice cuánto falta. Al tocarlo pasa una estrella fugaz.
+- Para probarla a cualquier hora se abre `/?hora=1111`. No guarda estrellas.
+- `deseo/hora.js` lleva el tiempo y las estrellas, `deseo/deseo.js` el contador y la apertura, `deseo/escena.js` los pasos y `deseo/cielo.js` el dibujo. La escena se descarga solo cuando hace falta. Con el movimiento reducido, el cielo se ve quieto.
+
 ## Chat con Boluda
 
 En `/boluda/` se puede escribirle a Boluda y reaccionar con emojis. La conversación usa las frases de Enmanuel, el dibujo de Boludino con su lazo rosa y una animación de escritura basada en el video de referencia. [Contexto y archivos del chat](CHAT-CON-BOLUDA.md).

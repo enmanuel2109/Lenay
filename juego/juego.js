@@ -1,6 +1,6 @@
 import { chapters, cities } from './niveles.js?v=98ffe139c935';
 import { createSound } from './sonido.js?v=a9f3cf4f702f';
-import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=0d05a0fdefa6';
+import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=41c3df2a1141';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');

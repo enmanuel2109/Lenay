@@ -22,3 +22,11 @@ export function writeStored(storage, key, value) {
     return false;
   }
 }
+
+export function removeStored(storage, key) {
+  try {
+    window[storage].removeItem(key);
+  } catch {
+    // Sin almacenamiento no hay nada que borrar.
+  }
+}

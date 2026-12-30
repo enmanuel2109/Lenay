@@ -1,4 +1,4 @@
-import { readStored, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
+import { readStored, writeStored } from './recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const welcome = document.getElementById('album-welcome');
 const platforms = document.querySelector('#escuchar .listen-grid');

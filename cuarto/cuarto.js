@@ -1,5 +1,5 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=0d05a0fdefa6';
-import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=6e34496acb21';
+import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=41c3df2a1141';
+import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const progress = readCopitoProgress();
 const lock = document.getElementById('room-lock');

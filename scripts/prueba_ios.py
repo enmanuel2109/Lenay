@@ -170,6 +170,17 @@ class Prueba:
         self.shot('spotify')
         return f'el aviso ocupa el {share:.0%} de la pantalla; Spotify solo tras aceptar'
 
+    def wish(self):
+        self.open('?hora=1111')
+        self.wait("return document.getElementById('wish-scene').open")
+        time.sleep(4)
+        self.shot('deseo-cielo')
+        self.js("const e=document.querySelector('[data-wish=input]');e.value='Un deseo de prueba';e.dispatchEvent(new Event('input',{bubbles:true}))")
+        self.js("document.querySelector('[data-wish=form]').requestSubmit()")
+        self.wait("return document.getElementById('wish-scene').dataset.step==='done'", 40)
+        self.shot('deseo-estrella')
+        return self.js("return document.querySelector('[data-wish=stars]').textContent")
+
     def postcard(self):
         self.open('postales/')
         self.js("const e=document.getElementById('wish');e.value='Un deseo de prueba';e.dispatchEvent(new Event('input',{bubbles:true}))")
@@ -292,7 +303,7 @@ def main():
         test = Prueba(driver, f'http://127.0.0.1:{server.server_port}/', args.salida, not args.chrome)
         print(driver.capabilities.get('browserName'), driver.capabilities.get('browserVersion'),
               driver.capabilities.get('platformName'), driver.capabilities.get('safari:platformVersion', ''))
-        for name, action in (('páginas', test.pages), ('cookies', test.cookies), ('postales', test.postcard),
+        for name, action in (('páginas', test.pages), ('cookies', test.cookies), ('deseo', test.wish), ('postales', test.postcard),
                              ('decora', test.decorate), ('chat', test.chat), ('juego', test.game), ('cuarto', test.room)):
             if args.solo in (None, name):
                 test.step(name, action)

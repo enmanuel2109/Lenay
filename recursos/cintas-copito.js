@@ -1,4 +1,4 @@
-import { readStoredJson, writeStored } from './almacenamiento.js?v=6e34496acb21';
+import { readStoredJson, writeStored } from './almacenamiento.js?v=e1f94ec466d6';
 
 const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';

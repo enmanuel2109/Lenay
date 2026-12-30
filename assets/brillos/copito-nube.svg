@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270">
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7fd"/><stop offset=".55" stop-color="#ffd9f0"/><stop offset="1" stop-color="#d9b6f2"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3b7a"/><stop offset=".45" stop-color="#33204f"/><stop offset="1" stop-color="#24163c"/></linearGradient>
+  </defs>
+  <style>
+    .cola{transform-box:fill-box;transform-origin:0 100%;animation:c 3.8s ease-in-out infinite}
+    .oreja{transform-box:fill-box;transform-origin:50% 100%;animation:o 5.4s ease-in-out infinite}
+    @keyframes c{50%{transform:rotate(13deg)}}
+    @keyframes o{0%,88%,100%{transform:none}92%{transform:rotate(9deg)}}
+    @media (prefers-reduced-motion:reduce){.cola,.oreja{animation:none}}
+  </style>
+  <path class="cola" d="M239 183c36 9 50-20 33-41-7-9-3-19 6-20" fill="none" stroke="#33204f" stroke-width="13" stroke-linecap="round"/>
+  <g fill="#f3a9de" stroke="#f3a9de" stroke-width="5" stroke-linejoin="round"><path d="M184 47 178 13c-.6-4 3-6 6-3l24 21ZM236 47l6-34c.6-4-3-6-6-3l-24 21Z"/><path d="M210 76c-31 0-47 34-52 72-4 31 12 45 52 45s56-14 52-45c-5-38-21-72-52-72Z"/><circle cx="210" cy="56" r="33"/></g>
+  <g fill="url(#g)">
+    <path d="M184 47 178 13c-.6-4 3-6 6-3l24 21Z"/>
+    <path class="oreja" d="M236 47l6-34c.6-4-3-6-6-3l-24 21Z"/>
+    <path d="M210 76c-31 0-47 34-52 72-4 31 12 45 52 45s56-14 52-45c-5-38-21-72-52-72Z"/>
+    <path d="M210 24c21 0 34 14 34 32 0 19-14 32-34 32s-34-13-34-32c0-18 13-32 34-32Z"/>
+  </g>
+  <path d="M52 268c-34 0-46-42-14-54-6-32 38-46 54-20 14-26 54-26 66-2 14-20 46-22 58-4 14-20 50-18 60 6 20-20 58-8 56 20 38-6 52 48 14 54Z" fill="url(#n)"/>
+  <path d="M96 214c10-12 26-12 34-2M232 206c10-10 26-10 34 2M300 222c8-8 20-8 26 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+</svg>

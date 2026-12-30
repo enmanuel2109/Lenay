@@ -1,5 +1,6 @@
-import { showAlbumWelcome } from './album.js?v=8ed933a7283f';
-import { readStored, readStoredJson, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
+import { wishFirst } from './deseo/deseo.js?v=c6642d759b8a';
+import { showAlbumWelcome } from './album.js?v=02813154945c';
+import { readStored, readStoredJson, writeStored } from './recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const key = 'lenay.spotify-consent.v1';
 const bannerClosedKey = 'lenay.cookies.bannerClosed';
@@ -116,8 +117,10 @@ if (typeof dialog.showModal === 'function') {
     // Primero la ventana con los enlaces del álbum, tras un instante para que
     // se vea la portada. El aviso de cookies espera a que se cierre, para que
     // nunca se vean los dos a la vez.
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       if (dialog.open) return;
+      // A las 11:11 el deseo va antes que nada, porque solo dura un minuto.
+      await wishFirst();
       showAlbumWelcome(() => {
         if (!readChoice() && !readStored('sessionStorage', bannerClosedKey)) openCookieBanner();
       });
