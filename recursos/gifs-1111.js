@@ -8,7 +8,7 @@ export const gifs = [
   ['estrella-fugaz', 'Estrella fugaz'],
   ['iguana', 'Iguana'],
   ['disco-concha', 'Disco Concha'],
-  ['gato', 'Gato'],
+  ['gato', 'Copito'],
   ['saturno', 'Saturno'],
   ['lenay', 'Lenay'],
   ['camioneta', 'Camioneta'],

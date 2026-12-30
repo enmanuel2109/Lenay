@@ -155,7 +155,7 @@ Los archivos originales proceden de la carpeta de GIFs de Lenay. Los trece GIFs 
 | `Estrella Fugaz.gif` | `estrella-fugaz` | Galería |
 | `Iguana.gif` | `iguana` | Galería |
 | `Seashell + Bola de Boliche.gif` | `disco-concha` | Galería |
-| `Gato.gif` | `gato` | Galería |
+| `Gato.gif` | `gato` | Galería, con el nombre «Copito» |
 | `Saturno.gif` | `saturno` | Galería |
 | `Lenay.gif` | `lenay` | Galería |
 | `Camioneta.gif` | `camioneta` | Ver más |

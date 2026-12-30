@@ -1,5 +1,5 @@
 import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers } from './postal.js?v=151c8060ee3e';
-import { gifs } from '../recursos/gifs-1111.js?v=0c3bc345a642';
+import { gifs } from '../recursos/gifs-1111.js?v=1f530b0c33cd';
 import { loadImage, readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
 import { readStored, removeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
