@@ -26,10 +26,15 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 - [Lenay Merch](https://lenay.shop/). Referencia de la identidad visual de la web. El juego conserva las fuentes Fraunces e Inter, los colores pastel y el fondo de palmeras del sitio.
 - [«miami»](https://youtu.be/me9K9opFQrU), [«barcelona»](https://youtu.be/Eav0aV3iIqY) y [11:11](https://ffm.to/lenay_11). Referencias musicales para el juego.
 - `juego/assets/miami.webp` y `juego/assets/barcelona.webp`. Panoramas originales ilustrados para el juego. Miami reúne fachadas art déco y palmeras. Barcelona combina balcones, mar y la Sagrada Família.
-- `juego/assets/copito.webp`. Ocho fotogramas de Copito de 112 × 76 px, distribuidos en dos filas de cuatro. La portada usa el primer fotograma en `copito-quieto.webp`. Las plataformas, relojes, estrellas y cintas se dibujan en Phaser.
+- `juego/assets/miami-2x.webp` y `juego/assets/barcelona-2x.webp`. Los mismos panoramas ampliados al doble con [ESRGAN](https://www.npmjs.com/package/@upscalerjs/esrgan-thick) y corregidos para que, reducidos a su tamaño, coincidan con el original. Se probó también NVIDIA Image Scaling, que oscurecía los bordes y marcaba el grano del papel. Se cargan después de los ligeros y solo en pantallas que los aprovechan. Con ahorro de datos o sin conexión se sigue con los ligeros.
+- `juego/assets/copito-3x.webp`. Ocho fotogramas de Copito de 336 × 228 px, distribuidos en dos filas de cuatro y ampliados de la misma forma desde el original `copito.webp`, de 112 × 76 px. La portada usa el primer fotograma en `copito-quieto.webp`. Las plataformas, relojes, estrellas y cintas se dibujan en Phaser.
 - [Phaser 3.90.0](https://github.com/phaserjs/phaser/releases/tag/v3.90.0). La distribución Arcade Physics se sirve desde `juego/vendor/` con su licencia MIT. [Paquete de origen](https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser-arcade-physics.min.js).
 - `juego/assets/copito-loop.flac`. Música de fondo de 14,17 segundos en un ciclo de ocho compases extraído de `Audio Juego.WAV`. El fundido de 24 ms enlaza los dos puntos de corte. El resto del ciclo conserva las muestras del WAV, a 44,1 kHz y 16 bits en estéreo.
 - `juego/sonido.js`. El altavoz habilita la música y los efectos de salto, caída, ciudad, estrella y cinta. Web Audio repite el archivo desde memoria y retoma el mismo punto al continuar después de una pausa.
+
+## Nitidez
+
+El lienzo tiene los píxeles reales de la pantalla. `sceneDetail()` en `juego.js` calcula cuántos corresponden a cada unidad del recorrido, hasta 2,25, y la cámara acerca la escena en esa proporción. Las posiciones de los niveles no cambian. Si el juego baja de 40 fotogramas por segundo, prueba con menos detalle y lo conserva solo si mejora la fluidez.
 
 ## Mantenimiento
 

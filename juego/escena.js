@@ -54,7 +54,7 @@ export class CopitoScene extends Phaser.Scene {
     this.load.on('loaderror', this.onLoadError, this);
     this.load.image('miami', './assets/miami.webp');
     this.load.image('barcelona', './assets/barcelona.webp');
-    this.load.spritesheet('copito', './assets/copito.webp', { frameWidth: 112, frameHeight: 76 });
+    this.load.spritesheet('copito', './assets/copito-3x.webp', { frameWidth: 336, frameHeight: 228 });
   }
 
   onLoadError() {
@@ -99,7 +99,7 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.collider(this.cat, this.platforms);
     this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
-    this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
+    this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setScale(1 / 3).setDepth(7);
     this.cameraTarget = { x, y: height / 2 };
     camera.startFollow(this.cameraTarget, true, this.reducedMotion ? 1 : .16, 1);
     camera.centerOn(x, height / 2);
@@ -109,27 +109,65 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   // Una pantalla más alta que el recorrido enseña más cielo arriba y algo más de suelo abajo.
+  // El lienzo tiene los píxeles reales de la pantalla y la cámara acerca el recorrido en esa proporción.
   resizeView() {
-    const view = this.scale.gameSize.height;
-    const extra = Math.max(0, view - height);
+    const { width, height: tall } = this.scale.gameSize;
+    this.detail = width / this.registry.get('width');
+    this.view = { width: width / this.detail, height: tall / this.detail };
+    const extra = Math.max(0, this.view.height - height);
     this.below = Math.round(Math.min(110, extra * .28));
-    this.cameras.main.setBounds(0, this.below - extra, this.level.width, view);
+    this.cameras.main.setZoom(this.detail).setBounds(0, this.below - extra, this.level.width, this.view.height);
+    this.sharpen(this.door.label, 12, 5);
+    this.clocks.forEach(({ label }) => this.sharpen(label, 17, 7));
+    this.loadSharpCities();
     this.surfaces.forEach(platform => this.paintPlatform(platform));
     this.resizeScenery();
   }
 
+  // Escribe el cartel a tamaño real y lo reduce, para que las letras salgan nítidas.
+  sharpen(label, size, side) {
+    label.setFontSize(size * this.detail).setPadding(side * this.detail, 3 * this.detail).setScale(1 / this.detail);
+  }
+
+  // Primero se juega con los fondos ligeros. Los nítidos llegan después y los sustituyen.
+  loadSharpCities() {
+    if (this.detail < 1.2 || navigator.connection?.saveData || this.load.isLoading()) return;
+    const missing = [this.city, ...Object.keys(cities)].filter((name, i, all) => all.indexOf(name) === i && !this.textures.exists(`${name}-2x`));
+    for (const name of missing) {
+      this.load.image(`${name}-2x`, `./assets/${name}-2x.webp`);
+      this.load.once(`filecomplete-image-${name}-2x`, () => { if (name === this.city) this.showScenery(); });
+    }
+    if (missing.length) this.load.start();
+  }
+
+  showScenery() {
+    this.scenery.setTexture(this.textures.exists(`${this.city}-2x`) ? `${this.city}-2x` : this.city);
+    this.resizeScenery();
+  }
+
   resizeScenery() {
-    const { width, height: view } = this.scale.gameSize;
+    const { width, height: view } = this.view;
     const scale = Math.max(view / this.scenery.height, (width + 60) / this.scenery.width);
     this.scenery.setScale(scale);
     this.moveScenery();
   }
 
   moveScenery() {
-    const width = this.scale.gameSize.width;
+    const { width, height: view } = this.view;
     const travel = this.scenery.displayWidth - width;
-    const progress = this.cameras.main.scrollX / (this.level.width - width);
-    this.scenery.setX((this.scenery.displayWidth / 2) - travel * (.06 + progress * .72));
+    const progress = this.corner().x / (this.level.width - width);
+    // El fondo no se desplaza con la cámara, pero sí recibe su acercamiento desde el centro.
+    const shift = (this.detail - 1) / 2;
+    this.scenery.setPosition(
+      this.scenery.displayWidth / 2 - travel * (.06 + progress * .72) + width * shift,
+      view * shift,
+    );
+  }
+
+  // Punto del recorrido que se ve en la esquina superior izquierda.
+  corner() {
+    const { scrollX, scrollY, width, height: tall, displayWidth, displayHeight } = this.cameras.main;
+    return { x: scrollX + (width - displayWidth) / 2, y: scrollY + (tall - displayHeight) / 2 };
   }
 
   buildPlatform(x, y, width, city, { travel = 0, pace = 0, fragile = false } = {}) {
@@ -300,8 +338,7 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   paintCity() {
-    this.scenery.setTexture(this.city);
-    this.resizeScenery();
+    this.showScenery();
     this.cameras.main.setBackgroundColor(cities[this.city].sky);
     this.surfaces.forEach(platform => this.paintPlatform(platform));
     this.clocks.forEach(clock => this.paintClock(clock, clock === this.clock));
@@ -312,6 +349,9 @@ export class CopitoScene extends Phaser.Scene {
   setRunning(running) {
     this.running = running;
     if (running) {
+      // El primer segundo no cuenta: aún se están preparando los dibujos.
+      this.pacedAt = this.time.now + 1000;
+      this.frames = 0;
       this.physics.world.resume();
       this.tweens.resumeAll();
     } else {
@@ -433,11 +473,17 @@ export class CopitoScene extends Phaser.Scene {
       }
     }
 
-    const camera = this.cameras.main;
+    const corner = this.corner();
     handlers.clockPosition(clock && {
-      x: 100 * (clock.x + 82 - camera.scrollX) / camera.width,
-      y: 100 * (clock.y - 89 - camera.scrollY) / camera.height,
+      x: 100 * (clock.x + 82 - corner.x) / this.view.width,
+      y: 100 * (clock.y - 89 - corner.y) / this.view.height,
     });
+    if (time > this.pacedAt) this.frames += 1;
+    if (time - this.pacedAt > 2000) {
+      handlers.pace(1000 * this.frames / (time - this.pacedAt));
+      this.pacedAt = time;
+      this.frames = 0;
+    }
     const overlaps = item => Math.abs(cat.x - item.art.x) < 39 && Math.abs(cat.y - item.art.y) < 36;
     this.sparks = this.sparks.filter(spark => {
       if (!overlaps(spark)) return true;

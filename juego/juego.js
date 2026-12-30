@@ -50,6 +50,9 @@ let state = 'loading';
 let scene;
 let game;
 let baseHeight = 520;
+let detailLimit = 2.25;
+let paceTrial;
+let paceSettled = false;
 let autoPlay = false;
 let expanded = false;
 let displayedLives = hearts.length;
@@ -67,13 +70,43 @@ function sceneHeight(width) {
   return Math.round(Math.min(1100, Math.max(baseHeight, width * available / stage.clientWidth)));
 }
 
+// Píxeles reales por cada unidad del recorrido, para que el dibujo no se vea borroso.
+function sceneDetail(width, height) {
+  const sharp = screen.clientWidth * window.devicePixelRatio / width;
+  const affordable = Math.sqrt(2_600_000 / (width * height));
+  return Math.max(1, Math.min(Math.ceil(sharp * 8) / 8, affordable, detailLimit));
+}
+
+// Si el móvil no llega a dibujarlo con soltura, prueba con menos detalle y lo deja solo si ayuda.
+function checkPace(fps) {
+  if (paceTrial) {
+    if (fps < paceTrial.fps * 1.2) {
+      detailLimit = paceTrial.limit;
+      paceSettled = true;
+    }
+    paceTrial = undefined;
+  } else if (!paceSettled && fps < 40 && detailLimit > 1) {
+    paceTrial = { fps, limit: detailLimit };
+    detailLimit = Math.max(1, game.scale.gameSize.width / sceneWidth() - .6);
+  } else {
+    return;
+  }
+  resizeGame();
+}
+
 function resizeGame() {
   const width = sceneWidth();
   const height = sceneHeight(width);
   cabinet.style.setProperty('--game-width', width);
   cabinet.style.setProperty('--game-height', height);
-  const size = game?.scale.gameSize;
-  if (size && (size.width !== width || size.height !== height)) game.scale.setGameSize(width, height);
+  if (!game) return;
+  const detail = sceneDetail(width, height);
+  const wide = Math.round(width * detail);
+  const tall = Math.round(height * detail);
+  const size = game.scale.gameSize;
+  if (size.width === wide && size.height === tall && game.registry.get('width') === width) return;
+  game.registry.set('width', width);
+  game.scale.setGameSize(wide, tall);
 }
 
 function syncFullscreen() {
@@ -332,9 +365,11 @@ const handlers = {
     byId('spark-score').textContent = `${score}/3`;
   },
   sound: audio.play,
+  pace: checkPace,
   ready(current) {
     const initial = !scene;
     scene = current;
+    resizeGame();
     state = 'ready';
     byId('chapter-title').textContent = chapters[index].name;
     byId('tape-status').textContent = current.tapeTaken ? 'Cinta encontrada' : 'Busca la cinta';
@@ -478,7 +513,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=df2d1a194aee');
+    const { CopitoScene, height } = await import('./escena.js?v=20f2c233cc72');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();
@@ -492,6 +527,7 @@ if (!window.Phaser) {
       scene: new CopitoScene(handlers, { index, resume: savedChapter >= 0 ? savedRun : null }),
       disableContextMenu: true,
       audio: { noAudio: true },
+      callbacks: { preBoot: created => created.registry.set('width', sceneWidth()) },
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       backgroundColor: '#f2bcaf',
     });
