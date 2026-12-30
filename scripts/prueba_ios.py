@@ -177,9 +177,10 @@ class Prueba:
         self.shot('deseo-cielo')
         self.js("const e=document.querySelector('[data-wish=input]');e.value='Un deseo de prueba';e.dispatchEvent(new Event('input',{bubbles:true}))")
         self.js("document.querySelector('[data-wish=form]').requestSubmit()")
+        self.js("window.fotogramas=0;const c=()=>{window.fotogramas+=1;requestAnimationFrame(c)};c()")
         self.wait("return document.getElementById('wish-scene').dataset.step==='done'", 40)
         self.shot('deseo-estrella')
-        return self.js("return document.querySelector('[data-wish=stars]').textContent")
+        return self.js("return document.querySelector('[data-wish=stars]').textContent+' · fotogramas: '+window.fotogramas")
 
     def postcard(self):
         self.open('postales/')

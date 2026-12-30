@@ -26,6 +26,7 @@ export function createSky(canvas, flare, still) {
   let frame = 0;
   let started = 0;
   let last = 0;
+  let slow = 0;
   let nextShooting = 2200;
   let ambient = [];
   let dust = [];
@@ -254,8 +255,21 @@ export function createSky(canvas, flare, still) {
     context.globalAlpha = 1;
   }
 
+  // En un móvil lento quita brillantina hasta que el cielo se mueva con soltura.
+  function lighten(gap) {
+    slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow < 10 || dust.length < 12) return;
+    slow = 0;
+    const half = (_, index) => index % 2;
+    dust = dust.filter(half);
+    ambient = ambient.filter(half);
+    if (trace.length > 160) trace = trace.filter(half);
+    sparks = sparks.filter(half);
+  }
+
   function loop(time) {
     started ||= time;
+    if (last) lighten(time - last);
     draw(time);
     frame = requestAnimationFrame(loop);
   }

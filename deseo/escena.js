@@ -1,6 +1,6 @@
 import { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
 import { writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
-import { createSky } from './cielo.js?v=72d63ecbcccc';
+import { createSky } from './cielo.js?v=e30725c3a0b7';
 import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=b7ee97088c1f';
 
 const dialog = document.getElementById('wish-scene');
@@ -79,11 +79,15 @@ export async function playScene() {
     show('fly');
     navigator.vibrate?.([12, 60, 12]);
     const stars = Math.max(before + 1, addStar(id));
-    sky.blow(text, area, getComputedStyle(input).font, Math.min(before, totalStars - 1), () => {
+    const arrive = () => {
+      if (dialog.dataset.step !== 'fly' || signal.aborted) return;
       part('stars').textContent = starText(stars);
       show('done');
       part('done-title').focus();
-    });
+    };
+    // Si el móvil no puede con la animación, la estrella llega igualmente.
+    window.setTimeout(arrive, 6500);
+    sky.blow(text, area, getComputedStyle(input).font, Math.min(before, totalStars - 1), arrive);
   }, { signal });
   part('postcard').addEventListener('click', () => writeStored('sessionStorage', 'lenay.deseo', text), { signal });
   for (const button of dialog.querySelectorAll('[data-wish-close]')) button.addEventListener('click', () => dialog.close(), { signal });

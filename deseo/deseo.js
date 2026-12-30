@@ -21,7 +21,7 @@ export function wishFirst() {
 function openWish() {
   if (!HTMLDialogElement.prototype.showModal) return Promise.resolve();
   if (!rehearsal) writeStored('sessionStorage', seenKey, wishId());
-  playing ??= import('./escena.js?v=f388ac85ceb7')
+  playing ??= import('./escena.js?v=8e182b211cbd')
     .then(({ playScene }) => playScene())
     .catch(() => {})
     .finally(() => { playing = undefined; });
