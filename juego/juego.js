@@ -371,9 +371,43 @@ soundButton.addEventListener('click', async () => {
   }
 });
 
+// Las dos flechas son un solo mando: Copito va hacia el lado donde está el dedo,
+// aunque se deslice de una a otra, pase por el hueco o se salga un poco.
+const pad = document.querySelector('.game-movement');
+const arrows = [...pad.querySelectorAll('[data-control]')];
+
+function steer(event) {
+  const [left, right] = arrows.map(arrow => arrow.getBoundingClientRect());
+  const offset = event.clientX - (left.right + right.left) / 2;
+  const current = pressed.get(event.pointerId);
+  // Un margen en el centro evita que un dedo quieto cambie de lado sin querer.
+  if (!current || Math.abs(offset) > 5) pressed.set(event.pointerId, offset < 0 ? 'left' : 'right');
+  showArrows();
+}
+
+function showArrows() {
+  arrows.forEach(arrow => arrow.classList.toggle('is-held', handlers.held(arrow.dataset.control)));
+}
+
+pad.addEventListener('pointerdown', event => {
+  if (state !== 'playing' || event.button !== 0) return;
+  event.preventDefault();
+  pad.setPointerCapture(event.pointerId);
+  steer(event);
+});
+pad.addEventListener('pointermove', event => {
+  if (pressed.has(event.pointerId)) steer(event);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  pad.addEventListener(type, event => {
+    pressed.delete(event.pointerId);
+    showArrows();
+  });
+}
+
 for (const button of controls) {
   const action = button.dataset.control;
-  button.addEventListener('pointerdown', event => {
+  if (!arrows.includes(button)) button.addEventListener('pointerdown', event => {
     if (state !== 'playing' || event.button !== 0) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);

@@ -279,6 +279,7 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.game-movement { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .game-controls .game-key {
   pointer-events: auto;
   border-color: #71405b9e;
