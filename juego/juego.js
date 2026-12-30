@@ -152,7 +152,7 @@ function showOverlay(title, text, action, { replay = false, room = false, focus 
 function updateControls() {
   const playing = state === 'playing';
   pauseButton.disabled = !playing;
-  touchControls.hidden = !playing;
+  touchControls.inert = !playing;
   if (!playing) shiftButton.hidden = true;
 }
 
@@ -169,6 +169,7 @@ function play() {
   hud.hidden = false;
   updateControls();
   screen.focus({ preventScroll: true });
+  if (!expanded) byId('game-stage').scrollIntoView({ block: 'nearest', behavior: 'instant' });
   scene.setRunning(true);
   scene.saveRun();
   audio.ambience(true);

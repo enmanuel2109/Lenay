@@ -14,7 +14,7 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 
 Las cinco cintas abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
 
-En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. En pantallas táctiles, las flechas quedan abajo a la izquierda y el salto abajo a la derecha. Las dos flechas son un solo mando: Copito va hacia el lado donde esté el dedo, aunque se deslice de una a otra sin levantarlo o se salga un poco. Cuando Copito está al alcance de un reloj, aparece sobre él el botón 11:11. El botón de pantalla completa amplía el juego en vertical u horizontal. Los botones admiten pulsar a la vez una dirección y el salto.
+En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. En pantallas táctiles, las flechas y el salto miden unos 60 px o más y nunca tapan el juego: van debajo de la pantalla o, con el móvil en horizontal, a los lados. Antes de empezar se ven atenuados. Las dos flechas son un solo mando: Copito va hacia el lado donde esté el dedo, aunque se deslice de una a otra sin levantarlo o se salga un poco. Cuando Copito está al alcance de un reloj, aparece sobre él el botón 11:11. El botón de pantalla completa amplía el juego en vertical u horizontal. Los botones admiten pulsar a la vez una dirección y el salto.
 
 La guía «Cómo jugar» ilustra el recorrido desde el reloj hasta la cinta y la puerta, con los controles en teclas dibujadas. Las ventanas de inicio, pausa, cinta recuperada y fin de partida tienen su propia ilustración.
 

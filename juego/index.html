@@ -16,12 +16,12 @@
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=8293de525d8e">
+  <link rel="stylesheet" href="juego.css?v=61b91e2c9ed9">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=ed061d361f0c">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=a4a0eb154ec6"></script>
+  <script type="module" src="juego.js?v=935123573fe5"></script>
 </head>
 <body class="copito-page atelier-page">
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -54,57 +54,59 @@
           </button>
         </div>
       </div>
-      <div class="game-screen" id="game-screen" tabindex="-1" aria-label="Partida de Copito">
-        <div id="game-viewport" aria-hidden="true"></div>
-        <div class="game-hud" id="hud" hidden>
-          <div class="game-hud-group">
-            <span id="city-name">Miami</span>
-            <span><span class="game-tape-icon" aria-hidden="true">▣</span><span id="tape-status">Busca la cinta</span></span>
+      <div class="game-stage" id="game-stage">
+        <div class="game-screen" id="game-screen" tabindex="-1" aria-label="Partida de Copito">
+          <div id="game-viewport" aria-hidden="true"></div>
+          <div class="game-hud" id="hud" hidden>
+            <div class="game-hud-group">
+              <span id="city-name">Miami</span>
+              <span><span class="game-tape-icon" aria-hidden="true">▣</span><span id="tape-status">Busca la cinta</span></span>
+            </div>
+            <div class="game-hud-group">
+              <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span id="life-count" hidden>7</span>
+              </span>
+              <span aria-label="Estrellas"><span aria-hidden="true">✦</span><span id="spark-score">0/3</span></span>
+            </div>
           </div>
-          <div class="game-hud-group">
-            <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span class="pixel-heart" aria-hidden="true"></span>
-              <span id="life-count" hidden>7</span>
-            </span>
-            <span aria-label="Estrellas"><span aria-hidden="true">✦</span><span id="spark-score">0/3</span></span>
+          <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
+          <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
+            <div class="game-note">
+              <div class="game-note-head">
+                <div>
+                  <span class="note-clock" aria-hidden="true">11:11</span>
+                  <h2 id="overlay-title" tabindex="-1">Una cinta perdida</h2>
+                </div>
+                <span class="note-art" aria-hidden="true">
+                  <span class="note-cassette game-cassette"></span>
+                  <span class="note-pause"></span>
+                  <span class="note-heart pixel-heart is-empty"></span>
+                </span>
+              </div>
+              <p id="overlay-body">Sigue los relojes de Miami a Barcelona. Recoge la cinta y llévala a la puerta del cuarto.</p>
+              <p class="note-score" id="overlay-score" hidden><span class="note-stars" aria-hidden="true"></span><span class="note-score-label"></span></p>
+              <div class="game-actions">
+                <button type="button" class="button button-pink" id="primary" disabled>Cargando…</button>
+                <button type="button" class="button" id="secondary" hidden>Volver a jugar</button>
+                <a class="button" href="../cuarto/" id="archive" hidden>Entrar al cuarto</a>
+              </div>
+              <noscript><p>Activa JavaScript para jugar.</p></noscript>
+            </div>
           </div>
         </div>
-        <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" hidden>
+        <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" inert>
           <div class="game-movement">
             <button type="button" class="game-key" data-control="left" aria-label="Mover a la izquierda"><span aria-hidden="true">←</span></button>
             <button type="button" class="game-key" data-control="right" aria-label="Mover a la derecha"><span aria-hidden="true">→</span></button>
           </div>
           <button type="button" class="game-key game-jump" data-control="jump" aria-label="Saltar"><span aria-hidden="true">↑</span><span aria-hidden="true">Saltar</span></button>
-        </div>
-        <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
-        <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
-          <div class="game-note">
-            <div class="game-note-head">
-              <div>
-                <span class="note-clock" aria-hidden="true">11:11</span>
-                <h2 id="overlay-title" tabindex="-1">Una cinta perdida</h2>
-              </div>
-              <span class="note-art" aria-hidden="true">
-                <span class="note-cassette game-cassette"></span>
-                <span class="note-pause"></span>
-                <span class="note-heart pixel-heart is-empty"></span>
-              </span>
-            </div>
-            <p id="overlay-body">Sigue los relojes de Miami a Barcelona. Recoge la cinta y llévala a la puerta del cuarto.</p>
-            <p class="note-score" id="overlay-score" hidden><span class="note-stars" aria-hidden="true"></span><span class="note-score-label"></span></p>
-            <div class="game-actions">
-              <button type="button" class="button button-pink" id="primary" disabled>Cargando…</button>
-              <button type="button" class="button" id="secondary" hidden>Volver a jugar</button>
-              <a class="button" href="../cuarto/" id="archive" hidden>Entrar al cuarto</a>
-            </div>
-            <noscript><p>Activa JavaScript para jugar.</p></noscript>
-          </div>
         </div>
       </div>
       <p class="game-message" id="game-message" role="status">Usa los relojes para abrir camino entre las dos ciudades.</p>
