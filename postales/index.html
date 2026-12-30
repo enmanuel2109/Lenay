@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="../styles.css?v=a15abe5a2413">
   <link rel="stylesheet" href="postales.css?v=c4b876c73707">
   <link rel="stylesheet" href="../once-once.css?v=a9dbbfe244f5">
-  <link rel="stylesheet" href="../experiencias.css?v=a8a2c3b465aa">
-  <script type="module" src="editor.js?v=f8fc4a5d9711"></script>
+  <link rel="stylesheet" href="../experiencias.css?v=8cea29d9940c">
+  <script type="module" src="editor.js?v=8ee72e47d1da"></script>
 </head>
 <body class="postcard-page atelier-page">
   <a class="skip-link" href="#taller">Saltar al editor</a>
@@ -79,7 +79,7 @@
         <ol class="postcard-steps" aria-label="Pasos para crear la postal">
           <li aria-current="step">Escribe</li>
           <li>Decora</li>
-          <li>Descarga</li>
+          <li>Comparte</li>
         </ol>
         <h2 id="postcard-step" tabindex="-1">Tu deseo</h2>
 
@@ -136,7 +136,8 @@
         <div data-panel="2" hidden>
           <p>Gira la postal para revisar el deseo.</p>
           <div class="postcard-export">
-            <button type="button" class="button button-pink" id="download" disabled>Descargar PDF</button>
+            <button type="button" class="button button-pink" id="share-story">Compartir en Stories o WhatsApp</button>
+            <button type="button" class="button" id="download" disabled>Descargar PDF</button>
             <button type="button" class="button" id="share" hidden>Compartir PDF</button>
           </div>
           <p class="postcard-feedback" id="export-status" role="status"></p>
@@ -150,5 +151,29 @@
       </section>
     </div>
   </main>
+  <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-head">
+      <h2 id="share-title" tabindex="-1" autofocus>Comparte tu postal</h2>
+      <form method="dialog"><button class="share-close" type="submit" aria-label="Cerrar"><span aria-hidden="true">×</span></button></form>
+    </div>
+    <div class="share-body">
+      <div class="share-frame"><img id="share-preview" alt="Imagen vertical con tu postal, el logo de Lenay y lenay-music.com" width="1080" height="1920" hidden></div>
+      <div class="share-options">
+        <fieldset class="postcard-options share-wish">
+          <legend>Tu deseo</legend>
+          <label class="button"><input type="radio" name="share-wish" value="visible" checked><span>Enseñarlo</span></label>
+          <label class="button"><input type="radio" name="share-wish" value="secret"><span>En secreto</span></label>
+        </fieldset>
+        <p>Lista para Stories, estados y chats de WhatsApp.</p>
+        <button type="button" class="button button-pink" id="share-image" hidden>Compartir</button>
+        <div class="share-more">
+          <button type="button" class="button" id="download-image" disabled>Descargar</button>
+          <button type="button" class="button" id="copy-link">Copiar enlace</button>
+        </div>
+        <p class="share-tip">En Stories, pega el enlace con el sticker «Enlace» para que se pueda tocar.</p>
+        <p class="share-status" id="share-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

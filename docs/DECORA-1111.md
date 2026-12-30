@@ -23,6 +23,7 @@ En Lenay, la foto y los controles usan los paneles rosa y lila, Fraunces para el
 | [`decora/index.html`](../decora/index.html) y [`decora.css`](../decora/decora.css) | Página, botones, controles y adaptación a pantallas estrechas |
 | [`decora/editor.js`](../decora/editor.js) | Foto, selección, capas, historial, zoom y descargas |
 | [`decora/exportar.js`](../decora/exportar.js) | Compone el PNG y lee los fotogramas de las animaciones para el GIF descargable |
+| [`recursos/historia.js`](../recursos/historia.js) y [`recursos/compartir.js`](../recursos/compartir.js) | Imagen vertical para Stories y WhatsApp con la foto enmarcada, y la ventana para compartirla. Comunes con Postales |
 | [`recursos/gifs-1111.js`](../recursos/gifs-1111.js) | Dieciocho animaciones WebP y sus imágenes fijas, compartidas con Postales |
 | [`recursos/imagen-local.js`](../recursos/imagen-local.js) | Carga y ajuste de fotos en el navegador, compartidos con Postales |
 | [`assets/decora-lenay-deja-vu.webp`](../assets/decora-lenay-deja-vu.webp) | Miniatura de «deja vu» recortada a 960 × 720 para la muestra en portada y la foto inicial del editor. [Videoclip](https://www.youtube.com/watch?v=inDd7he_A4Q) · [Miniatura original](https://i.ytimg.com/vi/inDd7he_A4Q/maxresdefault.jpg) |

@@ -178,7 +178,11 @@ class Prueba:
         self.wait("return !document.getElementById('download').disabled")
         self.shot('postal')
         assert self.css('#download').text == 'Descargar PDF' and not self.css('#export-status').text
-        return 'PDF preparado; compartir visible: ' + str(self.js("return !document.getElementById('share').hidden"))
+        self.click('#share-story')
+        self.wait("return document.getElementById('share-preview').naturalWidth===1080", 60)
+        self.shot('postal-historia')
+        assert self.js("return !document.getElementById('share-image').hidden"), 'Safari no permite compartir la imagen'
+        return 'PDF e imagen preparados; compartir PDF visible: ' + str(self.js("return !document.getElementById('share').hidden"))
 
     def decorate(self):
         details = []

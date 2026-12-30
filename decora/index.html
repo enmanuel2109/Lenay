@@ -17,10 +17,10 @@
   <meta property="og:image:alt" content="Lenay en el videoclip de deja vu">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=a15abe5a2413">
-  <link rel="stylesheet" href="decora.css?v=21ba7f8f99e1">
+  <link rel="stylesheet" href="decora.css?v=a16aecc1a4c6">
   <link rel="stylesheet" href="../once-once.css?v=a9dbbfe244f5">
-  <link rel="stylesheet" href="../experiencias.css?v=a8a2c3b465aa">
-  <script type="module" src="editor.js?v=f71ffd11ccd5"></script>
+  <link rel="stylesheet" href="../experiencias.css?v=8cea29d9940c">
+  <script type="module" src="editor.js?v=3015945a85d7"></script>
 </head>
 <body class="decorate-page atelier-page">
   <a class="skip-link" href="#taller">Saltar al editor</a>
@@ -86,12 +86,32 @@
         <button type="button" class="button" id="bring-front" disabled>Traer al frente</button>
         <button type="button" class="button" id="remove-sticker" disabled>Quitar GIF</button>
       </div>
-      <div class="decorate-export" role="group" aria-label="Descargar foto">
+      <div class="decorate-export" role="group" aria-label="Compartir y descargar la foto">
+        <button type="button" class="button button-pink" id="share-story" disabled>Compartir en Stories o WhatsApp</button>
         <button type="button" class="button" id="export-png" disabled>Descargar PNG</button>
-        <button type="button" class="button button-pink" id="export-gif" disabled>Descargar GIF animado</button>
+        <button type="button" class="button" id="export-gif" disabled>Descargar GIF animado</button>
       </div>
       <p id="decorate-status" class="decorate-status" role="status"></p>
     </section>
   </main>
+  <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-head">
+      <h2 id="share-title" tabindex="-1" autofocus>Comparte tu foto</h2>
+      <form method="dialog"><button class="share-close" type="submit" aria-label="Cerrar"><span aria-hidden="true">×</span></button></form>
+    </div>
+    <div class="share-body">
+      <div class="share-frame"><img id="share-preview" alt="Imagen vertical con tu foto, el logo de Lenay y lenay-music.com" width="1080" height="1920" hidden></div>
+      <div class="share-options">
+        <p>Lista para Stories, estados y chats de WhatsApp.</p>
+        <button type="button" class="button button-pink" id="share-image" hidden>Compartir</button>
+        <div class="share-more">
+          <button type="button" class="button" id="download-image" disabled>Descargar</button>
+          <button type="button" class="button" id="copy-link">Copiar enlace</button>
+        </div>
+        <p class="share-tip">En Stories, pega el enlace con el sticker «Enlace» para que se pueda tocar.</p>
+        <p class="share-status" id="share-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -2,6 +2,8 @@ import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers 
 import { gifs } from '../recursos/gifs-1111.js?v=0c3bc345a642';
 import { loadImage, readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
+import { handwriting, paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=d151a0c121f3';
+import { openShare, refreshShare, saveFile } from '../recursos/compartir.js?v=1d6dea6f7b7d';
 
 const byId = id => document.getElementById(id);
 const editor = byId('postcard-editor');
@@ -184,6 +186,33 @@ function toggleGif(gif) {
   updateSelection();
 }
 
+async function decoratedCover() {
+  await Promise.all([cityReady, typefaceReady, photoReady]);
+  const stickers = await Promise.all(selected.map(gif => loadImage(gif.poster)));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d').drawImage(cover, 0, 0);
+  drawStickers(canvas, stickers);
+  return canvas;
+}
+
+async function storyFile() {
+  const secret = byId('share-dialog').querySelector('[value="secret"]').checked;
+  const front = await decoratedCover();
+  const x = storyWidth / 2;
+  const blob = await paintStory(context => {
+    if (secret) {
+      placeCard(context, front, { x, y: 915, width: 930, height: 620, angle: -3 });
+      handwriting(context, 'Ya pedí mi deseo', 1385);
+    } else {
+      placeCard(context, front, { x: x - 22, y: 748, width: 840, height: 560, angle: -4 });
+      placeCard(context, letter, { x: x + 14, y: 1192, width: 870, height: 580, angle: 2.5 });
+    }
+  });
+  return new File([blob], `postal-1111-${city.code.toLowerCase()}.jpg`, { type: blob.type });
+}
+
 async function prepareExport() {
   const revision = ++exportRevision;
   download.disabled = true;
@@ -191,14 +220,8 @@ async function prepareExport() {
   share.hidden = true;
   exportStatus.textContent = 'Preparando el PDF…';
   try {
-    await Promise.all([cityReady, typefaceReady, photoReady]);
-    const stickers = await Promise.all(selected.map(gif => loadImage(gif.poster)));
+    const exportCover = await decoratedCover();
     if (revision !== exportRevision) return;
-    const exportCover = document.createElement('canvas');
-    exportCover.width = width;
-    exportCover.height = height;
-    exportCover.getContext('2d').drawImage(cover, 0, 0);
-    drawStickers(exportCover, stickers);
     const pdf = await postcardPdf([exportCover, letter]);
     if (revision !== exportRevision) return;
 
@@ -238,13 +261,7 @@ function savePdf() {
     prepareExport();
     return;
   }
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(preparedFile);
-  link.download = preparedFile.name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
+  saveFile(preparedFile);
 }
 
 function newPostcard() {
@@ -317,6 +334,8 @@ next.addEventListener('click', () => {
 previous.addEventListener('click', () => goToStep(step - 1));
 restart.addEventListener('click', newPostcard);
 download.addEventListener('click', savePdf);
+byId('share-story').addEventListener('click', () => openShare(storyFile));
+for (const input of document.querySelectorAll('[name="share-wish"]')) input.addEventListener('change', refreshShare);
 share.addEventListener('click', async () => {
   if (!preparedFile) return;
   try {

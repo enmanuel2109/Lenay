@@ -159,6 +159,7 @@
   text-align: center;
 }
 .decorate-export { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .42rem; }
+.decorate-export > :first-child { grid-column: 1 / -1; }
 
 @media (max-width: 35rem) {
   .decorate-actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }

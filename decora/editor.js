@@ -1,5 +1,7 @@
 import { gifs } from '../recursos/gifs-1111.js?v=0c3bc345a642';
 import { openPhoto, loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
+import { paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=d151a0c121f3';
+import { openShare, saveFile } from '../recursos/compartir.js?v=1d6dea6f7b7d';
 
 const byId = id => document.getElementById(id);
 const viewport = byId('viewport');
@@ -15,6 +17,7 @@ const rotationInput = byId('rotation');
 const status = byId('decorate-status');
 const pngButton = byId('export-png');
 const gifButton = byId('export-gif');
+const storyButton = byId('share-story');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const catalog = new Map(gifs.map(gif => [gif.id, gif]));
@@ -61,6 +64,7 @@ function syncControls() {
   byId('bring-front').disabled = !sticker || stickers.at(-1)?.id === selectedId;
   byId('remove-sticker').disabled = !sticker;
   pngButton.disabled = !photo || openingPhoto || exporting;
+  storyButton.disabled = pngButton.disabled;
   gifButton.disabled = pngButton.disabled || !stickers.length;
   photoInput.disabled = exporting;
   zoomInput.disabled = !photo;
@@ -397,26 +401,33 @@ photoInput.addEventListener('change', async () => {
   }
 });
 
+function composition() {
+  return { photo, ...dimensions(), stickers: stickers.map(sticker => ({ ...sticker, asset: catalog.get(sticker.gif) })) };
+}
+
+async function storyFile() {
+  const { stillCanvas } = await import('./exportar.js?v=b71197f08bd3');
+  const image = await stillCanvas(composition(), 1800);
+  const scale = Math.min(860 / image.width, 880 / image.height);
+  const blob = await paintStory(context => placeCard(context, image, {
+    x: storyWidth / 2, y: 975, width: image.width * scale, height: image.height * scale, angle: -2.5, frame: 26,
+  }));
+  return new File([blob], 'lenay-1111-historia.jpg', { type: blob.type });
+}
+
 async function download(format) {
   if (openingPhoto || exporting) return;
   exporting = true;
   gesture = undefined;
   syncControls();
-  const snapshot = { photo, ...dimensions(), stickers: stickers.map(sticker => ({ ...sticker, asset: catalog.get(sticker.gif) })) };
+  const snapshot = composition();
   status.textContent = format === 'gif' ? 'Preparando el GIF animado…' : 'Preparando la imagen…';
   try {
-    const { exportComposition } = await import('./exportar.js?v=48efcfaecd8a');
+    const { exportComposition } = await import('./exportar.js?v=b71197f08bd3');
     const { blob, width, height } = await exportComposition(snapshot, format, percent => {
       status.textContent = `Preparando el GIF animado… ${percent}%`;
     });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `lenay-1111.${format}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    saveFile(new File([blob], `lenay-1111.${format}`, { type: blob.type }));
     status.textContent = `Descarga preparada · ${width} × ${height} px.`;
   } catch {
     status.textContent = 'No se pudo preparar el archivo. Vuelve a intentarlo.';
@@ -426,6 +437,7 @@ async function download(format) {
   }
 }
 
+storyButton.addEventListener('click', () => openShare(storyFile));
 pngButton.addEventListener('click', () => download('png'));
 gifButton.addEventListener('click', () => download('gif'));
 motion.addEventListener('change', renderStickers);

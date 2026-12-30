@@ -216,6 +216,17 @@ async function stillPng({ photo, stickers }, images, { width, height }) {
   }
 }
 
+// Foto y GIFs fijos en un lienzo, para la imagen de Stories.
+export async function stillCanvas({ photo, stickers, width, height }, maxEdge) {
+  const images = await Promise.all(stickers.map(sticker => loadImage(sticker.asset.poster)));
+  const size = outputSize({ width, height }, maxEdge, 4_000_000);
+  const canvas = makeCanvas(size.width, size.height);
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  drawComposition(context, photo, stickers, images);
+  return canvas;
+}
+
 export async function exportComposition(composition, format, progress) {
   if (format === 'gif' && composition.stickers.length) return animatedGif(composition, progress);
   const images = await Promise.all(composition.stickers.map(sticker => loadImage(sticker.asset.poster)));
