@@ -43,6 +43,14 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 - **Celebración.** Al llegar a la puerta con la cinta, Copito salta, la cinta sube y vuela confeti durante unos dos segundos. La cinta ya está guardada antes. Un clic o `Intro` pasan a la ventana final; el espacio no, por si aún se está saltando.
 - Con la preferencia de movimiento reducido no hay gestos, partículas ni celebración.
 
+## Tu mejor marca
+
+Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero cuentan las estrellas y, a igualdad, el tiempo. El tiempo solo corre mientras se juega, sigue tras perder una vida y se conserva en una partida a medias. Reiniciar el nivel lo pone a cero.
+
+- La lista de cintas y la ventana de inicio enseñan la marca. La ventana final dice «¡Nueva marca!» o recuerda la que hay que superar.
+- El cronómetro solo aparece durante la partida cuando ya hay una marca. La primera vez se juega con calma.
+- Las cintas recuperadas antes de medir el tiempo conservan sus estrellas. Una partida a medias de entonces termina sin tiempo.
+
 ## Nitidez
 
 El lienzo tiene los píxeles reales de la pantalla. `sceneDetail()` en `juego.js` calcula cuántos corresponden a cada unidad del recorrido, hasta 2,25, y la cámara acerca la escena en esa proporción. Las posiciones de los niveles no cambian. Si el juego baja de 40 fotogramas por segundo, prueba con menos detalle y lo conserva solo si mejora la fluidez.

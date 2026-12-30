@@ -260,6 +260,8 @@
   font: 650 .77rem/1.26 var(--body);
 }
 .note-stars { color: #a5237c; letter-spacing: .1em; }
+.game-note .note-score.is-record { border-color: #e2b45f; background: linear-gradient(120deg, #fff6d3, #ffe3ef); color: #6b3560; }
+.game-time, .chapter-list button small { font-variant-numeric: tabular-nums; }
 .game-actions { display: flex; flex-wrap: wrap; gap: .34rem; margin-top: .7rem; }
 .game-actions #secondary { background: var(--pastel-lilac); border-color: #cab8db; color: #513367; }
 /* Los controles táctiles nunca tapan el juego: van debajo o, en un móvil en horizontal, a los lados. */
@@ -504,6 +506,13 @@
 }
 
 @container copito-screen (max-width: 18.5rem) {
+  .game-hud .game-lives { --heart-size: .78rem; }
+  .game-hud .game-hud-group { gap: .22rem; }
+  .game-hud .game-hud-group > span { padding-inline: .4em; }
+  .game-note .note-clock { display: none; }
+  .game-note .note-art { width: 2.3rem; }
+  .game-note .game-note-head { margin-bottom: .4rem; padding-bottom: .4rem; }
+  .game-note .game-actions { margin-top: .45rem; }
   .game-note .game-actions { gap: .35rem; }
   .game-note .game-actions .button { padding-inline: .68rem; }
 }

@@ -1,6 +1,8 @@
 import { chapters, cities } from './niveles.js?v=2b4067baead2';
 import { createSound } from './sonido.js?v=ddb862838340';
-import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=41c3df2a1141';
+import {
+  hasUnlockedCopitoRoom, readCopitoMarks, readCopitoProgress, readCopitoRun, saveCopitoMark, saveCopitoProgress, saveCopitoRun,
+} from '../recursos/cintas-copito.js?v=9b57ca1c7856';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -19,6 +21,7 @@ const livesIndicator = byId('lives');
 const lifeCount = byId('life-count');
 const hearts = [...livesIndicator.querySelectorAll(':scope > .pixel-heart')];
 const overlayScore = byId('overlay-score');
+const timer = byId('run-time');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
@@ -177,8 +180,15 @@ function message(text) {
   if (status.textContent !== text) status.textContent = text;
 }
 
+// 28,4 s se escribe 0:28,4.
+function formatTime(milliseconds) {
+  const tenths = Math.floor(milliseconds / 100);
+  return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')},${tenths % 10}`;
+}
+
 function renderChapters() {
   const progress = readCopitoProgress();
+  const marks = readCopitoMarks();
   const activeRun = readCopitoRun();
   const unlocked = hasUnlockedCopitoRoom(progress);
   roomReward.hidden = !unlocked;
@@ -193,7 +203,8 @@ function renderChapters() {
     number.textContent = String(position + 1).padStart(2, '0');
     title.textContent = name;
     const locked = position > 0 && !Object.hasOwn(progress, chapters[position - 1].id);
-    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3` : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
+    const mark = marks[id];
+    status.textContent = locked ? 'Bloqueada' : Object.hasOwn(progress, id) ? `✦ ${progress[id]}/3${mark ? ` · ${formatTime(mark.time)}` : ''}` : activeRun?.chapter === id ? 'Continuar' : 'Jugar';
     button.type = 'button';
     button.disabled = locked || state === 'loading' || state === 'error';
     if (position === index) button.setAttribute('aria-current', 'true');
@@ -204,12 +215,13 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = '', room = false, focus = true, score } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, focus = true, score, detail, record = false } = {}) {
   overlay.dataset.state = state;
   overlayScore.hidden = score === undefined;
   if (score !== undefined) {
     overlayScore.querySelector('.note-stars').textContent = '✦'.repeat(score) + '✧'.repeat(3 - score);
-    overlayScore.querySelector('.note-score-label').textContent = `${score} de 3 estrellas`;
+    overlayScore.querySelector('.note-score-label').textContent = detail ?? `${score} de 3 estrellas`;
+    overlayScore.classList.toggle('is-record', record);
   }
   heading.textContent = title;
   description.textContent = text;
@@ -260,6 +272,7 @@ function pause() {
   audio.ambience(false);
   clearInput();
   updateControls();
+  scene.saveRun();
   showOverlay('Pausa', 'Copito se queda donde lo dejaste.', 'Continuar', { replay: 'Reiniciar nivel' });
 }
 
@@ -277,25 +290,37 @@ function gameOver() {
   else showEnd();
 }
 
-function finish(score) {
+// Lo que cuenta la ventana final cuando la cinta ya estaba recuperada.
+function describeMark(record, stars, mark) {
+  const time = mark ? ` en ${formatTime(mark.time)}` : '';
+  const before = `${stars} de 3 estrellas${time}`;
+  return record ? `Antes tenías ${before}.` : `Tu mejor marca sigue siendo ${before}.`;
+}
+
+function finish(score, elapsed) {
   const chapter = chapters[index];
+  const stars = readCopitoProgress()[chapter.id];
+  const mark = readCopitoMarks()[chapter.id];
+  const repeated = stars !== undefined;
+  // Sin tiempo solo hay marca nueva si mejoran las estrellas.
+  const record = (saveCopitoMark(chapter.id, score, elapsed) || score > stars) && repeated;
   saveCopitoProgress(chapter.id, score);
   saveCopitoRun(null);
   state = 'finished';
   updateControls();
   clearInput();
   renderChapters();
-  message('¡Cinta recuperada!');
+  message(record ? '¡Nueva marca!' : '¡Cinta recuperada!');
   handlers.clockPosition(null);
   const last = index === chapters.length - 1;
   scene.celebrate().then(() => {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
     showOverlay(
-      last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-      last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
+      record ? '¡Nueva marca!' : last ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      repeated ? describeMark(record, stars, mark) : last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
-      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score },
+      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score, record, detail: Number.isFinite(elapsed) ? `${score} de 3 · ${formatTime(elapsed)}` : undefined },
     );
   });
 }
@@ -343,6 +368,14 @@ function use(action) {
   } else if (action === 'shift') {
     scene.shift();
   }
+}
+
+// El cronómetro solo aparece cuando ya hay una marca que superar.
+function showTime(elapsed) {
+  if (timer.hidden) return;
+  const seconds = Math.floor(elapsed / 1000);
+  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  if (timer.textContent !== text) timer.textContent = text;
 }
 
 function renderLives(remaining) {
@@ -411,6 +444,7 @@ const handlers = {
     byId('spark-score').textContent = `${score}/3`;
   },
   sound: audio.play,
+  clock: showTime,
   pace: checkPace,
   ready(current) {
     const initial = !scene;
@@ -422,6 +456,9 @@ const handlers = {
     message('Usa los relojes para abrir camino entre las dos ciudades.');
     handlers.score(current.score);
     renderLives(current.lives);
+    const mark = readCopitoMarks()[current.level.id];
+    timer.hidden = !mark || Number.isNaN(current.elapsed);
+    showTime(current.elapsed);
     handlers.clockPosition(null);
     updateControls();
     renderChapters();
@@ -435,7 +472,10 @@ const handlers = {
       primary.disabled = false;
     } else {
       const chapter = chapters[index];
-      showOverlay(chapter.name, chapter.intro, 'Jugar');
+      const stars = readCopitoProgress()[chapter.id];
+      showOverlay(chapter.name, chapter.intro, 'Jugar', {
+        score: stars, detail: mark ? `Tu marca: ${formatTime(mark.time)}` : 'Tu mejor marca',
+      });
     }
   },
 };
@@ -587,7 +627,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=4e322fb5f0ee');
+    const { CopitoScene, height } = await import('./escena.js?v=b4581a83c630');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

@@ -2,8 +2,10 @@ import { readStoredJson, writeStored } from './almacenamiento.js?v=e1f94ec466d6'
 
 const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';
+const markKey = 'lenay.copito.marcas';
 export const tapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
 const session = {};
+const sessionMarks = {};
 const storage = ['localStorage', 'sessionStorage'];
 
 function write(item, value) {
@@ -28,6 +30,34 @@ export function saveCopitoProgress(id, sparks) {
   const progress = readCopitoProgress();
   session[id] = Math.max(progress[id] ?? 0, sparks);
   write(key, { ...progress, [id]: session[id] });
+}
+
+// Una marca es un recorrido completo: primero cuentan las estrellas y, a igualdad, el tiempo.
+function beats(mark, other) {
+  return !other || mark.stars > other.stars || (mark.stars === other.stars && mark.time < other.time);
+}
+
+function isMark(mark) {
+  return Number.isInteger(mark?.stars) && mark.stars >= 0 && mark.stars <= 3 && Number.isFinite(mark.time) && mark.time > 0;
+}
+
+export function readCopitoMarks() {
+  const saved = [sessionMarks, ...storage.map(name => readStoredJson(name, markKey))];
+  return Object.fromEntries(tapeIds.flatMap(id => {
+    const best = saved.map(record => record?.[id]).filter(isMark).reduce((a, b) => (beats(b, a) ? b : a), undefined);
+    return best ? [[id, best]] : [];
+  }));
+}
+
+// Devuelve si el recorrido mejora lo que había. Las cintas de antes de medir el tiempo solo tienen estrellas.
+export function saveCopitoMark(id, stars, time) {
+  const mark = { stars, time };
+  if (!tapeIds.includes(id) || !isMark(mark)) return false;
+  const marks = readCopitoMarks();
+  if (!beats(mark, marks[id]) || stars < (readCopitoProgress()[id] ?? 0)) return false;
+  sessionMarks[id] = mark;
+  write(markKey, { ...marks, [id]: mark });
+  return true;
 }
 
 export function readCopitoRun() {

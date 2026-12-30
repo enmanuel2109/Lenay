@@ -35,6 +35,8 @@ export class CopitoScene extends Phaser.Scene {
     const sparks = Array.isArray(resume?.sparks) ? resume.sparks : [];
     this.collectedSparks = new Set(sparks.filter(id => Number.isInteger(id) && id >= 0 && id < this.level.sparks.length));
     this.score = this.collectedSparks.size;
+    // Milisegundos de juego, sin pausas. Una partida guardada antes de medirlos se queda sin tiempo.
+    this.elapsed = !this.resumed ? 0 : Number.isFinite(resume.elapsed) ? resume.elapsed : NaN;
     this.clock = null;
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
@@ -506,6 +508,7 @@ export class CopitoScene extends Phaser.Scene {
       lives: this.lives,
       sparks: [...this.collectedSparks],
       tapeTaken: this.tapeTaken,
+      elapsed: Math.round(this.elapsed),
     });
   }
 
@@ -567,6 +570,8 @@ export class CopitoScene extends Phaser.Scene {
   update(time, delta) {
     if (!this.running) return;
     const { cat, handlers } = this;
+    this.elapsed += delta;
+    handlers.clock(this.elapsed);
     const { body } = cat;
     const grounded = body.blocked.down;
     const direction = Number(handlers.held('right')) - Number(handlers.held('left'));
@@ -657,7 +662,7 @@ export class CopitoScene extends Phaser.Scene {
     if (grounded && Math.abs(cat.x - this.door.x) < 26 && Math.abs(foot - this.door.y) < 12) {
       if (this.tapeTaken) {
         this.setRunning(false);
-        handlers.finish(this.score);
+        handlers.finish(this.score, this.elapsed);
       } else {
         handlers.message('Falta la cinta de este recorrido.');
       }
