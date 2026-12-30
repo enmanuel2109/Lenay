@@ -151,7 +151,13 @@ class Prueba:
         return f'{len(PAGES)} páginas sin desbordes ni imágenes rotas'
 
     def cookies(self):
+        self.js('sessionStorage.clear()')
         self.open('')
+        self.wait("return document.getElementById('album-welcome').open")
+        assert not self.js("return document.getElementById('preferencias-cookies').open"), 'Dos avisos a la vez'
+        self.shot('ventana-album')
+        self.click('.album-welcome-close button')
+        self.wait("return document.getElementById('preferencias-cookies').open")
         share = self.js("return document.getElementById('preferencias-cookies').getBoundingClientRect().height/innerHeight")
         self.click('[data-cookie-choice=deny]')
         assert not self.js("return document.querySelectorAll('iframe').length")

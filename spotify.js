@@ -1,4 +1,4 @@
-import { showAlbumWelcome } from './album.js?v=4860c1f2a421';
+import { showAlbumWelcome } from './album.js?v=8ed933a7283f';
 import { readStored, readStoredJson, writeStored } from './recursos/almacenamiento.js?v=6e34496acb21';
 
 const key = 'lenay.spotify-consent.v1';
@@ -8,6 +8,7 @@ const preferenceDuration = 365 * 24 * 60 * 60 * 1000;
 const dialog = document.getElementById('preferencias-cookies');
 const settings = document.getElementById('cambiar-cookies');
 const slots = [...document.querySelectorAll('[data-spotify-src]')];
+const playerNote = document.querySelector('.playlist-note');
 const status = document.getElementById('cookie-status');
 const mainView = dialog.querySelector('.cookie-main');
 const prefsView = dialog.querySelector('.cookie-prefs');
@@ -39,6 +40,7 @@ function showPlayers(choice) {
     }
     slot.querySelector('.spotify-preview').hidden = allowed;
   }
+  playerNote.hidden = allowed;
 }
 
 function saveChoice(choice) {
@@ -110,15 +112,16 @@ if (typeof dialog.showModal === 'function') {
 
   if (settingsRequested()) {
     openSettings();
-  } else if (!choice && !readStored('sessionStorage', bannerClosedKey)) {
-    // Primera visita: solo el aviso de cookies, como banda inferior que no
-    // bloquea el hero. La bienvenida del álbum espera a la siguiente visita,
-    // para no encadenar dos interrupciones nada más entrar.
-    openCookieBanner();
-  } else if (choice) {
-    // Con la elección ya guardada, la bienvenida aparece una vez por pestaña,
-    // tras un instante para que el hero se vea primero.
-    window.setTimeout(showAlbumWelcome, 700);
+  } else {
+    // Primero la ventana con los enlaces del álbum, tras un instante para que
+    // se vea la portada. El aviso de cookies espera a que se cierre, para que
+    // nunca se vean los dos a la vez.
+    window.setTimeout(() => {
+      if (dialog.open) return;
+      showAlbumWelcome(() => {
+        if (!readChoice() && !readStored('sessionStorage', bannerClosedKey)) openCookieBanner();
+      });
+    }, 700);
   }
 }
 

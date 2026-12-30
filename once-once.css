@@ -117,7 +117,7 @@ header.site-header { position: relative; z-index: 1; }
     color: transparent;
   }
 }
-.album-home :is(.experience-copy h3, .spotify-info-copy h3, .video-caption h3, .lenay-gifs-heading, .album-welcome-header h2) {
+.album-home :is(.experience-copy h3, .playlist-head h3, .video-caption h3, .lenay-gifs-heading, .album-welcome-header h2) {
   color: var(--heading-berry);
   font: 680 var(--title-card)/1.13 var(--display);
   letter-spacing: -.025em;
@@ -126,7 +126,7 @@ header.site-header { position: relative; z-index: 1; }
 .album-home :is(.video-caption h3, .sticker-card figcaption, .gif-toggle, .section-heading a) {
   color: var(--heading-lilac);
 }
-.album-home :is(.experience-copy p, .experience-heading p, .spotify-info-copy p, .shop-card p) {
+.album-home :is(.experience-copy p, .section-heading p, .playlist-head p, .album-welcome-header p, .shop-card p) {
   color: var(--caption-ink);
   font-size: var(--subtitle-size);
   line-height: 1.5;
@@ -135,7 +135,7 @@ header.site-header { position: relative; z-index: 1; }
   color: var(--caption-ink);
   font-size: var(--label-size);
 }
-.album-home :is(.section-heading .button, .experience-copy .button, .album-playlist .button, .lenay-gifs .button) {
+.album-home :is(.section-heading .button, .experience-copy .button, .playlist-card .button, .playlist-note .button, .lenay-gifs .button) {
   min-height: 2.75rem;
   font-size: var(--label-size);
 }
@@ -345,38 +345,27 @@ header.site-header { position: relative; z-index: 1; }
   list-style: none;
 }
 .listen-link {
-  min-height: 3.25rem;
-  padding: .5rem .76rem;
+  min-height: 3.5rem;
+  padding: .5rem .9rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .48rem;
+  gap: .7rem;
   border: 1px solid #e5c9e1;
-  border-radius: .82rem;
+  border-radius: 999px;
   background: linear-gradient(180deg, #fff, #fffbfe);
   box-shadow: inset 0 1px 0 #fff, 0 .14rem .5rem #85487b13;
+  color: var(--heading-lilac);
+  font-size: var(--subtitle-size);
+  font-weight: 680;
+  line-height: 1.15;
   text-decoration: none;
-  font-size: .83rem;
-  line-height: 1.2;
 }
 .listen-link:hover { border-color: #bf70aa; background: #fcf0fb; }
-.listen-action { font-weight: 720; color: var(--heading-berry); }
-.listen-service {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: .47rem;
-  color: var(--heading-lilac);
-  font-weight: 620;
-  text-align: end;
-}
-.listen-service img { width: 1.7rem; height: 1.7rem; flex: 0 0 1.7rem; object-fit: contain; }
-@media (max-width: 54rem) {
-  .listen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 37rem) {
-  .listen-grid { grid-template-columns: 1fr; gap: .43rem; }
-  .listen-link { padding-inline: .75rem; font-size: .93rem; }
+.listen-link img { width: 1.9rem; height: 1.9rem; flex: 0 0 1.9rem; object-fit: contain; }
+@media (max-width: 42rem) {
+  .listen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .listen-link { padding-inline: .7rem; gap: .5rem; font-size: .875rem; }
+  .listen-link img { width: 1.6rem; height: 1.6rem; flex-basis: 1.6rem; }
 }
 
 html:has(.album-welcome) { scrollbar-gutter: stable; }
@@ -422,7 +411,8 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   border-radius: .55rem;
   box-shadow: 0 .19rem .67rem #71377140;
 }
-.album-welcome-header h2 { text-shadow: 0 1px #fff3fa; }
+.album-welcome-header h2:focus { outline: none; }
+.album-welcome-header :is(h2, p) { margin: 0; text-shadow: 0 1px #fff3fa; }
 .album-welcome-close { position: absolute; inset: .64rem .65rem auto auto; }
 .album-welcome-close button {
   width: 2.75rem;
@@ -446,9 +436,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   padding: .8rem clamp(.75rem, 4vw, 1.35rem) 1rem;
   background: linear-gradient(118deg, #fff5fa, #f1e4fa 80%);
 }
-.album-welcome .listen-grid { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
-.album-welcome .listen-link { min-height: 2.96rem; font-size: .92rem; }
-.album-welcome .listen-service img { width: 1.55rem; height: 1.55rem; flex-basis: 1.55rem; }
+.album-welcome .listen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 
 @media (max-height: 32rem) {
   .album-welcome-header img { width: 2.7rem; }
@@ -676,77 +664,21 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .experience-grid .room-invite-art img { width: 100%; height: 100%; object-fit: cover; }
 .experience-grid .room-invite-art { overflow: hidden; }
 
-.album-embed {
-  display: grid;
-  gap: var(--card-gap);
-  padding: var(--panel-padding);
-  border: 1px solid #e6c6e4;
+.info-page .info-panel p a { color: var(--heading-lilac); font-weight: 650; text-decoration: underline; }
+.playlist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); }
+.playlist-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dcb9dd;
   border-radius: var(--border-radius);
-  background: radial-gradient(ellipse at 9% 0%, #fbd7f0, transparent 65%),
-    linear-gradient(125deg, var(--surface-rose), var(--surface-lilac));
+  background: linear-gradient(152deg, #fbe3f4, #f3e7fb 68%, #f9f0fc);
   box-shadow: inset 0 1px 0 #fff, 0 .45rem 1.15rem #a9549321;
 }
-.spotify-info {
+.playlist-head {
   display: flex;
   align-items: center;
-  gap: clamp(.55rem, 2vw, 1rem);
-  padding: clamp(.55rem, 2vw, .95rem);
-  border: 1px solid #e8c1e8;
-  border-radius: 1rem;
-  background: radial-gradient(ellipse at 18% 0, #fffcff, transparent 70%),
-    linear-gradient(108deg, #ffd8ef, #ede0fc);
-  box-shadow: inset 0 1px 0 #fff;
-}
-.spotify-cover {
-  width: clamp(2.85rem, 10vw, 5rem);
-  height: auto;
-  border-radius: .62rem;
-  box-shadow: 0 .16rem .48rem #80498635;
-}
-.spotify-info-copy { display: grid; gap: .12rem; }
-.info-page .info-panel p a { color: var(--heading-lilac); font-weight: 650; text-decoration: underline; }
-.album-section :is(.spotify-player, .spotify-preview) {
-  background: var(--surface-lilac);
-  border-radius: .8rem;
-  box-shadow: 0 0 0 1px #c79bd5, 0 .35rem 1rem #79359528;
-}
-.album-section .spotify-preview:not([hidden]) {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 24rem;
-  overflow: hidden;
-  color: var(--ink);
-  background: linear-gradient(152deg, #f8d8ef, #f3e7fb 68%, #f9f0fc);
-}
-.album-playlist .spotify-preview:not([hidden]) {
-  height: auto;
-  background: linear-gradient(148deg, #e8d9fc, #f4e3fa 65%, #fff3fa);
-}
-/* Sin reproductor, la vista previa ya trae portada y título:
-   la cabecera duplicada de la tarjeta se retira. */
-.album-embed:has(.spotify-preview:not([hidden])) .spotify-info,
-.album-playlist:has(.spotify-preview:not([hidden])) .spotify-info { display: none; }
-.spotify-preview-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .45rem .8rem;
-  padding: .65rem clamp(.8rem, 3vw, 1.35rem) .8rem;
-  border-top: 1px solid #6c3e7929;
-  background: #ffffff59;
-}
-.spotify-preview-note p {
-  flex: 1 1 14rem;
-  margin: 0;
-  color: var(--caption-ink);
-  font-size: var(--label-size);
-  line-height: 1.45;
-}
-.spotify-preview-note .button { min-height: 2.75rem; }
-.spotify-preview-header {
-  display: flex;
-  align-items: center;
-  min-width: 0;
   gap: .85rem;
   padding: clamp(.85rem, 3vw, 1.35rem);
   border-bottom: 1px solid #6c3e7929;
@@ -754,30 +686,53 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
     linear-gradient(110deg, #fff5faa8, #fde0f37a 59%, #e9d8f96b),
     url("assets/once-once/cielo-dream-pop-movil.webp") center 62% / cover no-repeat;
 }
-.spotify-preview-art {
+.playlist-head img {
   flex: 0 0 auto;
-  width: clamp(2.9rem, 11vw, 4.25rem);
-  aspect-ratio: 1;
+  width: clamp(3.2rem, 11vw, 4.25rem);
   height: auto;
+  aspect-ratio: 1;
   border-radius: .7rem;
   box-shadow: 0 .24rem .7rem #7b458532;
 }
-.spotify-preview-icon { padding: .62rem; background: #fcf3ff; }
-.spotify-preview-header p { margin: 0; color: var(--caption-ink); font-size: var(--label-size); }
-.spotify-preview-header .spotify-preview-title {
-  margin-bottom: .12rem;
-  color: var(--heading-lilac);
-  font: 680 var(--title-card)/1.16 var(--display);
+.playlist-head .playlist-icon { padding: .62rem; background: #fcf3ff; }
+.playlist-head :is(h3, p) { margin: 0; }
+.playlist-body:has(.spotify-player) { padding: clamp(.6rem, 2vw, 1rem) clamp(.6rem, 2vw, 1rem) 0; }
+.playlist-body .spotify-player { border-radius: .8rem; box-shadow: 0 .24rem .7rem #7b458532; }
+/* Con el reproductor activo, el del álbum ocupa el alto de la tarjeta de al lado. */
+.playlist-card:first-child > .playlist-body:has(.spotify-player) { flex: 1; }
+.playlist-card:first-child .spotify-player { height: 100%; min-height: 22rem; }
+.playlist-photo {
+  flex: 1 1 13rem;
+  width: calc(100% - clamp(1.6rem, 6vw, 2.7rem));
+  height: 13rem;
+  min-height: 0;
+  margin: .6rem auto 0;
+  border-radius: .9rem;
+  object-fit: cover;
+  object-position: center 16%;
+}
+.playlist-card > .button { align-self: center; margin: 1rem; }
+.playlist-card:first-child > .button { margin-top: auto; }
+.playlist-card:first-child > .playlist-body { margin-bottom: 1rem; }
+.playlist-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1.2rem;
+  margin-top: var(--card-gap);
+}
+.playlist-note[hidden] { display: none; }
+.playlist-note p { margin: 0; color: var(--caption-ink); font-size: var(--label-size); line-height: 1.45; }
+@media (max-width: 42rem) {
+  .playlist-grid { grid-template-columns: minmax(0, 1fr); }
+  .playlist-photo { flex-basis: auto; }
+  .playlist-note { text-align: center; }
 }
 .spotify-preview-tracks {
-  min-height: 0;
   margin: 0;
-  padding: .25rem clamp(.8rem, 3vw, 1.35rem) .5rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #b991c6 transparent;
+  padding: .25rem clamp(.8rem, 3vw, 1.35rem) .25rem;
   list-style: none;
-  background: #ffffff42;
 }
 .spotify-preview-tracks li + li { border-top: 1px solid #6c3e7921; }
 .spotify-preview-tracks a {
@@ -806,32 +761,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .spotify-preview-tracks a:focus-visible { outline-offset: -2px; }
 .spotify-preview-tracks a span:first-child { font-variant-numeric: tabular-nums; }
 .spotify-preview-tracks time { color: var(--caption-ink); font-variant-numeric: tabular-nums; }
-.album-playlist {
-  margin-top: var(--card-gap);
-  border: 1px solid var(--line);
-  padding: var(--panel-padding);
-  border-radius: var(--border-radius);
-  background: linear-gradient(120deg, #fff0fa, #f0e3fa);
-  box-shadow: inset 0 1px 0 #fff9, 0 .3rem .85rem #96569e19;
-}
-.album-playlist .spotify-info { padding: 0; margin-bottom: var(--card-gap); border: 0; background: none; box-shadow: none; }
-.playlist-interior { display: grid; grid-template-columns: minmax(0, .43fr) minmax(0, 1fr); gap: var(--card-gap); }
-.playlist-interior > img { height: 100%; max-height: 25rem; width: 100%; object-fit: cover; object-position: center 27%; border-radius: .8rem; }
-.playlist-interior .button { margin-top: .55rem; }
-@media (max-width: 42rem) {
-  .playlist-interior { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
-  .playlist-interior > img {
-    height: auto;
-    max-height: 20rem;
-    aspect-ratio: 5 / 4;
-    object-position: center top;
-  }
-}
-@media (max-width: 22rem) {
-  .album-home .album-section { width: calc(100% - .75rem); }
-  .album-home :is(.album-embed, .album-playlist) { padding-inline: .25rem; }
-}
-
 .info-page .info-panel {
   width: min(45rem, calc(100% - var(--page-gutter) - var(--page-gutter)));
   margin-block: var(--section-gap);

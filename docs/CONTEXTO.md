@@ -17,7 +17,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | Destino | Qué encuentra el visitante |
 | --- | --- |
 | `#inicio` | Logo rosa de Lenay, retrato, televisor de 11:11 y accesos al álbum y a las postales |
-| `#escuchar` | Seis plataformas para escuchar 11:11, también disponibles en el aviso de bienvenida |
+| `#escuchar` | Seis plataformas para escuchar 11:11, también disponibles en la ventana que se abre al entrar |
 | `#experiencias` | Postales, editor de fotos, chat, juego y cuarto |
 | `#musica` | Álbum 11:11 y playlist This Is Lenay. Muestra las canciones con enlaces a Spotify y carga los reproductores si se aceptan las cookies opcionales |
 | `#videos` | El visualizer de «11:11» destacado y las tarjetas de «no estás invitada», «miami» y «heavy». Todas abren YouTube |
@@ -34,10 +34,11 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 ## Accesos de la portada
 
-- El selector de plataformas está al inicio, antes de «Experiencias». En la primera visita aparece solo el aviso de cookies. Cuando ya hay una elección guardada, la ventana de bienvenida muestra los mismos enlaces una vez por pestaña y se cierra con la X.
+- Los enlaces del álbum aparecen en dos sitios por petición de Lenay: en una ventana al entrar, en todos los dispositivos, y en «Escucha 11:11», al inicio de la página. La ventana copia los enlaces de la página, sale una vez por pestaña y se cierra con la X, con Escape o tocando fuera. El aviso de cookies espera a que se cierre.
+- «Playlists» reúne 11:11 y This Is Lenay en dos tarjetas iguales. Todas las canciones están a la vista, sin desplazamiento interno.
 - El aviso de cookies ofrece «Denegar» y «Permitir» con el mismo peso visual. «Ver preferencias» abre el detalle por servicio. El texto debe seguir siendo breve para no tapar la portada en móvil. La lógica está en `spotify.js`.
 - Las experiencias aparecen en orden de postales, editor, chat, juego y cuarto. Cada página tiene un botón «Volver a Lenay» en la cabecera.
-- Después de las experiencias aparecen el álbum y la playlist, los videoclips, los stickers, los GIFs y la tienda. La galería muestra doce animaciones al inicio y seis al abrir «Ver más».
+- Después de las experiencias aparecen las playlists, los videoclips, los stickers, los GIFs y la tienda. La galería muestra doce animaciones al inicio y seis al abrir «Ver más».
 
 ## Chat con Boluda
 
