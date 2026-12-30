@@ -503,6 +503,11 @@
   .game-shift { --shift-clearance: 6rem; }
 }
 
+@container copito-screen (max-width: 18.5rem) {
+  .game-note .game-actions { gap: .35rem; }
+  .game-note .game-actions .button { padding-inline: .68rem; }
+}
+
 html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
 .game-cabinet:is(:fullscreen, .is-expanded) {
   width: 100%;

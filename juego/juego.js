@@ -204,7 +204,7 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = false, room = false, focus = true, score } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, focus = true, score } = {}) {
   overlay.dataset.state = state;
   overlayScore.hidden = score === undefined;
   if (score !== undefined) {
@@ -217,6 +217,7 @@ function showOverlay(title, text, action, { replay = false, room = false, focus 
   primary.hidden = !action;
   primary.disabled = false;
   secondary.hidden = !replay;
+  secondary.textContent = replay;
   archive.hidden = !room;
   hud.hidden = true;
   overlay.hidden = false;
@@ -259,7 +260,7 @@ function pause() {
   audio.ambience(false);
   clearInput();
   updateControls();
-  showOverlay('Pausa', 'Copito se queda donde lo dejaste.', 'Continuar', { replay: true });
+  showOverlay('Pausa', 'Copito se queda donde lo dejaste.', 'Continuar', { replay: 'Reiniciar nivel' });
 }
 
 function gameOver() {
@@ -290,7 +291,7 @@ function finish(score) {
     last ? 'Volviste a las 11:11' : 'Cinta recuperada',
     last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
     last ? '' : 'Siguiente cinta',
-    { replay: true, room: hasUnlockedCopitoRoom(), score },
+    { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score },
   );
 }
 
@@ -423,7 +424,7 @@ const handlers = {
       autoPlay = false;
       play();
     } else if (current.resumed) {
-      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: true, focus: !initial });
+      showOverlay(current.level.name, 'Copito te espera en el último punto guardado.', 'Continuar', { replay: 'Reiniciar nivel', focus: !initial });
     } else if (initial && index === 0) {
       primary.textContent = 'Jugar';
       primary.disabled = false;
@@ -439,7 +440,7 @@ primary.addEventListener('click', () => {
   else if (state === 'gameover') openChapter(index, { startNow: true, restart: true });
   else if (state === 'ready' || state === 'paused') play();
 });
-secondary.addEventListener('click', () => openChapter(index, { restart: true }));
+secondary.addEventListener('click', () => openChapter(index, { startNow: true, restart: true }));
 pauseButton.addEventListener('click', pause);
 fullscreenButton.addEventListener('click', async () => {
   await toggleFullscreen();

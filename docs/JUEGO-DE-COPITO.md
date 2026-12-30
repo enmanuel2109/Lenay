@@ -18,7 +18,7 @@ En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para 
 
 En ordenadores y tabletas con la ventana baja, el juego cabe entero desde el principio: conserva el ancho y enseña más ciudad a los lados, hasta 1480 unidades. Al pulsar «Jugar» se acerca y se coloca con su barra a la vista, y así sigue hasta recargar la página.
 
-La guía «Cómo jugar» ilustra el recorrido desde el reloj hasta la cinta y la puerta, con los controles en teclas dibujadas. Las ventanas de inicio, pausa, cinta recuperada y fin de partida tienen su propia ilustración.
+La guía «Cómo jugar» ilustra el recorrido desde el reloj hasta la cinta y la puerta, con los controles en teclas dibujadas. Las ventanas de inicio, pausa, cinta recuperada y fin de partida tienen su propia ilustración. En pausa, «Continuar» sigue donde estaba Copito y «Reiniciar nivel» lo empieza de cero al momento, con siete vidas y sin la cinta ni las estrellas de ese intento. Tras recuperar una cinta, ese segundo botón se llama «Volver a jugar».
 
 Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se desprende y se vacía. La pérdida se refleja sin animación si está activa la preferencia de movimiento reducido. Al caer se gasta una vida y se vuelve al último reloj alcanzado con la cinta y las estrellas de esa partida. La séptima caída reinicia el intento completo al tocar «Reintentar nivel». Las cintas ya recuperadas y sus puntuaciones permanecen guardadas. Los niveles se abren en orden y se pueden repetir para mejorar el número de estrellas.
 
