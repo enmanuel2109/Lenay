@@ -46,6 +46,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - En la portada, cada título de sección lleva como mucho una acción, siempre un `.button` a la derecha y con un texto corto para que quepa en la misma línea en el móvil.
 - Las tarjetas y los paneles usan degradados rosa y lila con sombra suave. El crema queda para dibujos, postales, los relojes del juego y sus botones.
 - Las subpáginas, las páginas legales y la 404 comparten la cabecera y el cielo de `experiencias.css`.
+- La 404 ocupa la ventana entera con el cielo de la portada y el televisor marcando las 4:04, con Copito en Miami. No usa JavaScript y sus rutas son absolutas, porque GitHub Pages la sirve desde cualquier dirección.
 
 ## Chat con Boluda
 

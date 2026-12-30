@@ -9,7 +9,7 @@
 .atelier-page::before {
   background:
     linear-gradient(180deg, #f8d4ef22 0, #fbeef7b3 22rem, var(--canvas) 39rem),
-    url("assets/once-once/cielo-dream-pop.webp") center top / max(100%, 53rem) auto no-repeat;
+    url("assets/once-once/cielo-dream-pop.webp") center top / max(100%, 62rem) auto no-repeat;
 }
 .atelier-page .site-header {
   background: linear-gradient(105deg, #fff5fcd9, #f5e5fceb 56%, #fbdcf1f2);
@@ -194,7 +194,7 @@
 @media (max-width: 42rem) {
   .atelier-page::before {
     background:
-      linear-gradient(180deg, #f8d4ef44, #fbeef77a 47%, var(--canvas)) center top / 100% 66.667vw no-repeat,
+      linear-gradient(180deg, #f8d4ef44, #fbeef77a 47%, var(--canvas)) center top / 100% calc(66.667vw + 2px) no-repeat,
       url("assets/once-once/cielo-dream-pop-movil.webp") center top / 100% auto no-repeat;
   }
   .atelier-page .postcard-intro p { margin-top: .45rem; }
@@ -202,4 +202,59 @@
 @media (max-width: 32rem) {
   .boluda-page.atelier-page .boluda-intro { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .atelier-page .boluda-visualizer { justify-self: start; }
+}
+
+/* Página 404: ocupa la ventana entera, sin depender de la barra del navegador. */
+.lost-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.lost-page::before {
+  background:
+    radial-gradient(ellipse at 50% 72%, #fff1fbb8, transparent 60%),
+    #edb7e4 url("assets/once-once/cielo-dream-pop.webp") center 66% / cover no-repeat;
+}
+.lost-page .lost-main {
+  display: grid;
+  place-content: center;
+  place-items: center;
+  gap: clamp(1.2rem, 4vmin, 2.4rem) clamp(1.5rem, 5vw, 4.5rem);
+  padding-block: 1.6rem max(1.6rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.lost-copy { max-width: 31rem; }
+.lost-copy h1 {
+  margin: .8rem 0 .6rem;
+  color: var(--heading-berry);
+  font: 680 var(--title-page)/1.07 var(--display);
+  letter-spacing: -.045em;
+  text-shadow: 0 1px #fff3ff;
+  text-wrap: balance;
+}
+.lost-copy > p:not(.album-byline) { margin: 0 0 1.2rem; color: #5b2f63; font-size: var(--subtitle-size); font-weight: 550; line-height: 1.5; text-wrap: balance; }
+.lost-scene {
+  position: relative;
+  order: -1;
+  width: 86vw;
+  width: min(86vw, 27rem, 52svh);
+  aspect-ratio: 1.22;
+}
+.lost-scene .dream-tv { inset: 5%; }
+.lost-scene .dream-tv-clock { margin-inline-end: .2rem; }
+.lost-scene .lost-city { object-position: 88% center; }
+.lost-scene .lost-copito {
+  position: absolute;
+  left: 20%;
+  bottom: -2%;
+  width: 34%;
+  height: auto;
+  filter: drop-shadow(0 .2rem .2rem #47203766);
+}
+@media (min-width: 40rem) and (orientation: landscape) {
+  .lost-page .lost-main { grid-template-columns: minmax(0, 1fr) auto; }
+  .lost-scene { order: 0; width: 44vw; width: min(44vw, 36rem, 92svh); }
+}
+@media (max-height: 30rem) {
+  .lost-page .lost-main { padding-block: .8rem; }
+  .lost-copy h1 { font-size: 1.7rem; }
 }

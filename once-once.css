@@ -786,7 +786,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .info-panel p { margin: 0 0 .85rem; }
 .info-panel .button { min-height: 2.75rem; }
 .info-page.atelier-page .info-panel { width: min(45rem, calc(100% - var(--page-gutter) - var(--page-gutter))); margin-block: var(--card-gap) var(--section-gap); }
-.info-panel .info-illustration { width: clamp(4.5rem, 22vw, 7rem); height: auto; margin-bottom: .85rem; }
 
 .album-home .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
 .album-home .video-card {
