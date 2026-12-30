@@ -7,6 +7,7 @@ Necesita numpy, scipy, pillow y playwright con Chromium.
 Uso: python3 scripts/piezas_copito.py
 """
 import asyncio
+import hashlib
 import io
 import json
 import math
@@ -235,6 +236,31 @@ for y in (15, 86, 157):
 svg += rect(0, 0, w, 13, 'url(#shade)')
 piece('barcelona-fachada', w, WALL, svg, bwall_defs)
 
+
+# --- Toldos tensados que hacen rebotar a Copito -----------------------------------------
+def bouncer(name, ink, tones, cream, post, base):
+    """Una lona a rayas abombada entre dos postes, con muelles debajo."""
+    defs = grad('post', (0, post[0]), (1, post[1]), across=True) + grad('base', (0, base[0]), (1, base[1])) + grad('light', (0, '#ffffff8c'), (.45, '#ffffff00'), (1, '#3a183026'))
+    svg = rect(5, 28, 94, 5, 'url(#base)', 2, f'stroke="{ink}" stroke-width="1.2"')
+    for x in (22, 42, 62, 82):
+        coil = f'M{x - 4} 28l8 -2.600l-8 -2.600l8 -2.600l-8 -2.600l8 -2.600'
+        svg += path(coil, stroke=ink, width=3) + path(coil, stroke='#ffe3a6', width=1.500)
+    top = lambda x: 7 - 5.4 * (1 - ((x - 52) / 46) ** 2)  # La curva de la lona.
+    edges = [6 + 92 * k / 11 for k in range(12)]
+    for k, (a, b) in enumerate(zip(edges, edges[1:])):
+        mid = (a + b) / 2
+        svg += path(f'M{a:.2f} {top(a):.2f}L{mid:.2f} {top(mid):.2f}L{b:.2f} {top(b):.2f}V{top(b) + 11:.2f}q{(a - b) / 2:.2f} 5.500 {a - b:.2f} {top(a) - top(b):.2f}Z', tones[0] if k % 2 == 0 else cream, ink, .9)
+    curve = ' '.join(f'L{x} {top(x):.2f}' for x in range(8, 99, 2))
+    svg += path(f'M6 7{curve}V16H6Z', 'url(#light)') + path(f'M6 7{curve}', stroke=ink, width=2.800) + path(f'M7 6.800{curve}', stroke='#fffaf0', width=1.200)
+    svg += path('M46 12.500L52 7.500L58 12.500', stroke=ink, width=3.600) + path('M46 12.500L52 7.500L58 12.500', stroke='#fff', width=1.700)
+    for x in (1, 97):
+        svg += rect(x, 6, 6, 27, 'url(#post)', 1.500, f'stroke="{ink}" stroke-width="1.1"') + circle(x + 3, 5, 3.400, tones[1], f'stroke="{ink}" stroke-width="1.1"') + circle(x + 2, 4, 1, '#fff')
+    piece(name, 104, 34, svg, defs)
+
+
+bouncer('miami-rebote', M_INK, ('#e0709a', '#ffc46f'), '#fff0df', ('#ffe3c2', '#cf8791'), ('#b7647d', '#87405f'))
+bouncer('barcelona-rebote', B_INK, ('#5f9f8a', '#e88fc0'), '#fff3dc', ('#fbe6c8', '#b98a76'), ('#6b9484', '#3f6b61'))
+
 # --- Bombillas de las plataformas compartidas ------------------------------------------
 glow = '<radialGradient id="g"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd980" stop-opacity=".45"/><stop offset="1" stop-color="#ffc864" stop-opacity="0"/></radialGradient>'
 piece('bombilla', 20, 22, circle(10, 12, 10, 'url(#g)') + rect(8.7, 5.4, 2.6, 3, '#4b2f45', .6) + circle(10, 11.4, 3.3, '#fff2b5', 'stroke="#a0603f" stroke-width=".8"') + circle(9, 10.4, 1, '#fff'), glow)
@@ -375,9 +401,10 @@ async def main():
     for name, (x, y, *_) in frames.items():
         sheet.paste(drawn[name], (x, y))
     sheet.save('juego/assets/piezas.webp', quality=82, method=6, alpha_quality=90)
+    version = hashlib.sha1(open('juego/assets/piezas.webp', 'rb').read()).hexdigest()[:12]  # Evita mezclar un dibujo guardado con posiciones nuevas.
     lines = ''.join(f"  {json.dumps(name, ensure_ascii=False).replace(chr(34), chr(39))}: {box},\n" for name, box in frames.items())
     with open('juego/piezas.js', 'w', encoding='utf-8') as file:
-        file.write(f'// Generado por scripts/piezas_copito.py: posición de cada dibujo en assets/piezas.webp.\nexport const pieceScale = {SCALE};\nexport const pieces = {{\n{lines}}};\n')
+        file.write(f'// Generado por scripts/piezas_copito.py: posición de cada dibujo en assets/piezas.webp.\nexport const pieceScale = {SCALE};\nexport const sheetVersion = \'{version}\';\nexport const pieces = {{\n{lines}}};\n')
 
 
 asyncio.run(main())

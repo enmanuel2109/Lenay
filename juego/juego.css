@@ -449,8 +449,8 @@
 .constellation ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .constellation li {
   position: absolute;
-  top: var(--y);
-  left: var(--x);
+  top: var(--y, 50%);
+  left: var(--x, 50%);
   display: grid;
   place-items: center;
   width: 2.7rem;
@@ -460,17 +460,13 @@
   background: #f8ebfb;
   transform: translate(-50%, -50%);
 }
-.constellation li:nth-child(1) { --x: 8.333%; --y: 62%; }
-.constellation li:nth-child(2) { --x: 25%; --y: 34%; }
-.constellation li:nth-child(3) { --x: 41.667%; --y: 60%; }
-.constellation li:nth-child(4) { --x: 58.333%; --y: 30%; }
-.constellation li:nth-child(5) { --x: 75%; --y: 58%; }
 .constellation li .mark-star { --star-size: 1.5rem; }
 .constellation li small {
   position: absolute;
   top: calc(100% + .06rem);
   color: #8f6aa3;
   font: 650 .75rem/1 var(--display);
+  text-shadow: 0 0 .18rem #fbe9fa, 0 0 .18rem #fbe9fa, 0 0 .3rem #fbe9fa, 0 0 .3rem #fbe9fa;
 }
 .constellation li.is-found {
   border: 1px solid #f0a5d3;
@@ -481,13 +477,15 @@
 .constellation li.is-found small { color: #a1307f; }
 .constellation img {
   position: absolute;
-  top: 50%;
-  left: 91.667%;
-  width: clamp(3rem, 11%, 4.6rem);
+  top: var(--y, 50%);
+  left: var(--x, 90%);
+  width: clamp(3.1rem, 11%, 4.6rem);
   height: auto;
   transform: translate(-50%, -58%) scaleX(-1);
   filter: drop-shadow(0 .2rem .35rem #8a4c9a45);
 }
+.constellation.is-double { height: 9.6rem; }
+.constellation.is-double img { transform: translate(-50%, -58%); }
 .game-secrets.is-complete { border-color: #eda3d2; }
 .game-secrets.is-complete .constellation path { stroke: #e0609f; stroke-width: 2; }
 @media (prefers-reduced-motion: no-preference) {

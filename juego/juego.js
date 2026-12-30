@@ -1,9 +1,9 @@
-import { chapters, cities } from './niveles.js?v=333b5bc2d414';
-import { createSound } from './sonido.js?v=ddb862838340';
+import { chapters, cities, trailFrom } from './niveles.js?v=83657844a58a';
+import { createSound } from './sonido.js?v=5af05d56dbb5';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=1d904134acd1';
+} from '../recursos/cintas-copito.js?v=fdf0bc525668';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -32,6 +32,7 @@ const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
 const touchControls = byId('touch-controls');
 const chapterList = byId('chapter-list');
+const constellation = document.querySelector('.constellation');
 const shiftButton = document.querySelector('[data-control="shift"]');
 const controls = [...document.querySelectorAll('[data-control]')];
 const audio = createSound(() => message('No se pudo cargar la música de Copito.'));
@@ -210,10 +211,11 @@ function drawStars(container, count) {
 }
 
 function renderSecrets(found) {
-  const all = found.length === chapters.length;
-  byId('secrets').classList.toggle('is-complete', all);
+  const missing = chapters.length - found.length;
+  byId('secrets').classList.toggle('is-complete', !missing);
   byId('secrets-count').textContent = `${found.length} de ${chapters.length}`;
-  byId('secrets-hint').textContent = all ? 'Copito ya deja un rastro de estrellas.' : 'Solo brillan si Copito se acerca.';
+  byId('secrets-hint').textContent = found.length < trailFrom ? 'Solo brillan si Copito se acerca.'
+    : missing ? `Copito ya deja un rastro de estrellas. ${missing === 1 ? 'Queda una.' : `Quedan ${missing}.`}` : 'Copito las tiene todas.';
   byId('secret-stars').replaceChildren(...chapters.map(({ id }, position) => {
     const item = document.createElement('li');
     const star = document.createElement('span');
@@ -224,6 +226,30 @@ function renderSecrets(found) {
     item.append(star, number);
     return item;
   }));
+  placeSecrets();
+}
+
+// Reparte la constelación en una fila o, si no cabe, en dos que van y vuelven. Copito espera al final.
+function placeSecrets() {
+  const width = constellation.clientWidth;
+  if (!width) return;
+  const spots = [...byId('secret-stars').children, constellation.querySelector('img')];
+  const double = spots.length * 58 > width;
+  const first = double ? Math.ceil(spots.length / 2) : spots.length;
+  constellation.classList.toggle('is-double', double);
+  const height = constellation.clientHeight;
+  const points = spots.map((spot, i) => {
+    const second = i >= first;
+    const column = second ? (spots.length - i - .5) / (spots.length - first) : (i + .5) / first;
+    const row = double ? (second ? .74 : .24) : .47;
+    const point = [Math.round(width * column), Math.round(height * row + (i % 2 ? -11 : 11))];
+    spot.style.setProperty('--x', `${point[0]}px`);
+    spot.style.setProperty('--y', `${point[1]}px`);
+    return point;
+  });
+  const thread = constellation.querySelector('svg');
+  thread.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  thread.firstElementChild.setAttribute('d', `M${points.map(point => point.join(' ')).join('L')}`);
 }
 
 function renderChapters() {
@@ -375,7 +401,9 @@ function finish(score, elapsed) {
   const repeated = stars !== undefined;
   // Sin tiempo solo hay marca nueva si mejoran las estrellas.
   const record = (saveCopitoMark(chapter.id, score, elapsed) || score > stars) && repeated;
+  const hadRoom = hasUnlockedCopitoRoom();
   saveCopitoProgress(chapter.id, score);
+  const opensRoom = !hadRoom && hasUnlockedCopitoRoom();
   saveCopitoRun(null);
   state = 'finished';
   updateControls();
@@ -388,8 +416,11 @@ function finish(score, elapsed) {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
     showOverlay(
-      record ? '¡Nueva marca!' : last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-      repeated ? compareMark(record, score, elapsed, stars, mark) : last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
+      record ? '¡Nueva marca!' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      repeated ? compareMark(record, score, elapsed, stars, mark)
+        : opensRoom ? 'Con cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.'
+          : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}».${last ? ' Copito ya busca la siguiente.' : ''}`
+            : `Recuperaste «${chapter.name}». Con las cinco primeras se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
       { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), mark: {
         stars: score,
@@ -532,7 +563,8 @@ const handlers = {
     const found = readCopitoSecrets();
     renderChapters();
     message(found.length === chapters.length
-      ? '¡Las cinco estrellas escondidas! Copito ya deja un rastro de estrellas.'
+      ? '¡Todas las estrellas escondidas! Copito está orgulloso.'
+      : found.length === trailFrom ? `¡${trailFrom} estrellas escondidas! Copito ya deja un rastro de estrellas.`
       : `¡Estrella escondida! Llevas ${found.length} de ${chapters.length}.`);
     return found;
   },
@@ -593,6 +625,7 @@ sideControls.addEventListener('change', resizeGame);
 window.addEventListener('resize', resizeGame);
 const resizes = new ResizeObserver(resizeGame);
 resizes.observe(stage);
+new ResizeObserver(placeSecrets).observe(constellation);
 resizes.observe(screen);
 resizes.observe(cabinet.previousElementSibling);
 soundButton.addEventListener('click', async event => {
@@ -720,7 +753,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=7d582c1ec763');
+    const { CopitoScene, height } = await import('./escena.js?v=0e03f2ab7133');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

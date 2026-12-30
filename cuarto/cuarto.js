@@ -1,4 +1,4 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=1d904134acd1';
+import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=fdf0bc525668';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const progress = readCopitoProgress();
@@ -25,7 +25,7 @@ if (unlocked) {
   const tapes = document.getElementById('lock-tapes');
   const indicator = document.getElementById('lock-progress');
   let recovered = 0;
-  for (const id of tapeIds) {
+  for (const id of roomTapeIds) {
     const tape = document.createElement('span');
     const complete = Object.hasOwn(progress, id);
     if (complete) recovered++;
@@ -33,7 +33,7 @@ if (unlocked) {
     tape.classList.toggle('is-recovered', complete);
     tapes.append(tape);
   }
-  indicator.textContent = `${recovered} de ${tapeIds.length} cintas recuperadas`;
+  indicator.textContent = `${recovered} de ${roomTapeIds.length} cintas recuperadas`;
 }
 
 window.addEventListener('pageshow', event => {

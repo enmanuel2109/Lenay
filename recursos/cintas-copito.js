@@ -4,7 +4,9 @@ const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';
 const markKey = 'lenay.copito.marcas';
 const secretKey = 'lenay.copito.escondidas';
-export const tapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
+// Las cinco primeras abren el cuarto; quien ya lo tiene abierto no lo pierde al llegar niveles nuevos.
+export const roomTapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
+export const tapeIds = [...roomTapeIds, 'rebote'];
 const session = {};
 const sessionMarks = {};
 const sessionSecrets = new Set();
@@ -24,7 +26,7 @@ export function readCopitoProgress() {
 }
 
 export function hasUnlockedCopitoRoom(progress = readCopitoProgress()) {
-  return tapeIds.every(id => Object.hasOwn(progress, id));
+  return roomTapeIds.every(id => Object.hasOwn(progress, id));
 }
 
 export function saveCopitoProgress(id, sparks) {

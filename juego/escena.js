@@ -1,11 +1,12 @@
-import { chapters, cities } from './niveles.js?v=333b5bc2d414';
-import { pieces, pieceScale } from './piezas.js?v=42b196d8fd2f';
+import { chapters, cities, trailFrom } from './niveles.js?v=83657844a58a';
+import { pieces, pieceScale, sheetVersion } from './piezas.js?v=be6fc7f7c727';
 
 const Phaser = window.Phaser;
 export const height = 520;
 export const startingLives = 7;
 const speed = 264;
 const jumpSpeed = 560;
+const bounceSpeed = 800; // Un toldo tensado sube a Copito el doble que un salto.
 const catWidth = 52;
 const catHeight = 32;
 const spawn = [89, 440];
@@ -50,7 +51,7 @@ export class CopitoScene extends Phaser.Scene {
     this.load.on('loaderror', this.onLoadError, this);
     this.load.image('miami', './assets/miami.webp');
     this.load.image('barcelona', './assets/barcelona.webp');
-    this.load.image('piezas', './assets/piezas.webp');
+    this.load.image('piezas', `./assets/piezas.webp?v=${sheetVersion}`);
     this.load.spritesheet('copito', './assets/copito-3x.webp', { frameWidth: 336, frameHeight: 228 });
   }
 
@@ -179,7 +180,7 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   // Compone una repisa entera con sus piezas y la guarda como un solo dibujo.
-  buildSkin(id, width, tall, city, { shared, fragile, travel }) {
+  buildSkin(id, width, tall, city, { shared, fragile, travel, bounce }) {
     const key = `repisa-${id}-${city}`;
     const px = value => Math.round(value * pieceScale);
     const canvas = this.textures.createCanvas(key, px(width), px(tall ? 235 : drop));
@@ -195,6 +196,11 @@ export class CopitoScene extends Phaser.Scene {
       const step = (to - from) / count;
       for (let i = 0; i < count; i++) draw(name, from + i * step, y, step);
     };
+    if (bounce) {
+      draw(`${city}-rebote`, 0, 0, width);
+      canvas.refresh();
+      return key;
+    }
     if (tall) {
       repeat(`${city}-fachada`, 1, width - 1, 20);
       context.strokeStyle = city === 'miami' ? '#5a2749' : '#24433d';
@@ -226,7 +232,7 @@ export class CopitoScene extends Phaser.Scene {
     return key;
   }
 
-  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false } = {}) {
+  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false, bounce = false } = {}) {
     const thickness = y >= 425 ? height - y + 5 : 20;
     const surface = this.add.rectangle(x + width / 2, y + thickness / 2, width, thickness).setVisible(false);
     const group = travel ? this.ferries : this.platforms;
@@ -239,13 +245,30 @@ export class CopitoScene extends Phaser.Scene {
       this.piece(surface.x + travel, y + 13, 'polea').setDepth(0);
     }
     const skins = Object.fromEntries((city ? [city] : Object.keys(cities)).map(name => [
-      name, this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel }),
+      name, this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel, bounce }),
     ]));
     return {
-      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile, skins,
+      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile, bounce, skins,
       skin: this.add.image(x, y - 2, Object.values(skins)[0]).setOrigin(0).setScale(1 / pieceScale).setDepth(1),
       crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1.1),
     };
+  }
+
+  // El toldo tensado devuelve a Copito hacia arriba en cuanto lo pisa.
+  spring(platform) {
+    this.cat.body.setVelocityY(-bounceSpeed);
+    this.jumpUntil = -Infinity;
+    this.groundAt = -Infinity;
+    this.handlers.sound('bounce');
+    if (this.reducedMotion) return;
+    this.squash(1.2, 420);
+    this.burst(this.cat.x, platform.y, ['chispa', 'polvo', 'corazon'], 5, { rise: 30, spread: 46, time: 480 });
+    const { skin, y } = platform;
+    const cloth = { press: .5 };
+    this.tweens.add({
+      targets: cloth, press: 1, duration: 620, ease: 'Elastic.Out',
+      onUpdate: () => skin.setScale(1 / pieceScale, cloth.press / pieceScale).setY(y - 2 + 34 * (1 - cloth.press)),
+    });
   }
 
   updateTerrain(delta, foot, grounded) {
@@ -632,6 +655,9 @@ export class CopitoScene extends Phaser.Scene {
       return;
     }
     const foot = cat.y + catHeight / 2;
+    const springy = grounded && this.surfaces.find(platform => platform.bounce && platform.surface.body.enable && Math.abs(foot - platform.y) < 2 &&
+      cat.x + catWidth / 2 > platform.x && cat.x - catWidth / 2 < platform.x + platform.width);
+    if (springy) this.spring(springy);
     this.updateTerrain(delta, foot, grounded);
     this.cameraTarget.x = cat.x;
     this.moveScenery();
@@ -681,8 +707,8 @@ export class CopitoScene extends Phaser.Scene {
       this.frames = 0;
     }
     this.watchSecret();
-    // Con las cinco escondidas, Copito deja un rastro de estrellas.
-    if (this.found.length === chapters.length && (direction || !grounded) && time > this.trail) {
+    // Con cinco escondidas o más, Copito deja un rastro de estrellas.
+    if (this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
       this.trail = time + 55;
       this.fly(Phaser.Utils.Array.GetRandom(['chispa', 'chispa', 'corazon']), cat.x - (this.portrait.flipX ? -22 : 22), foot - 14, { rise: 14, spread: 18, time: 640, scale: .85 });
     }

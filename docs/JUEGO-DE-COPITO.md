@@ -11,8 +11,9 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | Un minuto más | Encadena subidas y bajadas en las dos ciudades |
 | Cuando sube la marea | Espera a que las plataformas móviles alcancen cada orilla antes de saltar |
 | Antes de las doce | Combina las plataformas móviles con balcones que ceden poco después de pisarlos |
+| Un salto de más | Estrena los toldos tensados, que lanzan a Copito el doble de alto que un salto |
 
-Las cinco cintas abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
+Las cinco primeras cintas (`roomTapeIds`) abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
 
 En teclado, usa las flechas o `A` y `D` para avanzar, `↑`, `W` o espacio para saltar, `X` o `E` para cambiar de ciudad y `Esc` o `P` para pausar. `Intro` o espacio pulsan el botón principal de la ventana abierta: empezar, continuar, reintentar o pasar a la siguiente cinta. Tras ganar o perder esperan 0,7 s, para no cerrar la ventana si aún se está saltando. Las teclas funcionan aunque el foco esté fuera del juego, siempre que se vea al menos la mitad de su pantalla. Los botones y enlaces enfocados conservan su propio `Intro` y espacio. En pantallas táctiles, las flechas y el salto miden unos 60 px o más y nunca tapan el juego: van debajo de la pantalla o, con el móvil en horizontal, a los lados. Antes de empezar se ven atenuados. Las dos flechas son un solo mando: Copito va hacia el lado donde esté el dedo, aunque se deslice de una a otra sin levantarlo o se salga un poco. Cuando Copito está al alcance de un reloj, aparece sobre él el botón 11:11. El botón de pantalla completa amplía el juego en vertical u horizontal. En horizontal, el juego ocupa todo el alto: el sonido y la salida van arriba a la izquierda, la pausa arriba a la derecha, y el título y el aviso no se ven. En el iPhone no hay pantalla completa real y Safari deja unos 280 px de alto, así que la escena toma la forma exacta del hueco. En vertical, la escena crece hasta llenar el hueco: enseña más cielo arriba y algo más de suelo abajo, sin cambiar la anchura visible ni los saltos. Los botones admiten pulsar a la vez una dirección y el salto.
 
@@ -39,6 +40,7 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 ## Vida
 
 - **Plataformas.** Las de Miami llevan toldo; las de Barcelona, forja y buganvilla; las compartidas, bombillas. Las agrietadas enseñan grietas claras, que se ponen rojas y tiemblan al pisarlas, y al caer sueltan trozos.
+- **Toldos tensados.** La lona se hunde y vuelve con cada rebote, con chispas y un sonido propio.
 - **Copito.** Quieto respira y mueve la cola. De vez en cuando parpadea, mueve la oreja o mira al cielo. Se estira al saltar y levanta polvo al caer desde alto.
 - **Celebración.** Al llegar a la puerta con la cinta, Copito salta, la cinta sube y vuela confeti durante unos dos segundos. La cinta ya está guardada antes. Un clic o `Intro` pasan a la ventana final; el espacio no, por si aún se está saltando.
 - Con la preferencia de movimiento reducido no hay gestos, partículas ni celebración.
@@ -56,7 +58,7 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 
 Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada pocos segundos y se encienden cuando Copito está a menos de 190 unidades, solo en su ciudad. Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel.
 
-El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. Las posiciones están en `.constellation li:nth-child()` y deben coincidir con el trazo del SVG de `juego/index.html`.
+El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. `placeSecrets()` reparte las estrellas y el hilo en una fila, o en dos si no caben, así que se adapta a los niveles que haya.
 
 | Nivel | Dónde está |
 | --- | --- |
@@ -65,8 +67,9 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | Un minuto más | En Barcelona, detrás del punto de salida |
 | Cuando sube la marea | En Miami, a la izquierda del tercer reloj, saltando y volviendo |
 | Antes de las doce | Detrás de la puerta, saltando por encima sin entrar |
+| Un salto de más | En Miami, rebotando hacia atrás en el toldo que sigue a la plataforma móvil |
 
-Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con las cinco, Copito deja un rastro de estrellas y corazones.
+Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
 
 ## Nitidez
 
@@ -75,7 +78,7 @@ El lienzo tiene los píxeles reales de la pantalla. `sceneDetail()` en `juego.js
 ## Mantenimiento
 
 - `juego/index.html` y `juego/juego.css` definen la interfaz y los controles. `juego/juego.js` inicia Phaser y conecta los botones, el teclado y el selector de recorridos.
-- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad, opciones]`. Omite la ciudad para una plataforma compartida. Usa `{ travel, pace }` para el desplazamiento horizontal y su velocidad, o `{ fragile: true }` para un balcón que se recompone tras unos segundos. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
+- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad, opciones]`. Omite la ciudad para una plataforma compartida. Usa `{ travel, pace }` para el desplazamiento horizontal y su velocidad, `{ fragile: true }` para un balcón que se recompone tras unos segundos o `{ bounce: true }` para un toldo que rebota, siempre de 104 de ancho y por debajo de `y` 390 para que Copito no salga de la pantalla. Añade también el `id` del nivel a `tapeIds` en `recursos/cintas-copito.js`. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
 - `recursos/cintas-copito.js` usa `localStorage` con la clave `lenay.copito.cintas` y guarda la mejor puntuación de cada cinta. El cuarto consulta esa misma clave al abrirse. También usa `sessionStorage` como respaldo. `lenay.copito.partida` guarda el nivel activo y el último reloj alcanzado, junto con la ciudad, las vidas y los objetos recogidos. Al cargar, el juego ofrece continuar esa partida o abre el primer nivel pendiente según las cintas ya recuperadas.
-- `cuarto/archivos.js` asocia los tres objetos del cuarto a sus vídeos de rodaje. El cuarto se desbloquea al completar los cinco niveles.
+- `cuarto/archivos.js` asocia los tres objetos del cuarto a sus vídeos de rodaje. El cuarto se desbloquea al completar los cinco primeros niveles.
 - Sirve el repositorio desde la raíz con `python3 -m http.server 8000` y abre [el juego local](http://localhost:8000/juego/). Comprueba los saltos en ambas ciudades, los botones pulsados a la vez, la vuelta al reloj, la séptima caída y que la quinta cinta abra el cuarto y que sus tres objetos abran sus vídeos. Cambia las versiones `?v=` de los archivos editados antes de publicar y ejecuta `python3 scripts/check_site.py`.

@@ -7,7 +7,11 @@ export const cities = {
   },
 };
 
+// Estrellas escondidas que encienden el rastro de Copito.
+export const trailFrom = 5;
+
 // Plataformas [x, y, anchura, ciudad, opciones]. Sin ciudad son compartidas.
+// Opciones: travel y pace la mueven, fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
 // La estrella escondida (secret) [x, y, ciudad] pide salirse del camino: saltar en la ciudad que no toca,
 // volver en el aire, ir hacia atrás al empezar o tras cambiar de ciudad, o pasar por encima de la puerta.
 export const chapters = [
@@ -113,5 +117,26 @@ export const chapters = [
     tape: [2243, 131],
     secret: [3205, 332],
     exit: [3115, 440],
+  },
+  {
+    id: 'rebote',
+    name: 'Un salto de más',
+    intro: 'Alguien tensó los toldos de media ciudad. Si Copito cae en uno, sale volando.',
+    width: 3400,
+    city: 'barcelona',
+    platforms: [
+      [0, 440, 230], [272, 406, 104, 'barcelona', { bounce: true }], [430, 226, 150],
+      [628, 396, 104, 'miami', { bounce: true }], [925, 400, 104, 'miami', { bounce: true }], [1095, 196, 150],
+      [1290, 272, 112, 'barcelona'], [1440, 398, 104, 'barcelona', { bounce: true }],
+      [1622, 176, 122, 'barcelona'], [1788, 246, 142],
+      [1972, 322, 100, 'miami', { travel: 190, pace: 118 }], [2284, 404, 104, 'miami', { bounce: true }], [2456, 208, 144],
+      [2644, 290, 90, 'barcelona', { fragile: true }], [2776, 398, 104, 'barcelona', { bounce: true }],
+      [3010, 404, 104, 'barcelona', { bounce: true }], [3160, 440, 240],
+    ],
+    clocks: [[505, 226], [1170, 196], [1859, 246], [2528, 208]],
+    sparks: [[324, 210], [830, 172], [2944, 172]],
+    tape: [1683, 132],
+    secret: [2172, 126, 'miami'],
+    exit: [3310, 440],
   },
 ];

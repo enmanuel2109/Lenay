@@ -32,7 +32,7 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
 | [cuarto/](cuarto/) | Habitación de Copito con tres vídeos ocultos que se desbloquean al completar el juego |
 | [boluda/](boluda/) | Chat ficticio con Boluda, respuestas al azar y reacciones |
-| [juego/](juego/) | Plataformas en Phaser y cinco cintas que desbloquean el cuarto |
+| [juego/](juego/) | Plataformas en Phaser y cintas perdidas; las cinco primeras desbloquean el cuarto |
 | [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y almacenamiento del progreso |
 | [privacidad/](privacidad/), [cookies/](cookies/) y [aviso-legal/](aviso-legal/) | Páginas legales |
 | [404.html](404.html) | Página de error |
