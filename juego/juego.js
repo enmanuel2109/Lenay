@@ -27,7 +27,6 @@ const runClock = byId('run-clock');
 const markStars = byId('mark-stars');
 const markTime = byId('mark-time');
 const markCaption = byId('mark-caption');
-const secretCount = byId('secret-count');
 const pauseButton = byId('pause');
 const soundButton = byId('sound');
 const fullscreenButton = byId('fullscreen');
@@ -211,14 +210,20 @@ function drawStars(container, count) {
 }
 
 function renderSecrets(found) {
-  secretCount.querySelector('.secret-stars').replaceChildren(...chapters.map(({ id }) => {
+  const all = found.length === chapters.length;
+  byId('secrets').classList.toggle('is-complete', all);
+  byId('secrets-count').textContent = `${found.length} de ${chapters.length}`;
+  byId('secrets-hint').textContent = all ? 'Copito ya deja un rastro de estrellas.' : 'Solo brillan si Copito se acerca.';
+  byId('secret-stars').replaceChildren(...chapters.map(({ id }, position) => {
+    const item = document.createElement('li');
     const star = document.createElement('span');
+    const number = document.createElement('small');
     star.className = found.includes(id) ? 'mark-star is-secret' : 'mark-star';
-    return star;
+    number.textContent = String(position + 1).padStart(2, '0');
+    item.classList.toggle('is-found', found.includes(id));
+    item.append(star, number);
+    return item;
   }));
-  secretCount.querySelector('.secret-label').textContent = found.length === chapters.length
-    ? 'Las tienes todas. Copito deja un rastro de estrellas.'
-    : `${found.length} de ${chapters.length} estrellas escondidas`;
 }
 
 function renderChapters() {

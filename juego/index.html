@@ -16,12 +16,12 @@
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=b1adbc0a266e">
+  <link rel="stylesheet" href="juego.css?v=44cc5fce0e96">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
-  <link rel="stylesheet" href="../experiencias.css?v=ed061d361f0c">
+  <link rel="stylesheet" href="../experiencias.css?v=91eb21d7afc7">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=5c95bd64c82a"></script>
+  <script type="module" src="juego.js?v=def6230bce32"></script>
 </head>
 <body class="copito-page atelier-page">
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -122,9 +122,19 @@
           <h2 id="chapters-title">Las cinco cintas</h2>
         </div>
         <ol class="chapter-list" id="chapter-list"></ol>
-        <p class="secret-count" id="secret-count"><span class="secret-stars" aria-hidden="true"></span><span class="secret-label">0 de 5 estrellas escondidas</span></p>
         <p class="room-reward" id="room-goal">Recupera las cinco cintas para abrir el cuarto de Copito.</p>
         <a class="button room-reward" href="../cuarto/" id="room-reward" hidden>Entrar al cuarto de Copito</a>
+      </section>
+      <section class="game-secrets" id="secrets" aria-labelledby="secrets-title">
+        <div class="secrets-copy">
+          <h2 id="secrets-title">Estrellas escondidas</h2>
+          <p><span class="secrets-count" id="secrets-count">0 de 5</span> <span id="secrets-hint">Solo brillan si Copito se acerca.</span></p>
+        </div>
+        <div class="constellation" aria-hidden="true">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none"><path d="M50 62L150 34L250 60L350 30L450 58L550 50" fill="none" vector-effect="non-scaling-stroke"/></svg>
+          <ol id="secret-stars"></ol>
+          <img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async">
+        </div>
       </section>
       <aside class="game-help" aria-labelledby="controls-title">
         <div class="help-heading">

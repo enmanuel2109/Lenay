@@ -111,7 +111,7 @@
 }
 .atelier-page :is(.decorate-workshop, .chat-shell, .room-cabinet),
 .atelier-page .game-cabinet:not(:fullscreen, .is-expanded) { padding: var(--frame-padding); }
-.atelier-page :is(.postcard-controls, .lock-copy, .game-help, .game-levels) { padding: var(--panel-padding); }
+.atelier-page :is(.postcard-controls, .lock-copy, .game-help, .game-levels, .game-secrets) { padding: var(--panel-padding); }
 
 .atelier-page :is(.postcard-controls, .decorate-workshop, .chat-shell, .room-lock, .room-cabinet, .game-help, .game-levels),
 .atelier-page .game-cabinet:not(:fullscreen, .is-expanded) {

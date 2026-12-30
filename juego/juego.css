@@ -260,8 +260,6 @@
 .mark-star.is-secret { background-image: url("assets/estrella-escondida.webp"); }
 .chapter-list .mark-star.is-secret { --star-size: 1.12em; margin-left: .1em; vertical-align: -.2em; }
 .help-lives .mark-star { --star-size: 1.05rem; margin-top: .04rem; }
-.secret-count { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; color: #6b3a70; font: 600 var(--small-size)/1.35 var(--body); }
-.secret-stars { --star-size: 1.16rem; display: inline-flex; flex: 0 0 auto; }
 .mark-stars { display: inline-flex; align-items: center; }
 .mark-clock {
   position: relative;
@@ -419,6 +417,89 @@
 }
 .game-below { display: grid; grid-template-columns: 1fr 1fr; gap: var(--card-gap); margin-top: var(--card-gap); }
 .game-below h2 { margin: 0; }
+/* Estrellas escondidas: una constelación que se enciende en el cielo de la web. */
+.game-secrets {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: .3rem 1.4rem;
+  overflow: hidden;
+  border: 1px solid var(--atelier-border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--atelier-polish);
+  background:
+    linear-gradient(100deg, #fff4fbeb 0, #fbe4f8c4 46%, #e6d8fa8c 100%),
+    url("../assets/once-once/cielo-dream-pop-movil.webp") center 58% / cover no-repeat;
+}
+.game-secrets p { margin: .3rem 0 0; color: #6d4582; font: 550 var(--small-size)/1.45 var(--body); }
+.secrets-count {
+  display: inline-block;
+  margin-right: .3rem;
+  padding: .12rem .56rem;
+  border: 1px solid #e3a6d2;
+  border-radius: 1rem;
+  background: #fff7fcd9;
+  color: #8a2a76;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.constellation { position: relative; height: 5.4rem; }
+.constellation svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.constellation path { stroke: #b07cc4; stroke-width: 1.5; stroke-dasharray: 1 6; stroke-linecap: round; }
+.constellation ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.constellation li {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  aspect-ratio: 1;
+  border: 1px dashed #c4a2d6;
+  border-radius: 50%;
+  background: #f8ebfb;
+  transform: translate(-50%, -50%);
+}
+.constellation li:nth-child(1) { --x: 8.333%; --y: 62%; }
+.constellation li:nth-child(2) { --x: 25%; --y: 34%; }
+.constellation li:nth-child(3) { --x: 41.667%; --y: 60%; }
+.constellation li:nth-child(4) { --x: 58.333%; --y: 30%; }
+.constellation li:nth-child(5) { --x: 75%; --y: 58%; }
+.constellation li .mark-star { --star-size: 1.5rem; }
+.constellation li small {
+  position: absolute;
+  top: calc(100% + .06rem);
+  color: #8f6aa3;
+  font: 650 .75rem/1 var(--display);
+}
+.constellation li.is-found {
+  border: 1px solid #f0a5d3;
+  background: radial-gradient(circle, #fff 0 24%, #ffd9f0 66%, #f3c6f2);
+  box-shadow: 0 0 0 .22rem #ffc4e74d, 0 0 1rem #ff8fce8c;
+}
+.constellation li.is-found .mark-star { --star-size: 1.85rem; }
+.constellation li.is-found small { color: #a1307f; }
+.constellation img {
+  position: absolute;
+  top: 50%;
+  left: 91.667%;
+  width: clamp(3rem, 11%, 4.6rem);
+  height: auto;
+  transform: translate(-50%, -58%) scaleX(-1);
+  filter: drop-shadow(0 .2rem .35rem #8a4c9a45);
+}
+.game-secrets.is-complete { border-color: #eda3d2; }
+.game-secrets.is-complete .constellation path { stroke: #e0609f; stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .constellation li.is-found .mark-star { animation: secret-glow 3.4s ease-in-out infinite; }
+  .constellation li:nth-child(even).is-found .mark-star { animation-delay: -1.6s; }
+}
+@keyframes secret-glow { 50% { transform: scale(1.14) rotate(8deg); } }
+@media (min-width: 681px) {
+  .game-secrets { order: 1; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(1rem, 4vw, 3.5rem); align-items: center; }
+  .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); white-space: nowrap; }
+  .game-secrets p { max-width: 21rem; }
+}
 .chapter-list { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .chapter-list button {
   display: grid;

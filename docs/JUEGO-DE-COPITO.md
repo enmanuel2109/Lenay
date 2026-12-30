@@ -56,6 +56,8 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 
 Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada pocos segundos y se encienden cuando Copito está a menos de 190 unidades, solo en su ciudad. Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel.
 
+El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. Las posiciones están en `.constellation li:nth-child()` y deben coincidir con el trazo del SVG de `juego/index.html`.
+
 | Nivel | Dónde está |
 | --- | --- |
 | La cinta de la ventana | En Barcelona, saltando desde el segundo reloj hacia la puerta sin cambiar a Miami |
