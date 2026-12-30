@@ -1,4 +1,4 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=9b57ca1c7856';
+import { hasUnlockedCopitoRoom, readCopitoProgress, tapeIds } from '../recursos/cintas-copito.js?v=cad78a84e3fd';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const progress = readCopitoProgress();

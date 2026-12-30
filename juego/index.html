@@ -16,12 +16,12 @@
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=4df72a9a4932">
+  <link rel="stylesheet" href="juego.css?v=9950e86ab505">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=ed061d361f0c">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=6eda3ac9b406"></script>
+  <script type="module" src="juego.js?v=65a18838ba7f"></script>
 </head>
 <body class="copito-page atelier-page">
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -60,7 +60,7 @@
           <div class="game-hud" id="hud" hidden>
             <div class="game-hud-group">
               <span id="city-name">Miami</span>
-              <span><span class="game-tape-icon" aria-hidden="true">▣</span><span id="tape-status">Busca la cinta</span></span>
+              <span><span class="game-cassette game-tape-icon" aria-hidden="true"></span><span id="tape-status">Busca la cinta</span></span>
             </div>
             <div class="game-hud-group">
               <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
@@ -136,6 +136,7 @@
           <li><span class="help-door" aria-hidden="true"></span><strong>Llega a la puerta</strong></li>
         </ol>
         <p class="help-lives"><span class="pixel-heart" aria-hidden="true"></span><span><strong>7 vidas por nivel.</strong> Las estrellas son opcionales.</span></p>
+        <p class="help-lives"><span class="mark-clock" aria-hidden="true"></span><span><strong>Tu mejor marca.</strong> Primero cuentan las estrellas y después el tiempo.</span></p>
         <dl class="help-controls" aria-label="Controles">
           <div><dt>Mover a Copito</dt><dd><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd></dd></div>
           <div><dt>Saltar</dt><dd><kbd>↑</kbd><span>o</span><kbd>Espacio</kbd></dd></div>

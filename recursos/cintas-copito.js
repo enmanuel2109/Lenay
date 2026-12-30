@@ -33,8 +33,11 @@ export function saveCopitoProgress(id, sparks) {
 }
 
 // Una marca es un recorrido completo: primero cuentan las estrellas y, a igualdad, el tiempo.
+// Se compara en segundos enteros, que son los que se ven.
+export const markSeconds = time => Math.floor(time / 1000);
+
 function beats(mark, other) {
-  return !other || mark.stars > other.stars || (mark.stars === other.stars && mark.time < other.time);
+  return !other || mark.stars > other.stars || (mark.stars === other.stars && markSeconds(mark.time) < markSeconds(other.time));
 }
 
 function isMark(mark) {

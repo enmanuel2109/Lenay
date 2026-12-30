@@ -1,8 +1,9 @@
 import { chapters, cities } from './niveles.js?v=2b4067baead2';
 import { createSound } from './sonido.js?v=ddb862838340';
 import {
-  hasUnlockedCopitoRoom, readCopitoMarks, readCopitoProgress, readCopitoRun, saveCopitoMark, saveCopitoProgress, saveCopitoRun,
-} from '../recursos/cintas-copito.js?v=9b57ca1c7856';
+  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, saveCopitoMark, saveCopitoProgress,
+  saveCopitoRun,
+} from '../recursos/cintas-copito.js?v=cad78a84e3fd';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -185,10 +186,9 @@ function message(text) {
   if (status.textContent !== text) status.textContent = text;
 }
 
-// 28,4 s se escribe 0:28,4.
 function formatTime(milliseconds) {
-  const tenths = Math.floor(milliseconds / 100);
-  return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')},${tenths % 10}`;
+  const seconds = markSeconds(milliseconds);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
 function drawStars(container, count) {
@@ -323,15 +323,15 @@ function describeMark(stars, time) {
 
 // Lo que cuenta la ventana final cuando la cinta ya estaba recuperada.
 function compareMark(record, score, elapsed, stars, mark) {
-  const tenths = mark && Number.isFinite(elapsed) ? Math.abs(Math.floor(elapsed / 100) - Math.floor(mark.time / 100)) : undefined;
-  if (tenths === 0 && score === stars) return 'Has clavado tu marca. Por un pelo de Copito.';
-  const gap = tenths && (tenths < 600 ? `${Math.floor(tenths / 10)},${tenths % 10} segundos` : formatTime(tenths * 100));
+  const seconds = mark && Number.isFinite(elapsed) ? Math.abs(markSeconds(elapsed) - markSeconds(mark.time)) : undefined;
+  if (seconds === 0 && score === stars) return 'Has clavado tu marca. Por un pelo de Copito.';
+  const gap = seconds && (seconds === 1 ? '1 segundo' : seconds < 60 ? `${seconds} segundos` : formatTime(seconds * 1000));
   if (record) {
     if (score > stars) return score - stars === 1 ? 'Has encontrado una estrella más que nunca.' : `Has encontrado ${score - stars} estrellas más que nunca.`;
     return gap ? `Has bajado ${gap}. Copito casi vuela.` : 'Ya tienes un tiempo que superar.';
   }
   if (score < stars) return stars === 3 ? 'Tu marca tiene las tres estrellas. Búscalas todas.' : `Tu marca tiene ${stars} estrellas. Busca alguna más.`;
-  return gap ? `Te han faltado ${gap} para superar tu marca.` : 'Vuelves a tener la cinta. Otra vuelta y mides tu tiempo.';
+  return gap ? `Te ${seconds === 1 ? 'ha' : 'han'} faltado ${gap} para igualar tu marca.` : 'Vuelves a tener la cinta. Otra vuelta y mides tu tiempo.';
 }
 
 function finish(score, elapsed) {
@@ -415,8 +415,7 @@ function use(action) {
 // El cronómetro solo aparece cuando ya hay una marca que superar. Su aro se llena hasta ella.
 function showTime(elapsed) {
   if (timer.hidden) return;
-  const seconds = Math.floor(elapsed / 1000);
-  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const text = formatTime(elapsed);
   if (runClock.textContent !== text) runClock.textContent = text;
   const share = Math.min(100, Math.floor(100 * elapsed / target));
   if (timer.dataset.share === String(share)) return;

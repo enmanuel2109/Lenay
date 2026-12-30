@@ -45,7 +45,7 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 
 ## Tu mejor marca
 
-Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero cuentan las estrellas y, a igualdad, el tiempo. El tiempo solo corre mientras se juega, sigue tras perder una vida y se conserva en una partida a medias. Reiniciar el nivel lo pone a cero.
+Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero cuentan las estrellas y, a igualdad, el tiempo, en segundos enteros. El tiempo solo corre mientras se juega, sigue tras perder una vida y se conserva en una partida a medias. Reiniciar el nivel lo pone a cero.
 
 - La lista de cintas y la ventana de inicio enseñan la marca. La ventana final dice «¡Nueva marca!» o recuerda la que hay que superar.
 - El cronómetro solo aparece durante la partida cuando ya hay una marca. La primera vez se juega con calma.
