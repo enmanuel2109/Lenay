@@ -1,5 +1,4 @@
 .decorate-page [hidden] { display: none !important; }
-.decorate-page .wrap { max-width: 46rem; }
 .decorate-main { padding-top: clamp(1.25rem, 3vw, 2.25rem); }
 .decorate-title {
   margin-bottom: clamp(.85rem, 2vw, 1.35rem);
@@ -65,7 +64,7 @@
 .decorate-zoom { display: flex; align-items: center; gap: .42rem; min-width: 0; }
 .decorate-zoom .button { flex: 0 0 2.75rem; padding: 0; }
 .decorate-zoom input { flex: 1 1 auto; }
-.decorate-hint, .decorate-status { color: var(--muted); font-size: .85rem; }
+.decorate-hint, .decorate-status { color: var(--muted); font-size: var(--label-size); }
 .decorate-hint { margin-block: .55rem .65rem; line-height: 1.35; }
 .decorate-status:not(:empty) { margin-top: .55rem; }
 .decorate-file { position: relative; }
@@ -91,7 +90,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--pastel-pink);
   color: var(--pink-deep);
-  font: 700 .77rem/1.2 var(--body);
+  font: 650 var(--label-size)/1.2 var(--body);
   letter-spacing: 0;
   text-align: center;
 }
@@ -134,15 +133,15 @@
   padding: 0;
   border: 0;
 }
-.decorate-options legend { padding: 0; color: var(--muted); font-size: .83rem; }
+.decorate-options legend { padding: 0; color: var(--caption-ink); font-size: var(--label-size); }
 .decorate-range {
   display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr) 2.8rem;
+  grid-template-columns: 4rem minmax(0, 1fr) 3rem;
   gap: .45rem;
   align-items: center;
   min-height: 2.5rem;
 }
-.decorate-range label, .decorate-range output { font-size: .85rem; font-weight: 600; }
+.decorate-range label, .decorate-range output { font-size: var(--label-size); font-weight: 650; }
 .decorate-range output { text-align: right; font-variant-numeric: tabular-nums; }
 .decorate-range input { min-width: 0; width: 100%; min-height: 2.5rem; margin: 0; accent-color: var(--pink); }
 .decorate-options:disabled input { opacity: .46; }
@@ -151,18 +150,38 @@
 .decorate-actions {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-top: .65rem;
-  border-top: 1px dashed var(--quick-divider);
+  border-top: 1px solid var(--line);
 }
 .decorate-actions .button, .decorate-export .button {
   padding-inline: .3rem;
-  font-size: .85rem;
   text-align: center;
 }
 .decorate-export { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .42rem; }
 .decorate-export > :first-child { grid-column: 1 / -1; }
 
-@media (max-width: 35rem) {
+@media (max-width: 44rem) {
   .decorate-actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .decorate-actions > * { grid-column: span 2; }
   .decorate-actions > :nth-last-child(-n + 2) { grid-column: span 3; }
+}
+@media (max-width: 24rem) {
+  .decorate-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decorate-actions > *, .decorate-actions > :nth-last-child(-n + 2) { grid-column: auto; }
+  .decorate-actions > :first-child { grid-column: 1 / -1; }
+}
+/* En pantallas anchas, la foto a la izquierda y los controles a la derecha, como en Postales. */
+@media (min-width: 56rem) {
+  .decorate-workshop {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .decorate-workshop > * { grid-column: 2; }
+  .decorate-stage { grid-area: 1 / 1 / -1 / 2; grid-template-rows: minmax(29rem, 1fr); align-self: stretch; }
+  .decorate-tray { contain: size; }
+  .decorate-hint { margin-top: 0; }
+  .decorate-actions, .decorate-export { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decorate-actions > :first-child { grid-column: 1 / -1; }
 }

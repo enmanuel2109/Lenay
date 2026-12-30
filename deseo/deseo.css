@@ -149,7 +149,6 @@ html.wishing { overflow: hidden; }
   backdrop-filter: blur(.35rem);
 }
 .wish-content input::placeholder { color: #ffffffd9; opacity: 1; }
-.wish-content .button { min-height: 3.1rem; font-size: 1rem; }
 .wish-content .button:disabled { opacity: .75; }
 .wish-actions { display: grid; gap: .55rem; width: min(100%, 21rem); margin: 1rem auto 0; }
 @media (prefers-reduced-motion: reduce) {

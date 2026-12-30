@@ -35,10 +35,7 @@
 }
 .boluda-intro em { color: var(--chat-rose); font-style: normal; }
 .boluda-intro .boluda-visualizer {
-  min-height: 2.75rem;
-  padding-inline: clamp(.65rem, 2vw, 1.13rem);
   white-space: nowrap;
-  font-size: clamp(.7rem, 2.6vw, .92rem);
 }
 .chat-shell {
   min-width: 0;
@@ -140,7 +137,7 @@
   border-radius: 1rem;
   color: #674150;
   background: #fff8fe;
-  font: 650 .71rem/1.5 var(--body);
+  font: 650 var(--small-size)/1.5 var(--body);
 }
 .chat-messages {
   display: grid;
@@ -167,7 +164,7 @@
   background: var(--chat-received);
   color: #402032;
   box-shadow: .07rem .12rem 0 #90516d20;
-  font: 500 .94rem/1.43 var(--body);
+  font: 500 var(--subtitle-size)/1.43 var(--body);
   overflow-wrap: anywhere;
 }
 .chat-item--sent .chat-bubble {
@@ -305,11 +302,11 @@
   color: #fff5f9;
   background: #912954;
   cursor: pointer;
-  font: 700 .88rem/1.1 var(--body);
+  font: 650 var(--label-size)/1.3 var(--body);
 }
 .chat-send:disabled { border-color: #c9a0b4; color: #735364; background: #f2e0e9; cursor: default; }
 .chat-send:not(:disabled):hover { background: #752044; }
-.chat-noscript { padding: .3rem .6rem; font-size: .85rem; }
+.chat-noscript { padding: .3rem .6rem; font-size: var(--label-size); }
 .chat-visually-hidden {
   position: absolute;
   width: 1px;

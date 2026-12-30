@@ -39,6 +39,9 @@
   --title-card: clamp(1.13rem, calc(.99rem + .66vw), 1.8rem);
   --subtitle-size: clamp(.9375rem, calc(.9rem + .2vw), 1.0625rem);
   --label-size: clamp(.875rem, calc(.82rem + .25vw), 1rem);
+  --small-size: .8125rem;
+  --button-height: 2.85rem;
+  --frame-padding: clamp(.55rem, 1.5vw, .95rem);
 }
 
 body { background: var(--canvas); }
@@ -101,6 +104,7 @@ header.site-header { position: relative; z-index: 1; }
   flex-flow: row wrap;
   align-items: center;
   gap: .55rem .75rem;
+  min-height: calc(var(--button-height) + .7rem + 1px);
   padding-block-end: .7rem;
   margin-block-end: var(--card-gap);
   border-color: var(--line);
@@ -134,10 +138,6 @@ header.site-header { position: relative; z-index: 1; }
 }
 .album-home :is(.video-caption span, .sticker-card figcaption, .gif-hint) {
   color: var(--caption-ink);
-  font-size: var(--label-size);
-}
-.album-home :is(.section-heading .button, .experience-copy .button, .playlist-card .button, .playlist-note .button, .lenay-gifs .button) {
-  min-height: 2.75rem;
   font-size: var(--label-size);
 }
 @media (forced-colors: active) {
@@ -183,7 +183,7 @@ header.site-header { position: relative; z-index: 1; }
   background: #fff3fbd9;
   box-shadow: 0 .22rem .8rem #913f691c;
   color: #772655;
-  font-size: .85rem;
+  font-size: var(--label-size);
   font-weight: 700;
 }
 .album-byline > span:first-child { color: #c03287; }
@@ -203,21 +203,7 @@ header.site-header { position: relative; z-index: 1; }
 }
 .album-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .album-actions { justify-content: center; }
-.album-actions .button { min-height: 3rem; padding-inline: 1.05rem; gap: .48rem; }
-.album-actions .button-pink {
-  color: #581641;
-  border-color: #e79dcd;
-  background: linear-gradient(180deg, #ffe1f5 0%, #ffc1e8 51%, #ffb6e4 54%, #f8a5da 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 .25rem .75rem #9f4b7838;
-}
-.album-actions .button-pink:hover { background: #ffddf2; }
-.album-actions .button:not(.button-pink) {
-  color: #522368;
-  border-color: #d6abea;
-  background: linear-gradient(180deg, #fff5ff, #ead6f8);
-  box-shadow: inset 0 1px 0 #fff, 0 .25rem .75rem #6d519b25;
-}
-.album-actions .button:not(.button-pink):hover { background: #f4e3ff; }
+.album-actions .button { gap: .48rem; }
 
 .album-collage {
   position: relative;
@@ -369,7 +355,7 @@ header.site-header { position: relative; z-index: 1; }
 .listen-link img { width: 1.9rem; height: 1.9rem; flex: 0 0 1.9rem; object-fit: contain; }
 @media (max-width: 42rem) {
   .listen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-  .listen-link { padding-inline: .7rem; gap: .5rem; font-size: .875rem; }
+  .listen-link { padding-inline: .7rem; gap: .5rem; font-size: var(--label-size); }
   .listen-link img { width: 1.6rem; height: 1.6rem; flex-basis: 1.6rem; }
 }
 
@@ -624,7 +610,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   cursor: pointer;
 }
 .cookie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.cookie-actions .button { min-height: 2.85rem; font-size: var(--label-size); }
 /* Aceptar y rechazar pesan lo mismo a la vista. */
 .cookie-actions [data-cookie-choice] { border-color: #dba6d3; background-color: #fbdcef; color: #6b2a5b; }
 .cookie-actions [data-cookie-choice]:hover { background-color: #f7cbe6; }
@@ -678,7 +663,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .cookie-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: .2rem 1.1rem;
   margin-top: .7rem;
 }
@@ -751,7 +735,8 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 }
 .experience-grid .experience-copy p { margin: 0; }
 .experience-grid .experience-copy .button { justify-self: start; margin: .15rem 0 0; }
-.experience-grid .postcard-sample, .experience-grid .decorate-sample { width: 100%; max-width: 24rem; margin-inline: auto; }
+.experience-grid :is(.postcard-sample, .decorate-sample) { width: 100%; max-width: 24rem; aspect-ratio: 1.34; margin: .25rem auto; }
+.experience-grid .decorate-sample-photo { height: 100%; aspect-ratio: auto; }
 .experience-grid .chat-invite-sample, .experience-grid .game-art, .experience-grid .room-invite-art {
   width: 100%;
   max-width: none;
@@ -890,8 +875,16 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   font: 680 var(--title-card)/1.2 var(--display);
 }
 .info-panel p { margin: 0 0 .85rem; }
-.info-panel .button { min-height: 2.75rem; }
-.info-page.atelier-page .info-panel { width: min(45rem, calc(100% - var(--page-gutter) - var(--page-gutter))); margin-block: var(--card-gap) var(--section-gap); }
+.info-panel ul { margin: 0 0 .85rem; padding-inline-start: 1.2rem; }
+.info-panel li + li { margin-top: .3rem; }
+.info-page.atelier-page .info-panel { width: var(--page-width); margin-block: var(--card-gap) var(--section-gap); padding: clamp(1.15rem, 4vw, 2.75rem); }
+/* En pantallas anchas, título a la izquierda y texto a la derecha. */
+@media (min-width: 56rem) {
+  .info-panel section { display: grid; grid-template-columns: 16rem minmax(0, 1fr); column-gap: 2.5rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .info-panel section > * { grid-column: 2; }
+  .info-panel section > h2 { grid-area: 1 / 1 / span 12; margin: 0; }
+  .info-panel section > .button { justify-self: start; }
+}
 
 .album-home .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
 .album-home .video-card {
@@ -911,11 +904,19 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
 .album-home .video-card .video-caption { padding: .55rem .65rem .7rem; }
 .album-home .video-featured {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: center;
-  background: linear-gradient(120deg, #e3dcff, #fde3f3 72%);
+  gap: var(--card-gap);
 }
-.album-home .video-featured .video-caption { padding: 1rem clamp(1rem, 3.5vw, 2.8rem); }
+/* El vídeo ocupa dos columnas y su texto cae en la tercera, a plomo con la tarjeta de abajo. */
+.album-home .video-featured .video-poster { grid-column: span 2; }
+.album-home .video-featured .video-caption { padding: 0 .65rem 0 calc(1.05rem + 1px); }
+@supports not (grid-template-columns: subgrid) {
+  .album-home .video-featured .video-poster { grid-column: auto; }
+}
+@supports (grid-template-columns: subgrid) {
+  .album-home .video-featured { grid-template-columns: subgrid; }
+}
 .album-home .video-featured h3 { font-size: var(--title-section); }
 .video-featured .button { display: flex; width: fit-content; margin-top: 1.1rem; }
 .video-featured:hover .button { background-color: #f7b6df; }
@@ -936,6 +937,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   box-shadow: none;
 }
 .album-home .sticker-grid::before { content: none; }
+.album-home .sticker-card { padding: .9rem .2rem; }
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -977,6 +979,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
     linear-gradient(130deg, #fce4f6, #f5eafd);
   box-shadow: inset 0 1px 0 #fff, 0 .4rem 1rem #8e51921c;
 }
+/* Bajo una lista o cuadrícula, el botón va centrado; en una tarjeta con texto, a la izquierda. */
 .lenay-gifs-heading { margin-bottom: var(--card-gap); }
 .lenay-gifs .gif-hint {
   margin: 0 0 var(--card-gap);
@@ -1015,7 +1018,6 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   --chat-received: #fbe0f1;
   --chat-sent: #ece5fc;
 }
-.room-main h1 em, .copito-main h1 span { color: #88547f; }
 
 @media (max-width: 56rem) {
   .album-hero { gap: 1.25rem; }
@@ -1042,7 +1044,7 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .album-intro h1 { width: min(66%, 16rem); margin-bottom: -1rem; }
   .album-wish { margin-block: .15rem .8rem; }
   .album-actions { justify-content: center; gap: .42rem; }
-  .album-actions .button { padding-inline: .82rem; font-size: .85rem; }
+  .album-actions .button { padding-inline: .82rem; }
   .album-collage { width: min(94%, 24rem); }
   .album-decal { right: 1%; }
   .dream-tv { border-radius: 1.5rem; }
@@ -1059,7 +1061,8 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .album-home .video-grid { grid-template-columns: minmax(0, 1fr); }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .album-home .video-card { grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); }
-  .album-home .video-featured { grid-template-columns: minmax(0, 1fr); }
+  .album-home .video-featured { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .album-home .video-featured .video-poster { grid-column: auto; }
   .album-home .video-featured .video-caption { padding: .55rem .65rem .8rem; }
   .video-featured .button { margin-top: .8rem; }
 }
@@ -1067,8 +1070,8 @@ html:has(:is(.album-welcome, .cookie-dialog):modal) { overflow: hidden; }
   .album-home .navigation a { font-size: .76rem; }
   .album-home .navigation { gap: 0 .3rem; }
   .album-home .section-heading { column-gap: .4rem; }
-  .album-home .section-heading .button { padding-inline: .7rem; font-size: .8rem; }
-  .album-home .section-heading p { font-size: .875rem; }
+  .album-home .section-heading .button { padding-inline: .7rem; }
+  .experience-grid .postcard-invite .button { padding-inline: .5rem; }
   .album-actions .button { padding-inline: .64rem; }
   .experience-grid .postcard-invite:nth-child(3) {
     grid-template-columns: minmax(0, 1fr);

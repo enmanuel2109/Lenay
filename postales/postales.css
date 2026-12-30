@@ -33,7 +33,7 @@
 .postcard-workshop {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
-  gap: clamp(1.3rem, 4.2vw, 3.8rem);
+  gap: var(--card-gap);
   align-items: start;
 }
 .postcard-preview { min-width: 0; position: sticky; top: 1.2rem; }
@@ -113,7 +113,7 @@
   padding: 0;
   border-block: 1px solid var(--line);
   list-style: none;
-  font-size: .83rem;
+  font-size: var(--label-size);
 }
 .postcard-steps li {
   padding: .52rem .25rem;
@@ -129,10 +129,12 @@
   background: var(--step-color);
   box-shadow: inset 0 -2px var(--ink);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 650;
 }
 .postcard-controls h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
-.postcard-controls label:not(.button), .postcard-controls legend { display: block; font-size: .88rem; font-weight: 650; }
+.postcard-controls label:not(.button), .postcard-controls legend { display: block; font-size: var(--label-size); font-weight: 650; }
+.postcard-controls p { color: var(--caption-ink); font-size: var(--subtitle-size); line-height: 1.5; }
+.postcard-controls .postcard-count { font-size: var(--small-size); }
 .postcard-options { min-width: 0; padding: 0; margin: 0 0 1rem; border: 0; }
 .postcard-options legend { margin-bottom: .35rem; padding: 0; }
 .postcard-options label { position: relative; }
@@ -188,7 +190,7 @@
   line-height: var(--wish-leading, 1.35);
 }
 .postcard-address { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-.postcard-count { margin-top: .2rem; color: var(--muted); font-size: .75rem; text-align: right; }
+.postcard-count { margin-top: .2rem; color: var(--muted); font-size: var(--small-size); text-align: right; }
 
 .postcard-palette {
   display: grid;
@@ -229,7 +231,7 @@
 .postcard-gif[aria-pressed="true"]:nth-child(3n + 1)::after { transform: rotate(90deg); }
 .postcard-gif[aria-pressed="true"]:nth-child(3n + 2)::after { transform: scaleX(-1); }
 .postcard-gif img { max-height: 4rem; width: 100%; object-fit: contain; }
-.postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: .85rem; }
+.postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: var(--label-size); }
 .postcard-feedback:empty { display: none; }
 /* Dos columnas iguales. Un botón solo en su fila ocupa todo el ancho. */
 .postcard-actions, .postcard-export {
@@ -245,7 +247,7 @@
 .postcard-actions [hidden]:first-child + .button { grid-column: 1 / -1; }
 
 @media (max-width: 23rem) {
-  .postcard-actions .button, .postcard-export .button { padding-inline: .3rem; font-size: .82rem; }
+  .postcard-actions .button, .postcard-export .button { padding-inline: .3rem; }
 }
 @media (max-width: 48rem) {
   .postcard-workshop { grid-template-columns: minmax(0, 1fr); }

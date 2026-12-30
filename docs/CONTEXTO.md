@@ -42,6 +42,15 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 
 ## Estilo compartido
 
+Medidas comunes (en `once-once.css`, `:root`):
+
+- **Letra:** Fraunces para títulos, en tres tamaños (`--title-page`, `--title-section`, `--title-card`). Inter para lo demás: `--subtitle-size` en párrafos, `--label-size` en botones y etiquetas, `--small-size` en notas.
+- **Botones:** todos miden `--button-height` y usan `--label-size` con peso 650. En una tarjeta con texto van a la izquierda; bajo una lista o cuadrícula, centrados.
+- **Márgenes:** `--panel-padding` en tarjetas, `--frame-padding` en los marcos del juego, el chat, el cuarto y Decora, y `--card-gap` entre tarjetas.
+- **Ancho:** en las subpáginas, la cabecera, el título y el contenido comparten `--page-width` (64rem como máximo).
+- **Títulos de página:** la última parte va en `<em>`, en lila.
+- **Videoclip destacado:** ocupa dos columnas y su texto cae en la tercera, a plomo con la tarjeta de abajo.
+
 - Hay un solo botón en toda la web, `.button`, lila y con brillo. `.button-pink` marca la acción principal de una tarjeta o página. No hacen falta más variantes.
 - En la portada, cada título de sección lleva como mucho una acción, siempre un `.button` a la derecha y con un texto corto para que quepa en la misma línea en el móvil.
 - Las tarjetas y los paneles usan degradados rosa y lila con sombra suave. El crema queda para dibujos, postales, los relojes del juego y sus botones.
