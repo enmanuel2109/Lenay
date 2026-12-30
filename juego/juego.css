@@ -448,7 +448,7 @@
   gap: .45rem;
   margin-block: .62rem;
   color: var(--muted);
-  font-size: var(--label-size);
+  font-size: var(--small-size);
   line-height: 1.39;
 }
 .help-lives .pixel-heart { margin-top: .08rem; }
