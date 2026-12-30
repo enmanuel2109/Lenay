@@ -1,4 +1,5 @@
-import { chapters, cities } from './niveles.js?v=98ffe139c935';
+import { chapters, cities } from './niveles.js?v=2b4067baead2';
+import { pieces, pieceScale } from './piezas.js?v=e786a7e6f5ae';
 
 const Phaser = window.Phaser;
 export const height = 520;
@@ -10,18 +11,9 @@ const catHeight = 32;
 const spawn = [89, 440];
 const crumbleDelay = 690;
 const rebuildDelay = 2200;
-
-function star(graphics, x, y, radius) {
-  graphics.beginPath();
-  graphics.moveTo(x, y - radius);
-  for (let point = 1; point < 8; point++) {
-    const angle = point * Math.PI / 4 - Math.PI / 2;
-    const length = point % 2 ? radius * .32 : radius;
-    graphics.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
-  }
-  graphics.closePath();
-  graphics.fillPath();
-}
+const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
+const gestures = ['parpadea', 'parpadea', 'parpadea', 'oreja', 'mira'];
+const confetti = ['confeti-rosa', 'confeti-lila', 'confeti-crema', 'confeti-menta', 'chispa', 'corazon', 'nota'];
 
 export class CopitoScene extends Phaser.Scene {
   constructor(handlers, firstRun) {
@@ -48,12 +40,15 @@ export class CopitoScene extends Phaser.Scene {
     this.groundAt = -Infinity;
     this.running = false;
     this.assetsFailed = false;
+    this.fallSpeed = 0;
+    this.celebration = null;
   }
 
   preload() {
     this.load.on('loaderror', this.onLoadError, this);
     this.load.image('miami', './assets/miami.webp');
     this.load.image('barcelona', './assets/barcelona.webp');
+    this.load.image('piezas', './assets/piezas.webp');
     this.load.spritesheet('copito', './assets/copito-3x.webp', { frameWidth: 336, frameHeight: 228 });
   }
 
@@ -63,7 +58,7 @@ export class CopitoScene extends Phaser.Scene {
 
   create() {
     this.load.off('loaderror', this.onLoadError, this);
-    if (this.assetsFailed || !this.textures.exists('copito')) {
+    if (this.assetsFailed || !this.textures.exists('copito') || !this.textures.exists('piezas')) {
       this.handlers.error('No se pudieron cargar las ilustraciones.');
       return;
     }
@@ -76,12 +71,15 @@ export class CopitoScene extends Phaser.Scene {
         repeat: -1,
       });
     }
+    const sheet = this.textures.get('piezas');
+    if (!sheet.has('reloj')) for (const [name, box] of Object.entries(pieces)) sheet.add(name, 0, ...box);
+    for (const key of this.textures.getTextureKeys()) if (key.startsWith('repisa-')) this.textures.remove(key);
     const camera = this.cameras.main;
     this.physics.world.setBounds(0, 0, this.level.width, height + 200, true, true, true, false);
     this.scenery = this.add.image(0, 0, this.city).setOrigin(.5, 0).setScrollFactor(0).setDepth(-10);
     this.platforms = this.physics.add.staticGroup();
     this.ferries = this.physics.add.group({ allowGravity: false, immovable: true, frictionX: 1 });
-    this.surfaces = this.level.platforms.map(data => this.buildPlatform(...data));
+    this.surfaces = this.level.platforms.map((data, id) => this.buildPlatform(id, ...data));
     this.moving = this.surfaces.filter(platform => platform.travel);
     this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
@@ -99,7 +97,9 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.collider(this.cat, this.platforms);
     this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
-    this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setScale(1 / 3).setDepth(7);
+    this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
+    this.pose = { stretch: 1 };
+    this.fitPortrait();
     this.cameraTarget = { x, y: height / 2 };
     camera.startFollow(this.cameraTarget, true, this.reducedMotion ? 1 : .16, 1);
     camera.centerOn(x, height / 2);
@@ -117,16 +117,15 @@ export class CopitoScene extends Phaser.Scene {
     const extra = Math.max(0, this.view.height - height);
     this.below = Math.round(Math.min(110, extra * .28));
     this.cameras.main.setZoom(this.detail).setBounds(0, this.below - extra, this.level.width, this.view.height);
-    this.sharpen(this.door.label, 12, 5);
-    this.clocks.forEach(({ label }) => this.sharpen(label, 17, 7));
+    this.sharpen(this.door.label, 11);
+    this.clocks.forEach(({ label }) => this.sharpen(label, 16));
     this.loadSharpCities();
-    this.surfaces.forEach(platform => this.paintPlatform(platform));
     this.resizeScenery();
   }
 
   // Escribe el cartel a tamaño real y lo reduce, para que las letras salgan nítidas.
-  sharpen(label, size, side) {
-    label.setFontSize(size * this.detail).setPadding(side * this.detail, 3 * this.detail).setScale(1 / this.detail);
+  sharpen(label, size) {
+    label.setFontSize(size * this.detail).setScale(1 / this.detail);
   }
 
   // Primero se juega con los fondos ligeros. Los nítidos llegan después y los sustituyen.
@@ -170,21 +169,77 @@ export class CopitoScene extends Phaser.Scene {
     return { x: scrollX + (width - displayWidth) / 2, y: scrollY + (tall - displayHeight) / 2 };
   }
 
-  buildPlatform(x, y, width, city, { travel = 0, pace = 0, fragile = false } = {}) {
+  piece(x, y, name, scale = 1) {
+    return this.add.image(x, y, 'piezas', name).setScale(scale / pieceScale);
+  }
+
+  // Compone una repisa entera con sus piezas y la guarda como un solo dibujo.
+  buildSkin(id, width, tall, city, { shared, fragile, travel }) {
+    const key = `repisa-${id}-${city}`;
+    const px = value => Math.round(value * pieceScale);
+    const canvas = this.textures.createCanvas(key, px(width), px(tall ? 235 : drop));
+    const { context } = canvas;
+    const sheet = this.textures.get('piezas').getSourceImage();
+    const draw = (name, x, y, wide = pieces[name][2] / pieceScale) => {
+      const [left, top, w, h] = pieces[name];
+      context.drawImage(sheet, left, top, w, h, px(x), px(y), px(x + wide) - px(x), h);
+    };
+    const repeat = (name, from, to, y) => {
+      const size = pieces[name][2] / pieceScale;
+      const count = Math.max(1, Math.round((to - from) / size));
+      const step = (to - from) / count;
+      for (let i = 0; i < count; i++) draw(name, from + i * step, y, step);
+    };
+    if (tall) {
+      repeat(`${city}-fachada`, 1, width - 1, 20);
+      context.strokeStyle = city === 'miami' ? '#5a2749' : '#24433d';
+      context.lineWidth = px(1.5);
+      context.strokeRect(px(1), px(12), px(width - 2), px(260));
+    }
+    repeat(`${city}-centro`, 20, width - 20, 0);
+    draw(`${city}-izquierda`, 0, 0);
+    draw(`${city}-derecha`, width - 20, 0);
+    if (tall) {
+      // La fachada ya tiene luz en las ventanas.
+    } else if (shared) {
+      const count = Math.max(2, Math.round(width / 30));
+      const step = (width - 24) / count;
+      const top = city === 'miami' ? 28 : 23;
+      context.strokeStyle = '#5b3a50';
+      context.lineWidth = px(.9);
+      context.beginPath();
+      context.moveTo(px(12), px(top));
+      for (let i = 1; i <= count; i++) {
+        context.quadraticCurveTo(px(12 + (i - .5) * step), px(top + 14), px(12 + i * step), px(top));
+      }
+      context.stroke();
+      for (let i = 0; i < count; i++) draw('bombilla', 2 + (i + .5) * step, top + 1);
+    } else if (city === 'barcelona' && !fragile && !travel) {
+      draw('buganvilla', id % 2 ? 1 : width - 35, 12);
+    }
+    canvas.refresh();
+    return key;
+  }
+
+  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false } = {}) {
     const thickness = y >= 425 ? height - y + 5 : 20;
     const surface = this.add.rectangle(x + width / 2, y + thickness / 2, width, thickness).setVisible(false);
     const group = travel ? this.ferries : this.platforms;
     group.add(surface);
     if (travel) {
       const rail = this.add.graphics().setDepth(0);
-      rail.lineStyle(2, 0x56364b, .44);
-      rail.lineBetween(surface.x, y + 16, surface.x + travel, y + 16);
-      rail.fillStyle(0xffe6a3, .92).fillCircle(surface.x, y + 16, 5);
-      rail.fillCircle(surface.x + travel, y + 16, 5);
+      rail.lineStyle(2, 0x56364b, .5);
+      rail.lineBetween(surface.x, y + 13, surface.x + travel, y + 13);
+      this.piece(surface.x, y + 13, 'polea').setDepth(0);
+      this.piece(surface.x + travel, y + 13, 'polea').setDepth(0);
     }
+    const skins = Object.fromEntries((city ? [city] : Object.keys(cities)).map(name => [
+      name, this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel }),
+    ]));
     return {
-      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile,
-      crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1),
+      x, y, width, thickness, city, surface, travel, pace, direction: 1, fragile, skins,
+      skin: this.add.image(x, y - 2, Object.values(skins)[0]).setOrigin(0).setScale(1 / pieceScale).setDepth(1),
+      crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1.1),
     };
   }
 
@@ -193,6 +248,7 @@ export class CopitoScene extends Phaser.Scene {
       const { surface, x, width, travel, pace } = platform;
       const position = surface.x - x - width / 2;
       platform.art.x = position;
+      platform.skin.x = x + position;
       if (!surface.body.enable) continue;
       if (position >= travel) platform.direction = -1;
       else if (position <= 0) platform.direction = 1;
@@ -203,12 +259,18 @@ export class CopitoScene extends Phaser.Scene {
       const { x, y, width, missing, crumbling } = platform;
       if (missing > 0) {
         platform.missing = Math.max(0, missing - delta);
-        if (!platform.missing) this.paintPlatform(platform);
+        if (!platform.missing) {
+          this.paintPlatform(platform);
+          this.appear(platform);
+        }
       } else if (crumbling > 0) {
         platform.crumbling = Math.max(0, crumbling - delta);
+        if (!this.reducedMotion) platform.skin.x = x + Math.sin(platform.crumbling / 17) * 1.4;
         if (!platform.crumbling) {
           platform.missing = rebuildDelay;
+          platform.skin.x = x;
           this.paintPlatform(platform);
+          for (let mark = 14; mark < width; mark += 17) this.fly('esquirla', x + mark, y + 12, { rise: -40, spread: 26, time: 620 });
         }
       } else if (
         platform.surface.body.enable && grounded && Math.abs(foot - y) < 2 &&
@@ -221,11 +283,10 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   paintPlatform(platform) {
-    const { city, x, y, width, art, surface } = platform;
-    const thickness = platform.thickness + (y >= 425 ? this.below : 0);
+    const { city, x, y, width, art, surface, skin, skins } = platform;
     const active = (!city || city === this.city) && !platform.missing;
     surface.body.enable = active;
-    const palette = cities[city ?? this.city];
+    skin.setVisible(active);
     art.clear();
     if (!active) {
       art.fillStyle(0xfff9ec, .25);
@@ -237,96 +298,61 @@ export class CopitoScene extends Phaser.Scene {
       return;
     }
 
-    art.fillStyle(palette.ink, .22).fillRoundedRect(x + 2, y + 5, width, thickness + 4, 5);
-    art.fillStyle(palette.deck).fillRoundedRect(x, y, width, thickness, 5);
-    art.lineStyle(2, palette.ink, .75).strokeRoundedRect(x + 1, y + 1, width - 2, thickness - 2, 5);
-    art.fillStyle(palette.edge).fillRoundedRect(x + 1, y + 1, width - 2, 6, 3);
-    art.lineStyle(1, palette.edge, .32);
-    for (let mark = x + 10; mark < x + width - 6; mark += 15) {
-      art.lineBetween(mark, y + 10, mark - 4, y + 16);
-    }
-    if (platform.fragile) {
-      art.lineStyle(2, platform.crumbling ? 0xffe19a : palette.ink, .95);
-      for (let mark = x + 23; mark < x + width - 8; mark += 30) {
+    skin.setTexture(skins[this.city] ?? skins[city]);
+    if (!platform.fragile) return;
+    const { ink } = cities[city ?? this.city];
+    for (const [thick, color] of [[3.4, 0xfff0d2], [1.7, platform.crumbling ? 0xd9463f : ink]]) {
+      art.lineStyle(thick, color, .95);
+      for (let mark = x + 20; mark < x + width - 8; mark += 26) {
         art.beginPath();
-        art.moveTo(mark, y + 4);
-        art.lineTo(mark - 5, y + 10);
-        art.lineTo(mark + 1, y + 13);
-        art.lineTo(mark - 3, y + thickness - 2);
+        art.moveTo(mark, y + 1);
+        art.lineTo(mark - 5, y + 8);
+        art.lineTo(mark + 2, y + 12);
+        art.lineTo(mark - 3, y + 19);
         art.strokePath();
       }
     }
-    if (!city) {
-      art.fillStyle(0xfff3cf, .85);
-      for (let mark = x + 15; mark < x + width - 11; mark += 25) {
-        art.fillCircle(mark, y + 12, 1.6);
-      }
-    }
+  }
+
+  // Una repisa que vuelve se dibuja poco a poco, aunque ya se pueda pisar.
+  appear({ skin }) {
+    if (this.reducedMotion || !skin.visible) return;
+    skin.setAlpha(.25);
+    this.tweens.add({ targets: skin, alpha: 1, duration: 230 });
+  }
+
+  buildLabel(x, y, name, text, style) {
+    const plate = this.piece(x, y, name).setDepth(3);
+    const label = this.add.text(x, y, text, { fontStyle: 'bold', color: '#5f3355', ...style }).setOrigin(.5).setDepth(3);
+    return { plate, label };
   }
 
   buildClock(x, y) {
-    const art = this.add.graphics().setDepth(2);
-    const label = this.add.text(x, y - 66, '11:11', {
-      fontFamily: 'Georgia, serif', fontSize: '17px', fontStyle: 'bold', color: '#663f5d',
-      backgroundColor: '#fff3d4', padding: { x: 7, y: 3 },
-    }).setOrigin(.5).setDepth(3);
-    return { x, y, art, label };
+    const art = this.piece(x, y, 'reloj').setOrigin(.5, 91 / 92).setDepth(2);
+    return { x, y, art, ...this.buildLabel(x, y - 24, 'cartel-hora', '11:11', { fontFamily: 'Georgia, serif', fontSize: '16px' }) };
   }
 
-  paintClock(clock, near) {
-    const { x, y, art, label } = clock;
-    art.clear();
-    art.fillStyle(0x463143, .17).fillEllipse(x, y, 65, 12);
-    art.fillStyle(near ? 0xf6d66b : 0xe7bd87).fillRoundedRect(x - 5, y - 48, 10, 48, 3);
-    if (near) art.fillStyle(0xffeaaa, .65).fillCircle(x, y - 52, 33);
-    art.fillStyle(0xfff5dc).fillCircle(x, y - 52, 25);
-    art.lineStyle(2, 0x77495f).strokeCircle(x, y - 52, 24);
-    art.lineStyle(1, 0x997470, .45).strokeCircle(x, y - 52, 19);
-    art.fillStyle(0x87516d).fillCircle(x, y - 52, 2.7);
-    art.lineStyle(2, 0x87516d).lineBetween(x, y - 52, x - 7, y - 62);
-    art.lineBetween(x, y - 52, x + 5, y - 65);
-    label.setY(y - 29).setVisible(!near);
+  paintClock({ art, plate, label }, near) {
+    art.setFrame(near ? 'reloj-cerca' : 'reloj');
+    plate.setVisible(!near);
+    label.setVisible(!near);
   }
 
   buildDoor(x, y) {
-    const art = this.add.graphics().setDepth(2);
-    const label = this.add.text(x, y - 96, 'CUARTO', {
-      fontFamily: 'Inter, Arial, sans-serif', fontSize: '12px', fontStyle: 'bold',
-      color: '#41243b', backgroundColor: '#fff3df', padding: { x: 5, y: 3 },
-    }).setOrigin(.5).setDepth(3);
-    return { x, y, art, label };
+    const art = this.piece(x, y + 1, 'puerta', .92).setOrigin(.5, 108 / 110).setDepth(2);
+    return { x, y, art, ...this.buildLabel(x, y - 108, 'cartel-cuarto', 'CUARTO', { fontFamily: 'Inter, Arial, sans-serif', fontSize: '11px' }) };
   }
 
   paintDoor() {
-    const { x, y, art } = this.door;
-    art.clear();
-    art.fillStyle(0x452a48, .3).fillEllipse(x + 2, y, 88, 14);
-    art.fillStyle(0x643a55).fillRoundedRect(x - 34, y - 82, 68, 87, { tl: 32, tr: 32, bl: 4, br: 4 });
-    art.fillStyle(this.tapeTaken ? 0xffe7a5 : 0xc481a1)
-      .fillRoundedRect(x - 27, y - 75, 54, 75, { tl: 24, tr: 24, bl: 2, br: 2 });
-    art.lineStyle(1, 0x744359, .7).strokeRoundedRect(x - 20, y - 65, 40, 50, 14);
-    art.fillStyle(0x683f53).fillCircle(x + 15, y - 31, 4);
+    this.door.art.setFrame(this.tapeTaken ? 'puerta-abierta' : 'puerta');
   }
 
   buildSpark(x, y) {
-    const art = this.add.graphics().setDepth(5);
-    art.fillStyle(0x513744, .36);
-    star(art, 0, 1, 17);
-    art.fillStyle(0xfff1aa);
-    star(art, 0, 0, 14);
-    return this.float(art.setPosition(x, y), y, x);
+    return this.float(this.piece(x, y, 'estrella', .86).setDepth(5), y, x);
   }
 
   buildTape(x, y) {
-    const art = this.add.graphics().setDepth(5);
-    art.fillStyle(0xffe6a3, .72).fillCircle(0, 0, 31);
-    art.fillStyle(0x593449).fillRoundedRect(-24, -15, 48, 31, 4);
-    art.fillStyle(0xf8cbad).fillRoundedRect(-21, -12, 42, 23, 3);
-    art.fillStyle(0xa05674).fillRoundedRect(-15, -7, 30, 11, 5);
-    art.fillStyle(0xffeacf).fillCircle(-8, -1.5, 4);
-    art.fillCircle(8, -1.5, 4);
-    art.fillStyle(0x593449).fillTriangle(-13, 11, 13, 11, 10, 6);
-    return this.float(art.setPosition(x, y), y, 0);
+    return this.float(this.piece(x, y, 'cinta').setDepth(5), y, 0);
   }
 
   float(art, y, offset) {
@@ -346,6 +372,114 @@ export class CopitoScene extends Phaser.Scene {
     this.handlers.city(this.city);
   }
 
+  // Una pieza suelta que sale volando y se apaga.
+  fly(name, x, y, { rise = 60, spread = 60, time = 760, scale = 1, wait = 0 } = {}) {
+    if (this.reducedMotion) return;
+    const art = this.piece(x, y, name, scale).setDepth(8).setAngle(Phaser.Math.Between(-40, 40));
+    const side = Phaser.Math.FloatBetween(-spread, spread);
+    const up = rise * Phaser.Math.FloatBetween(.55, 1.15);
+    const flight = { t: 0 };
+    art.setVisible(!wait);
+    this.tweens.add({
+      targets: flight, t: 1, duration: time * Phaser.Math.FloatBetween(.8, 1.25), delay: wait,
+      onStart: () => art.setVisible(true),
+      onUpdate: () => {
+        const { t } = flight;
+        art.setPosition(x + side * (1 - (1 - t) ** 2), y - up * 4 * t * (1 - t) - up * .35 * t + 90 * t ** 3);
+        art.angle += side * .07;
+        art.setAlpha(Math.min(1, (1 - t) * 2.4));
+      },
+      onComplete: () => art.destroy(),
+    });
+  }
+
+  burst(x, y, names, count, options) {
+    for (let i = 0; i < count; i++) this.fly(names[i % names.length], x, y, options);
+  }
+
+  // El dibujo de los gestos tiene otro tamaño que el de correr.
+  fitPortrait() {
+    const scale = 112 / this.portrait.frame.width;
+    this.portrait.setScale(scale * (2 - this.pose.stretch), scale * this.pose.stretch);
+  }
+
+  // Se estira al saltar y se encoge al caer.
+  squash(stretch, duration) {
+    if (this.reducedMotion) return;
+    this.tweens.killTweensOf(this.pose);
+    this.pose.stretch = stretch;
+    this.tweens.add({ targets: this.pose, stretch: 1, duration, ease: 'Sine.Out' });
+  }
+
+  // Los gestos se piden al empezar a jugar, para no retrasar la entrada.
+  loadGestures() {
+    if (this.reducedMotion || this.textures.exists('gestos')) return;
+    if (this.load.isLoading()) {
+      this.load.once('complete', this.loadGestures, this);
+      return;
+    }
+    this.load.spritesheet('gestos', './assets/copito-gestos.webp', { frameWidth: 252, frameHeight: 171 });
+    this.load.once('filecomplete-spritesheet-gestos', () => {
+      const create = (key, frames, frameRate, repeat = 0) => this.anims.create({
+        key, frames: this.anims.generateFrameNumbers('gestos', { frames }), frameRate, repeat,
+      });
+      create('respira', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 7, 1);
+      create('parpadea', [10, 11, 10, 0, 0], 15);
+      create('oreja', [12, 13, 0, 12, 13, 0, 0], 13);
+      create('mira', [14, 15, 16, 16, 16, 16, 16, 17, 16, 16, 16, 16, 15, 14], 9);
+    });
+    this.load.start();
+  }
+
+  // Quieto, respira y mueve la cola; de vez en cuando parpadea, mueve la oreja o mira al cielo.
+  rest() {
+    const { anims } = this.portrait;
+    if (anims.isPlaying && anims.getName() !== 'copito-run') return;
+    if (!this.anims.exists('mira')) {
+      anims.stop();
+      this.portrait.setTexture('copito', 0);
+      return;
+    }
+    const breathed = anims.getName() === 'respira';
+    this.portrait.play(breathed ? Phaser.Utils.Array.GetRandom(gestures) : 'respira');
+  }
+
+  // La cinta sube sobre Copito, que salta de alegría delante de la puerta abierta.
+  celebrate() {
+    if (this.reducedMotion) return Promise.resolve();
+    const { x, y } = this.door;
+    const foot = this.cat.y + catHeight / 2;
+    this.tweens.resumeAll();
+    this.portrait.anims.stop();
+    this.portrait.setTexture('copito', 0);
+    this.fitPortrait();
+    this.handlers.sound('win');
+    this.door.plate.setVisible(false);
+    this.door.label.setVisible(false);
+    const tape = this.piece(this.cat.x, foot - 40, 'cinta', .4).setDepth(9);
+    this.tweens.add({ targets: tape, y: foot - 128, scale: 1.25 / pieceScale, duration: 620, ease: 'Back.Out' });
+    this.tweens.add({ targets: tape, angle: { from: -14, to: 14 }, duration: 330, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.tweens.add({
+      targets: this.portrait, y: foot - 40, duration: 235, delay: 120, yoyo: true, repeat: 2, repeatDelay: 70, ease: 'Quad.Out',
+      onStart: () => this.portrait.setFrame(6), onYoyo: () => this.portrait.setFrame(7), onRepeat: () => this.portrait.setFrame(6),
+      onUpdate: () => this.paws.setVisible(this.portrait.y > foot - 4),
+      onComplete: () => this.portrait.setFrame(0),
+    });
+    for (let i = 0; i < 48; i++) {
+      const wait = i < 24 ? i * 14 : 640 + (i - 24) * 16;
+      this.fly(confetti[i % confetti.length], x + Phaser.Math.Between(-18, 18), y - 66, { rise: 122, spread: 180, time: 1300, scale: i % 7 > 3 ? 1.35 : 1.1, wait });
+    }
+    return new Promise(resolve => {
+      const end = this.time.delayedCall(2100, () => this.celebration?.());
+      this.celebration = () => {
+        this.celebration = null;
+        end.remove();
+        this.tweens.pauseAll();
+        resolve();
+      };
+    });
+  }
+
   setRunning(running) {
     this.running = running;
     if (running) {
@@ -354,7 +488,10 @@ export class CopitoScene extends Phaser.Scene {
       this.frames = 0;
       this.physics.world.resume();
       this.tweens.resumeAll();
+      this.portrait.anims.resume();
+      this.loadGestures();
     } else {
+      this.portrait.anims.pause();
       this.cat.body.setVelocity(0, this.cat.body.velocity.y);
       this.physics.world.pause();
       this.tweens.pauseAll();
@@ -381,6 +518,7 @@ export class CopitoScene extends Phaser.Scene {
     this.city = this.city === 'miami' ? 'barcelona' : 'miami';
     this.saveRun();
     this.paintCity();
+    this.surfaces.forEach(platform => platform.city && this.appear(platform));
     if (!this.reducedMotion) {
       const { tint } = cities[this.city];
       this.cameras.main.flash(260, tint >> 16, (tint >> 8) & 255, tint & 255, true);
@@ -409,7 +547,9 @@ export class CopitoScene extends Phaser.Scene {
     this.cameras.main.centerOn(x, height / 2);
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
+    this.fallSpeed = 0;
     for (const platform of this.fragile) {
+      platform.skin.x = platform.x;
       platform.crumbling = 0;
       platform.missing = 0;
       this.paintPlatform(platform);
@@ -419,6 +559,7 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   collect(item) {
+    this.burst(item.art.x, item.art.y, item === this.tape ? confetti : ['chispa'], item === this.tape ? 14 : 7, { rise: 46, spread: 58, time: 620 });
     item.tween?.stop();
     item.art.destroy();
   }
@@ -436,6 +577,7 @@ export class CopitoScene extends Phaser.Scene {
       body.setVelocityY(-jumpSpeed);
       this.jumpUntil = -Infinity;
       this.groundAt = -Infinity;
+      this.squash(1.1, 260);
       handlers.sound('jump');
     }
 
@@ -450,12 +592,20 @@ export class CopitoScene extends Phaser.Scene {
     this.paws.setPosition(cat.x, foot).setVisible(grounded);
     this.portrait.setPosition(cat.x, foot);
     if (direction) this.portrait.setFlipX(direction < 0);
+    if (grounded && this.fallSpeed > 260) {
+      this.squash(.86, 210);
+      for (const side of [-19, 19]) this.fly('polvo', cat.x + side, foot - 3, { rise: 7, spread: 15, time: 380 });
+    }
+    this.fallSpeed = grounded ? 0 : body.velocity.y;
     if (grounded && direction && !this.reducedMotion) {
       this.portrait.play('copito-run', true);
+    } else if (grounded && !this.reducedMotion) {
+      this.rest();
     } else {
       this.portrait.anims.stop();
-      this.portrait.setFrame(grounded || this.reducedMotion ? 0 : body.velocity.y < 0 ? 6 : 7);
+      this.portrait.setTexture('copito', grounded || this.reducedMotion ? 0 : body.velocity.y < 0 ? 6 : 7);
     }
+    this.fitPortrait();
 
     const clock = grounded
       ? this.clocks.find(item => Math.abs(cat.x - item.x) < 48 && Math.abs(foot - item.y) < 16)

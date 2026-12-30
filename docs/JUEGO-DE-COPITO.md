@@ -29,10 +29,19 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 - [«miami»](https://youtu.be/me9K9opFQrU), [«barcelona»](https://youtu.be/Eav0aV3iIqY) y [11:11](https://ffm.to/lenay_11). Referencias musicales para el juego.
 - `juego/assets/miami.webp` y `juego/assets/barcelona.webp`. Panoramas originales ilustrados para el juego. Miami reúne fachadas art déco y palmeras. Barcelona combina balcones, mar y la Sagrada Família.
 - `juego/assets/miami-2x.webp` y `juego/assets/barcelona-2x.webp`. Los mismos panoramas ampliados al doble con [SeedVR2 7B Sharp](https://huggingface.co/spaces/shimukudari/SeedVR2-Upscaler), ampliación 2 y resto por defecto. Conservan composición y colores, pero redibujan detalles pequeños, como las ventanas de las torres lejanas. Se cargan después de los ligeros y solo en pantallas que los aprovechan. Con ahorro de datos o sin conexión se sigue con los ligeros.
-- `juego/assets/copito-3x.webp`. Ocho fotogramas de Copito de 336 × 228 px, distribuidos en dos filas de cuatro y redibujados desde `copito.webp`, de 112 × 76 px. Primero se ampliaron al triple con [ESRGAN](https://www.npmjs.com/package/@upscalerjs/esrgan-thick), después se pasaron por SeedVR2 7B Sharp sobre un fondo rosa liso y por último se quitó el fondo y se recuperó el color original del pelo y los ojos. La portada usa el primer fotograma en `copito-quieto.webp`. Las plataformas, relojes, estrellas y cintas se dibujan en Phaser.
+- `juego/assets/copito-3x.webp`. Ocho fotogramas de Copito de 336 × 228 px, distribuidos en dos filas de cuatro y redibujados desde `copito.webp`, de 112 × 76 px. Primero se ampliaron al triple con [ESRGAN](https://www.npmjs.com/package/@upscalerjs/esrgan-thick), después se pasaron por SeedVR2 7B Sharp sobre un fondo rosa liso y por último se quitó el fondo y se recuperó el color original del pelo y los ojos. La portada usa el primer fotograma en `copito-quieto.webp`.
+- `juego/assets/piezas.webp` y `juego/piezas.js`. Plataformas, fachadas, relojes, puerta, cinta, estrella y confeti, a tres píxeles por unidad. Los genera `scripts/piezas_copito.py` a partir de dibujos SVG propios, con los motivos de los fondos (abanicos y toldo art déco en Miami, forja y buganvilla en Barcelona) y el grano de su papel. Al abrir un nivel, cada repisa se compone una vez y se guarda como un solo dibujo.
+- `juego/assets/copito-gestos.webp`. Dieciocho posturas de Copito quieto, generadas por `scripts/gestos_copito.py` moviendo su propio dibujo. Se piden al empezar a jugar.
 - [Phaser 3.90.0](https://github.com/phaserjs/phaser/releases/tag/v3.90.0). La distribución Arcade Physics se sirve desde `juego/vendor/` con su licencia MIT. [Paquete de origen](https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser-arcade-physics.min.js).
 - `juego/assets/copito-loop.flac`. Música de fondo de 14,17 segundos en un ciclo de ocho compases extraído de `Audio Juego.WAV`. El fundido de 24 ms enlaza los dos puntos de corte. El resto del ciclo conserva las muestras del WAV, a 44,1 kHz y 16 bits en estéreo.
 - `juego/sonido.js`. El altavoz habilita la música y los efectos de salto, caída, ciudad, estrella y cinta. Web Audio repite el archivo desde memoria y retoma el mismo punto al continuar después de una pausa.
+
+## Vida
+
+- **Plataformas.** Las de Miami llevan toldo; las de Barcelona, forja y buganvilla; las compartidas, bombillas. Las agrietadas enseñan grietas claras, que se ponen rojas y tiemblan al pisarlas, y al caer sueltan trozos.
+- **Copito.** Quieto respira y mueve la cola. De vez en cuando parpadea, mueve la oreja o mira al cielo. Se estira al saltar y levanta polvo al caer desde alto.
+- **Celebración.** Al llegar a la puerta con la cinta, Copito salta, la cinta sube y vuela confeti durante unos dos segundos. La cinta ya está guardada antes. Un clic o `Intro` pasan a la ventana final; el espacio no, por si aún se está saltando.
+- Con la preferencia de movimiento reducido no hay gestos, partículas ni celebración.
 
 ## Nitidez
 

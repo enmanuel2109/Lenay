@@ -1,11 +1,9 @@
 export const cities = {
   miami: {
-    name: 'Miami', code: 'MIA', sky: 0xf2bcaf, tint: 0xcc6085,
-    deck: 0xa6576b, edge: 0xffd0b1, ink: 0x682f54,
+    name: 'Miami', code: 'MIA', sky: 0xf2bcaf, tint: 0xcc6085, ink: 0x682f54,
   },
   barcelona: {
-    name: 'Barcelona', code: 'BCN', sky: 0xc3bbc9, tint: 0x5ca393,
-    deck: 0x547b70, edge: 0xc6e8cd, ink: 0x304f48,
+    name: 'Barcelona', code: 'BCN', sky: 0xc3bbc9, tint: 0x5ca393, ink: 0x304f48,
   },
 };
 

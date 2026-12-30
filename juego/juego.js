@@ -1,5 +1,5 @@
-import { chapters, cities } from './niveles.js?v=98ffe139c935';
-import { createSound } from './sonido.js?v=a9f3cf4f702f';
+import { chapters, cities } from './niveles.js?v=2b4067baead2';
+import { createSound } from './sonido.js?v=ddb862838340';
 import { hasUnlockedCopitoRoom, readCopitoProgress, readCopitoRun, saveCopitoProgress, saveCopitoRun } from '../recursos/cintas-copito.js?v=41c3df2a1141';
 
 const byId = id => document.getElementById(id);
@@ -283,16 +283,21 @@ function finish(score) {
   saveCopitoRun(null);
   state = 'finished';
   updateControls();
-  audio.ambience(false);
   clearInput();
   renderChapters();
+  message('¡Cinta recuperada!');
+  handlers.clockPosition(null);
   const last = index === chapters.length - 1;
-  showOverlay(
-    last ? 'Volviste a las 11:11' : 'Cinta recuperada',
-    last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
-    last ? '' : 'Siguiente cinta',
-    { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score },
-  );
+  scene.celebrate().then(() => {
+    if (state !== 'finished' || chapters[index] !== chapter) return;
+    audio.ambience(false);
+    showOverlay(
+      last ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      last ? 'Con las cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.' : `Recuperaste «${chapter.name}». Reúne las cinco cintas para abrir el cuarto de Copito.`,
+      last ? '' : 'Siguiente cinta',
+      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), score },
+    );
+  });
 }
 
 function showCabinet() {
@@ -435,6 +440,9 @@ const handlers = {
   },
 };
 
+screen.addEventListener('click', event => {
+  if (event.target !== primary) scene?.celebration?.();
+});
 primary.addEventListener('click', () => {
   if (state === 'finished' && index + 1 < chapters.length) openChapter(index + 1);
   else if (state === 'gameover') openChapter(index, { startNow: true, restart: true });
@@ -539,6 +547,7 @@ function gameInView() {
 
 // Intro y espacio pulsan el botón principal de la ventana abierta.
 function confirmOverlay(key) {
+  if (overlay.hidden && key !== 'Space') scene?.celebration?.();
   if (overlay.hidden || performance.now() < confirmFrom) return;
   if (!primary.hidden) primary.click();
   else if (!archive.hidden && key !== 'Space') archive.click();
@@ -578,7 +587,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=20f2c233cc72');
+    const { CopitoScene, height } = await import('./escena.js?v=4e322fb5f0ee');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();
