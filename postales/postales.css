@@ -193,8 +193,8 @@
 .postcard-palette {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .36rem;
-  margin: .65rem 0 0;
+  gap: .55rem;
+  margin: .75rem 0 0;
 }
 .postcard-gif {
   position: relative;
@@ -210,26 +210,55 @@
   cursor: pointer;
 }
 .postcard-gif:hover { filter: brightness(.97); }
-.postcard-gif[aria-pressed="true"] { border-color: var(--pink-deep); background: var(--pastel-pink); }
+/* GIF elegido: marco brillante que gira y dos destellos en las esquinas. */
+@property --shine {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 20deg;
+}
+.postcard-page .postcard-gif[aria-pressed="true"] {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(150deg, #fff8fe, #ffd9f3) padding-box,
+    conic-gradient(from var(--shine), #d12a93, #ffb4e2 12%, #fff 17%, #ffb4e2 22%, #8f45d0 38%, #d9b8ff 50%, #fff 55%, #d9b8ff 60%, #d12a93 76%, #ffd98a 88%, #d12a93) border-box;
+  box-shadow: 0 0 0 1px #b8257f, 0 0 .85rem #e562b5b0;
+  animation: gif-shine 3.6s linear infinite;
+}
+.postcard-gif[aria-pressed="true"]::before,
 .postcard-gif[aria-pressed="true"]::after {
   position: absolute;
-  inset: .15rem .18rem auto auto;
-  content: "✓";
-  color: var(--pink-deep);
-  font: 700 .88rem/1 var(--body);
+  z-index: 1;
+  width: 1.35rem;
+  aspect-ratio: 1;
+  content: "";
+  background: url("../assets/iconos/destello.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 .2rem #ff8bd3);
+  pointer-events: none;
+  animation: gif-twinkle 1.8s ease-in-out infinite;
 }
+.postcard-gif[aria-pressed="true"]::before { top: -.55rem; right: -.5rem; }
+.postcard-gif[aria-pressed="true"]::after { bottom: -.4rem; left: -.4rem; width: .95rem; animation-delay: -.9s; }
+@keyframes gif-shine { to { --shine: 380deg; } }
+@keyframes gif-twinkle { 50% { transform: scale(.72) rotate(18deg); opacity: .75; } }
 .postcard-gif img { max-height: 4rem; width: 100%; object-fit: contain; }
 .postcard-feedback { margin-top: .4rem; color: var(--muted); font-size: .85rem; }
 .postcard-feedback:empty { display: none; }
+/* Dos columnas iguales. Un botón solo en su fila ocupa todo el ancho. */
 .postcard-actions, .postcard-export {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .55rem .85rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
   margin-top: 1.18rem;
 }
-.postcard-actions #next, .postcard-actions #restart { margin-left: auto; }
+.postcard-actions { padding-top: 1rem; border-top: 1px solid var(--line); }
+.postcard-actions .button, .postcard-export .button { padding-inline: .5rem; text-align: center; }
+.postcard-export #share-story,
+.postcard-export #download:has(+ [hidden]),
+.postcard-actions [hidden]:first-child + .button { grid-column: 1 / -1; }
 
+@media (max-width: 23rem) {
+  .postcard-actions .button, .postcard-export .button { padding-inline: .3rem; font-size: .82rem; }
+}
 @media (max-width: 48rem) {
   .postcard-workshop { grid-template-columns: minmax(0, 1fr); }
   .postcard-preview { position: static; }
@@ -237,4 +266,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .postcard-turn, .postcard-decal { transition: none; animation: none; }
+  .postcard-page .postcard-gif, .postcard-gif::before, .postcard-gif::after { animation: none !important; }
 }
