@@ -66,9 +66,9 @@ El gato de la portada de 11:11 es Copito, el mismo del juego y del cuarto. Los t
 
 - El 11:11 se dibuja con brillantina y once estrellas. Cada deseo enciende una. Con once se completa la constelación.
 - El deseo se escribe, se sopla y sus letras se deshacen hasta formar la estrella. El texto no se guarda ni se envía. Solo pasa a Postales, dentro de la misma pestaña, si la persona elige escribirlo en una postal.
-- La escena va antes que la ventana del álbum si se entra en ese minuto. Si dan las 11:11 con otra ventana abierta, espera a que se cierre. Sale una vez por pestaña y se puede volver a abrir desde el contador.
+- La escena va antes que la ventana del álbum si se entra en ese minuto. En el resto de páginas se abre sola en cuanto dan las 11:11, sobre lo que haya en pantalla: el juego se pausa y los vídeos se detienen hasta que se cierra. Solo espera a que acaben la puerta y la noche del cuarto. Sale una vez por pestaña y se puede volver a abrir desde el contador.
 - El resto del día, el televisor marca la hora real y el contador de la portada dice cuánto falta. Al tocarlo pasa una estrella fugaz.
-- Para probarla a cualquier hora se abre `/?hora=1111`. No guarda estrellas y, al terminar ese minuto, el contador vuelve a la hora real.
+- Para probarla a cualquier hora se añade `?hora=1111` a cualquier página, o `?hora=1110` para que falten 15 segundos. No guarda estrellas y, al terminar ese minuto, el contador vuelve a la hora real.
 - `deseo/hora.js` lleva el tiempo y las estrellas, `deseo/deseo.js` el contador y la apertura, `deseo/escena.js` los pasos y `deseo/cielo.js` el dibujo. La escena se descarga solo cuando hace falta. Con el movimiento reducido, el cielo se ve quieto.
 
 ## Chat con Boluda

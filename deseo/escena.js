@@ -1,13 +1,75 @@
 import { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
 import { writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 import { createSky } from './cielo.js?v=e30725c3a0b7';
-import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=78da46f31f26';
+import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=7ac1591acb6b';
 
-const dialog = document.getElementById('wish-scene');
+const local = path => new URL(path, import.meta.url).href;
+const home = document.querySelector('link[href*="deseo/deseo.css"]');
+const dialog = document.createElement('dialog');
+dialog.className = 'wish-scene';
+dialog.id = 'wish-scene';
+dialog.setAttribute('aria-labelledby', 'wish-title');
+dialog.innerHTML = `
+  <div class="wish-sky" aria-hidden="true"></div>
+  <img class="wish-cat" width="420" height="270" alt="">
+  <canvas data-wish="canvas" aria-hidden="true"></canvas>
+  <button type="button" class="wish-close" data-wish-close aria-label="Cerrar"><span aria-hidden="true">×</span></button>
+  <div class="wish-content">
+    <div data-wish="panel-ask">
+      <h2 id="wish-title" lang="en" tabindex="-1" autofocus>Let’s make a wish</h2>
+      <p>Son las 11:11. <span data-wish="time"></span></p>
+      <form data-wish="form">
+        <input data-wish="input" type="text" maxlength="60" placeholder="Ojalá…" aria-label="Escribe tu deseo" autocomplete="off" enterkeyhint="send">
+        <button class="button button-pink" type="submit" disabled>Soplar mi deseo</button>
+        <p>Solo lo verá el cielo. No se guarda.</p>
+      </form>
+    </div>
+    <div data-wish="panel-done" hidden>
+      <h2 data-wish="done-title" tabindex="-1">Ya es una estrella</h2>
+      <p data-wish="stars"></p>
+      <div class="wish-actions">
+        <a class="button button-pink" data-wish="postcard">Escribirlo en una postal</a>
+        <button type="button" class="button" data-wish-close>Volver a la página</button>
+      </div>
+    </div>
+  </div>`;
 const part = name => dialog.querySelector(`[data-wish="${name}"]`);
 const form = part('form');
 const input = part('input');
 const time = part('time');
+part('postcard').href = local('../postales/');
+// En Postales, abrir otra borraría la que se está escribiendo.
+if (location.href.startsWith(local('../postales/'))) part('postcard').remove();
+// Lo que se escribe aquí no llega a los atajos de la página, como los del juego.
+for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, event => event.stopPropagation());
+
+let prepared;
+// Trae los estilos, la letra y los dibujos. Se puede llamar antes de tiempo.
+export function prepare() {
+  prepared ??= (async () => {
+    if (!home) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = local('deseo.css?v=6f93bc75c2e1');
+      await new Promise((resolve, reject) => {
+        link.addEventListener('load', resolve);
+        link.addEventListener('error', reject);
+        document.head.append(link);
+      });
+    }
+    dialog.querySelector('.wish-cat').src = local('../assets/brillos/copito-nube.svg');
+    document.body.append(dialog);
+    const [flare] = await Promise.all([
+      loadImage(local('../assets/brillos/destello.webp')),
+      loadImage(local('../assets/once-once/cielo-dream-pop.webp')).catch(() => {}),
+      document.fonts.load('400 30px "Homemade Apple"').catch(() => {}),
+    ]);
+    return flare;
+  })();
+  prepared.catch(() => { prepared = undefined; });
+  return prepared;
+}
+
 const steps = ['ask', 'fly', 'done'];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -28,8 +90,7 @@ function starText(stars) {
 }
 
 export async function playScene() {
-  const flare = await loadImage(new URL('../assets/brillos/destello.webp', import.meta.url).href);
-  await Promise.allSettled([document.fonts.load('400 30px "Homemade Apple"')]);
+  const flare = await prepare();
   const id = wishId();
   const ends = wishEnds();
   const saved = readStars();
@@ -89,7 +150,7 @@ export async function playScene() {
     window.setTimeout(arrive, 6500);
     sky.blow(text, area, getComputedStyle(input).font, Math.min(before, totalStars - 1), arrive);
   }, { signal });
-  part('postcard').addEventListener('click', () => writeStored('sessionStorage', 'lenay.deseo', text), { signal });
+  part('postcard')?.addEventListener('click', () => writeStored('sessionStorage', 'lenay.deseo', text), { signal });
   for (const button of dialog.querySelectorAll('[data-wish-close]')) button.addEventListener('click', () => dialog.close(), { signal });
 
   await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));

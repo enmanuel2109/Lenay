@@ -810,6 +810,8 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('keyup', event => pressed.delete(event.code));
 window.addEventListener('blur', pause);
+// A las 11:11 se abre el cielo de los deseos (deseo/deseo.js) y la partida espera.
+document.addEventListener('lenay:deseo', pause);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
