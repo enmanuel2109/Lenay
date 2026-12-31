@@ -11,6 +11,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 - [Editor de fotos 11:11 y análisis de Bedazzle](DECORA-1111.md)
 - [El cuarto de Copito y análisis de Party Room y Little USB](CUARTO-DE-COPITO.md)
 - [Copito por la ciudad...](JUEGO-DE-COPITO.md)
+- [Guardar y recuperar el progreso](PROGRESO.md)
 
 ## Qué ofrece la web
 
@@ -28,6 +29,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/boluda/` | Chat ficticio con respuestas de Boluda y reacciones |
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las once cintas abren la habitación de Copito |
 | `/cuarto/` | Habitación ilustrada con ocho secretos detrás de cámaras que se desbloquea al completar el juego |
+| `/progreso/` | Tarjeta con QR, enlace y código para llevar el progreso de Copito a otro dispositivo |
 | `#tienda` | Camiseta 11:11, sudadera Yay, póster 11:11 y stickers Yay, cada uno con enlace a su ficha, y acceso a toda la tienda |
 | `/privacidad/`, `/cookies/` y `/aviso-legal/` | Páginas legales, enlazadas desde el pie y desde las preferencias de cookies |
 | Pie de página | Los dos canales de YouTube, los perfiles principales de Instagram, TikTok y GIPHY, las páginas legales y «Configurar cookies» |

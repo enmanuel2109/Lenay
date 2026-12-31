@@ -141,6 +141,7 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
   const copy = byId('hint-copy');
   const next = byId('hint-next');
   const other = byId('hint-other');
+  const keep = byId('hint-keep');
   const pen = canvas.getContext('2d');
   const stored = readStoredJson('localStorage', KEY);
   const levels = {};
@@ -295,6 +296,14 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
     writeStored('localStorage', KEY, JSON.stringify({ current, levels }));
   }
 
+  function offerKeep(shown) {
+    keep.hidden = !shown;
+    next.classList.toggle('button-pink', !shown);
+    if (!shown) return;
+    next.textContent = 'Volver al cuarto';
+    other.hidden = true;
+  }
+
   function render() {
     const left = missing();
     if (!left.length) {
@@ -303,11 +312,11 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
       current = undefined;
       title.textContent = 'Ya tienes los ocho';
       copy.textContent = 'No me queda nada que esconder. Toca el reloj y volvemos a las 11:11.';
-      next.textContent = 'Volver al cuarto';
-      other.hidden = true;
+      offerKeep(true);
       return;
     }
     done = false;
+    offerKeep(false);
     if (!left.includes(current)) current = left[0];
     level = levels[current] = Math.max(1, levels[current]);
     title.textContent = `Pista ${level} de ${LAST}`;
@@ -355,6 +364,19 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
     open() {
       dialog.showModal();
       turn();
+    },
+    // Con los ocho secretos y la escena final vista, Copito propone guardarlo todo.
+    suggestKeep() {
+      level = 0;
+      done = true;
+      current = undefined;
+      title.textContent = '¿Lo guardamos?';
+      copy.textContent = 'Ya conoces mis ocho secretos. Te hago una tarjeta y, si cambias de móvil, los recuperas con ella.';
+      offerKeep(true);
+      dialog.showModal();
+      title.focus();
+      lit = performance.now();
+      wake();
     },
   };
 }

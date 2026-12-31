@@ -1,4 +1,4 @@
-import { wishFirst } from './deseo/deseo.js?v=45a37645f727';
+import { wishFirst } from './deseo/deseo.js?v=05ea54e79d6a';
 import { showAlbumWelcome } from './album.js?v=02813154945c';
 import { readStored, readStoredJson, writeStored } from './recursos/almacenamiento.js?v=e1f94ec466d6';
 

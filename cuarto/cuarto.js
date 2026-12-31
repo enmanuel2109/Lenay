@@ -1,4 +1,4 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=f5130c206616';
+import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=e7d014bf9da2';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const doorKey = 'lenay.cuarto.puerta';
@@ -55,7 +55,7 @@ async function loadRoom() {
     import('./reproductor.js?v=ab3a96ef01d8'),
     import('./paseo.js?v=d09f5c35e610'),
     import('./album.js?v=6ac017cbd033'),
-    import('./pistas.js?v=b25fa5e668cd'),
+    import('./pistas.js?v=53d3ad3d03fb'),
   ]);
   return () => {
     if (ceremony) placeRoom();
@@ -91,7 +91,7 @@ async function openDoor(room) {
   title.textContent = 'Las once cintas';
   text.textContent = 'Cada una vuelve a su sitio en el arco.';
   countTapes(0);
-  document.getElementById('lock-play').hidden = true;
+  document.getElementById('lock-play').hidden = document.getElementById('lock-restore').hidden = true;
   enter.hidden = false;
   enter.addEventListener('click', () => skip.abort(), { once: true });
   const { initRoomDoor } = await import('./puerta.js?v=01de49f3952e');
@@ -168,7 +168,8 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
     }
     if (reacting || document.querySelector('dialog[open]')) return;
     writeStored('localStorage', finaleKey, 'visto');
-    play();
+    await play();
+    if (!document.querySelector('dialog[open]')) hints.suggestKeep();
   }
 
   function iconOf(object) {

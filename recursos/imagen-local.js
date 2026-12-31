@@ -31,3 +31,13 @@ export async function loadImage(source) {
   await image.decode();
   return image;
 }
+
+export function saveFile(target) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(target);
+  link.download = target.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
+}

@@ -49,10 +49,12 @@ function isMark(mark) {
 }
 
 export function readCopitoMarks() {
+  const progress = readCopitoProgress();
   const saved = [sessionMarks, ...storage.map(name => readStoredJson(name, markKey))];
   return Object.fromEntries(tapeIds.flatMap(id => {
     const best = saved.map(record => record?.[id]).filter(isMark).reduce((a, b) => (beats(b, a) ? b : a), undefined);
-    return best ? [[id, best]] : [];
+    // Si las estrellas llegaron de otro dispositivo, el tiempo de un recorrido con menos no les corresponde.
+    return best && best.stars >= (progress[id] ?? 0) ? [[id, best]] : [];
   }));
 }
 

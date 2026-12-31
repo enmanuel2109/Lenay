@@ -3,7 +3,7 @@ import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets, roomTapeIds,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=f5130c206616';
+} from '../recursos/cintas-copito.js?v=e7d014bf9da2';
 
 import { readStored, readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
@@ -15,6 +15,8 @@ const overlay = byId('overlay');
 const primary = byId('primary');
 const secondary = byId('secondary');
 const archive = byId('archive');
+const keepCard = byId('keep-card');
+const keepProgress = byId('keep-progress');
 const roomDoor = byId('room-door');
 const heading = byId('overlay-title');
 const description = byId('overlay-body');
@@ -304,6 +306,9 @@ function renderChapters() {
   const activeRun = readCopitoRun();
   const unlocked = hasUnlockedCopitoRoom(progress);
   renderDoor(unlocked, progress);
+  const started = Object.keys(progress).length + secrets.length > 0;
+  keepProgress.textContent = started ? 'Guardar mi progreso' : 'Recuperar mi progreso';
+  keepProgress.href = started ? '../progreso/' : '../progreso/#recuperar';
   chapterList.replaceChildren(...chapters.map(({ id, name }, position) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -342,7 +347,7 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = '', room = false, focus = true, mark } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, keep = false, focus = true, mark } = {}) {
   overlay.dataset.state = state;
   overlayScore.hidden = !mark;
   if (mark) {
@@ -361,6 +366,7 @@ function showOverlay(title, text, action, { replay = '', room = false, focus = t
   secondary.hidden = !replay;
   secondary.textContent = replay;
   archive.hidden = !room;
+  keepCard.hidden = !keep;
   hud.hidden = true;
   overlay.hidden = false;
   overlay.scrollTop = 0;
@@ -468,7 +474,7 @@ function finish(score, elapsed) {
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
-      { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), mark: {
+      { replay: opensRoom ? '' : 'Volver a jugar', room: hasUnlockedCopitoRoom(), keep: opensRoom, mark: {
         stars: score,
         time: elapsed,
         record,

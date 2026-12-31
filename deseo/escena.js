@@ -1,7 +1,7 @@
-import { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
+import { loadImage } from '../recursos/imagen-local.js?v=76e3785ef9f3';
 import { writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 import { createSky } from './cielo.js?v=e30725c3a0b7';
-import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=7ac1591acb6b';
+import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=009994619f38';
 
 const local = path => new URL(path, import.meta.url).href;
 const home = document.querySelector('link[href*="deseo/deseo.css"]');

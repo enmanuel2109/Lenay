@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tu progreso con Copito | Lenay</title>
+  <meta name="description" content="Guarda tus cintas, estrellas y secretos de Copito en una tarjeta y recupéralos en otro móvil u ordenador.">
+  <meta name="theme-color" content="#f6ddec">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://lenay-music.com/progreso/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tu progreso con Copito">
+  <meta property="og:description" content="Abre el enlace para recuperar tus cintas, estrellas y secretos.">
+  <meta property="og:url" content="https://lenay-music.com/progreso/">
+  <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
+  <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
+  <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
+  <link rel="stylesheet" href="progreso.css?v=648e1248cc32">
+  <script type="module" src="progreso.js?v=3454a43d2242"></script>
+  <script type="module" src="../deseo/deseo.js?v=05ea54e79d6a"></script>
+</head>
+<body class="progress-page atelier-page">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/once-once/lenay.webp" alt="Lenay" width="120" height="40"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
+    </div>
+  </header>
+  <main class="wrap progress-main" id="contenido" tabindex="-1">
+    <div class="atelier-heading">
+      <h1 id="page-title" tabindex="-1">Tu progreso <em>con Copito</em></h1>
+      <img class="atelier-sticker" src="../juego/assets/copito-quieto.webp" alt="" width="112" height="76" decoding="async">
+    </div>
+
+    <section class="progress-panel progress-restore" id="restore" aria-labelledby="restore-title" hidden>
+      <h2 id="restore-title" tabindex="-1">¿Recuperar este progreso?</h2>
+      <p id="restore-copy"></p>
+      <ol class="restore-tapes" id="restore-tapes" aria-hidden="true"></ol>
+      <dl class="restore-counts" id="restore-counts"></dl>
+      <p class="progress-note" id="restore-note" hidden></p>
+      <div class="progress-actions">
+        <button type="button" class="button button-pink" id="restore-accept">Recuperar</button>
+        <button type="button" class="button" id="restore-later">Ahora no</button>
+        <a class="button button-pink" id="restore-next" href="../juego/" hidden>Seguir jugando</a>
+      </div>
+    </section>
+
+    <section class="progress-panel progress-keep" id="keep" aria-labelledby="keep-title" hidden>
+      <div class="share-frame"><img id="card" alt="" width="1080" height="1920" hidden></div>
+      <div class="keep-options">
+        <h2 id="keep-title">Guarda tu tarjeta</h2>
+        <p>Si cambias de móvil o borras los datos del navegador, con ella recuperas tus cintas, estrellas y secretos.</p>
+        <button type="button" class="button button-pink" id="share-card" disabled>Compartir o guardar tarjeta</button>
+        <button type="button" class="button" id="download-card" disabled>Descargar tarjeta</button>
+        <button type="button" class="button" id="send-link">Enviar enlace</button>
+        <div class="keep-code">
+          <p>Tu código <strong id="code"></strong></p>
+          <button type="button" class="button" id="copy-code">Copiar</button>
+        </div>
+        <p class="keep-status" id="keep-status" role="status"></p>
+        <p class="keep-tip">Guarda tu progreso de hoy. Si avanzas, haz una tarjeta nueva. Quien tenga tu código también puede recuperarlo.</p>
+      </div>
+    </section>
+
+    <section class="progress-panel progress-none" id="none" aria-labelledby="none-title" hidden>
+      <h2 id="none-title">Aquí todavía no hay cintas</h2>
+      <p>Juega con Copito y podrás guardar lo que consigas. Si ya tienes una tarjeta, recupérala aquí abajo.</p>
+      <a class="button button-pink" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="progress-panel progress-code" id="recuperar" aria-labelledby="code-title">
+      <h2 id="code-title">¿Ya tienes una tarjeta?</h2>
+      <p id="code-help">Escanea su QR con la cámara, abre tu enlace o escribe aquí el código.</p>
+      <form id="code-form" novalidate>
+        <label for="code-input">Código de la tarjeta</label>
+        <div>
+          <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="XXXXX-XXXXX-XXXXX" aria-describedby="code-help code-error">
+          <button type="submit" class="button button-pink">Recuperar</button>
+        </div>
+        <p class="code-error" id="code-error" role="alert"></p>
+      </form>
+    </section>
+    <noscript><p>Activa JavaScript para guardar o recuperar tu progreso.</p></noscript>
+  </main>
+</body>
+</html>

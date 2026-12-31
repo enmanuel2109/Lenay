@@ -1,10 +1,10 @@
 import { cities, slots, width, height, wishTypefaces, paintPostal, drawStickers } from './postal.js?v=151c8060ee3e';
 import { gifs } from '../recursos/gifs-1111.js?v=1f530b0c33cd';
-import { loadImage, readPhoto } from '../recursos/imagen-local.js?v=74b003394cca';
+import { loadImage, readPhoto, saveFile } from '../recursos/imagen-local.js?v=76e3785ef9f3';
 import { readStored, removeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 import { postcardPdf } from './pdf.js?v=9abe32d0fd05';
-import { handwriting, paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=7023ced34acb';
-import { openShare, refreshShare, saveFile } from '../recursos/compartir.js?v=109678ebcccb';
+import { handwriting, paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=86ea173650cb';
+import { openShare, refreshShare } from '../recursos/compartir.js?v=e8d682810ab3';
 
 const byId = id => document.getElementById(id);
 const editor = byId('postcard-editor');

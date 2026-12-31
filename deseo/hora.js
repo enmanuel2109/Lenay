@@ -57,6 +57,12 @@ export function readStars() {
   return Number.isInteger(saved?.stars) && saved.stars > 0 ? saved : { stars: 0, last: '' };
 }
 
+// Las que llegan de otro dispositivo no se suman: queda la cuenta más alta.
+export function keepStars(count) {
+  const saved = readStars();
+  if (count > saved.stars) writeStored('localStorage', key, JSON.stringify({ ...saved, stars: count }));
+}
+
 // Una estrella por cada 11:11. Del deseo solo se guarda que existió, nunca el texto.
 export function addStar(id) {
   const saved = readStars();

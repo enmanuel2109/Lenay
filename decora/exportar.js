@@ -1,4 +1,4 @@
-import { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
+import { loadImage } from '../recursos/imagen-local.js?v=76e3785ef9f3';
 
 function makeCanvas(width, height) {
   const canvas = document.createElement('canvas');

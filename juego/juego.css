@@ -619,6 +619,7 @@
   margin-bottom: .7rem;
 }
 .help-heading h2 { margin: 0; }
+.keep-row { margin: .8rem 0 0; text-align: center; }
 .help-heading img { width: clamp(3.62rem, 9.5vw, 5.3rem); margin-block: -.65rem -.18rem; transform: rotate(-7deg); }
 .help-route {
   display: grid;

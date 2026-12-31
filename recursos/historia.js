@@ -1,4 +1,4 @@
-import { loadImage } from './imagen-local.js?v=74b003394cca';
+import { loadImage } from './imagen-local.js?v=76e3785ef9f3';
 
 // Formato vertical de Stories y estados de WhatsApp.
 export const storyWidth = 1080;
@@ -61,9 +61,9 @@ export function placeCard(context, image, { x, y, width, height, angle = 0, fram
   context.restore();
 }
 
-export function handwriting(context, text, y) {
+export function handwriting(context, text, y, size = 66) {
   context.save();
-  context.font = `400 66px ${script}`;
+  context.font = `400 ${size}px ${script}`;
   context.textAlign = 'center';
   context.fillStyle = '#672251';
   context.shadowColor = '#fff5fb';

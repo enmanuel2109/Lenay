@@ -1,7 +1,7 @@
 import { gifs } from '../recursos/gifs-1111.js?v=1f530b0c33cd';
-import { openPhoto, loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
-import { paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=7023ced34acb';
-import { openShare, saveFile } from '../recursos/compartir.js?v=109678ebcccb';
+import { openPhoto, loadImage, saveFile } from '../recursos/imagen-local.js?v=76e3785ef9f3';
+import { paintStory, placeCard, storyWidth } from '../recursos/historia.js?v=86ea173650cb';
+import { openShare } from '../recursos/compartir.js?v=e8d682810ab3';
 
 const byId = id => document.getElementById(id);
 const viewport = byId('viewport');
@@ -406,7 +406,7 @@ function composition() {
 }
 
 async function storyFile() {
-  const { stillCanvas } = await import('./exportar.js?v=b71197f08bd3');
+  const { stillCanvas } = await import('./exportar.js?v=22ea55fadccf');
   const image = await stillCanvas(composition(), 1800);
   const scale = Math.min(860 / image.width, 880 / image.height);
   const blob = await paintStory(context => placeCard(context, image, {
@@ -423,7 +423,7 @@ async function download(format) {
   const snapshot = composition();
   status.textContent = format === 'gif' ? 'Preparando el GIF animado…' : 'Preparando la imagen…';
   try {
-    const { exportComposition } = await import('./exportar.js?v=b71197f08bd3');
+    const { exportComposition } = await import('./exportar.js?v=22ea55fadccf');
     const { blob, width, height } = await exportComposition(snapshot, format, percent => {
       status.textContent = `Preparando el GIF animado… ${percent}%`;
     });

@@ -1,4 +1,5 @@
-import { site } from './historia.js?v=7023ced34acb';
+import { site } from './historia.js?v=86ea173650cb';
+import { saveFile } from './imagen-local.js?v=76e3785ef9f3';
 
 const byId = id => document.getElementById(id);
 const dialog = byId('share-dialog');
@@ -10,16 +11,6 @@ const url = `https://${site}/`;
 let makeFile;
 let file;
 let revision = 0;
-
-export function saveFile(target) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(target);
-  link.download = target.name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
-}
 
 function clearPreview() {
   if (preview.src) URL.revokeObjectURL(preview.src);
