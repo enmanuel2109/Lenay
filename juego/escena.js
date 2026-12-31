@@ -25,7 +25,7 @@ const neonPalm = [
   'M9.4 25.4C8.6 19 9.2 14 11 9.4', 'M11 9.4C8.6 6 4.2 6.4 2 10.2', 'M11 9.4C9.6 5 6.4 2.6 3.4 3.6',
   'M11 9.4C13.4 6 17.8 6.4 20 10.2', 'M11 9.4C12.4 5 15.6 2.6 18.6 3.6',
 ];
-const secretRange = { far: 480, full: 230 }; // Distancias a las que asoma y brilla del todo la estrella escondida.
+const secretRange = { far: 342, full: 190 }; // Distancias a las que asoma y brilla del todo la estrella escondida.
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
