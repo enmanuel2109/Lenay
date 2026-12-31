@@ -90,6 +90,9 @@
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 3 / 2;
+  /* Una miniatura de pocos KB deja ver el cuarto mientras llega el dibujo entero. */
+  background: url("../assets/cuarto-pixel-mini.webp") center / 100% 100%;
+  image-rendering: pixelated;
   animation: room-reveal .4s ease-out both;
 }
 .room-pan { display: flex; align-items: center; gap: .3rem; padding: .25rem .1rem 0; }
@@ -189,6 +192,11 @@
 @media (min-width: 42.01rem) and (orientation: portrait) {
   .room-stickers { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
+/* Tableta en vertical: dos filas de cromos grandes llenan lo que queda bajo el cuarto. */
+@media (min-width: 42.01rem) and (min-height: 60rem) and (orientation: portrait) {
+  .room-stickers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; justify-items: center; }
+  .room-stickers li { width: min(100%, (100svh - 66vw - 17rem) / 2); }
+}
 /* Pantallas anchas: cuarto y álbum a la vez, sin tener que bajar. */
 @media (min-width: 62rem) and (min-height: 34.01rem) and (orientation: landscape) {
   .room-page.atelier-page { --sticker: clamp(5.6rem, (100svh - 20.5rem) / 4, 10.5rem); --album: calc(2 * var(--sticker) + 3rem); --page-width: clamp(56rem, (100svh - 12.4rem) * 1.5 + var(--album) + 1rem, min(100% - 2 * var(--page-gutter), 108rem)); }
@@ -199,12 +207,30 @@
 }
 /* Móvil tumbado: el cuarto llena la altura y el álbum queda a su lado. */
 @media (orientation: landscape) and (max-height: 34rem) {
-  #room-content { grid-template-columns: min((100svh - 2.2rem) * 1.5, 100% - 11.5rem) minmax(0, 1fr); }
+  .room-page.atelier-page .room-main { padding-block: .4rem .5rem; }
+  .room-page .subpage-header { min-height: 0; padding-block: .25rem; }
+  .room-page .site-header .brand img { width: 4.4rem; }
+  .room-page .site-header .subpage-return { min-height: 2.25rem; padding-block: .2rem; }
+  /* El título sube a la columna del álbum: así el cuarto se ve entero al llegar. */
+  .room-main:has(.room-cabinet) { display: grid; grid-template: auto minmax(0, 1fr) / min((100svh - 5rem) * 1.5, 100% - 12rem) minmax(0, 1fr); gap: .5rem .6rem; }
+  .room-main:has(.room-cabinet) .room-heading { grid-area: 1 / 2; margin: 0; padding: .3rem .5rem .3rem .7rem; border-radius: 1rem; }
+  .room-main:has(.room-cabinet) :is(.atelier-sticker, .room-lock[hidden]), .room-main:has(.room-cabinet) .room-heading::after { display: none; }
+  .room-page .room-main:has(.room-cabinet) .room-heading { grid-template-columns: minmax(0, 1fr) auto; }
+  .room-page .room-heading h1 { font-size: clamp(.86rem, 2.5vw, 1.4rem); }
+  .room-page .room-hint { padding-inline: clamp(.55rem, 1.6vw, 1.1rem); font-size: clamp(.82rem, 1.9vw, 1rem); }
+  .room-main:has(.room-cabinet) #room-content { display: contents; }
+  .room-cabinet { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  .room-album { grid-area: 2 / 2; }
   .room-page .room-album { display: flex; flex-direction: column; padding: .55rem .6rem; }
   .room-page .room-album h2 { font-size: 1rem; }
   .room-album-head { margin-bottom: .4rem; }
-  .room-stickers { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; justify-items: center; gap: .3rem; }
-  .room-stickers li { width: min(100%, (100svh - 7.2rem) / 4); }
+  .room-stickers { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; justify-items: center; gap: .35rem; }
+  .room-stickers li { width: min(100%, (100svh - 11.5rem) / 3); }
+}
+
+@media (orientation: landscape) and (max-height: 34rem) and (min-width: 46rem) {
+  .room-stickers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  .room-stickers li { width: min(100%, (100svh - 11.6rem) / 2); }
 }
 
 .room-art { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
@@ -382,6 +408,11 @@
   color: var(--ink);
   box-shadow: 0 1rem 2.6rem #30172b59;
 }
+/* Con una ventana encima o fuera de la vista, el cuarto descansa. */
+.is-room-resting .room-scene:not(.is-finale) :is(.room-cat, .room-cat span, .cat-idle, .room-clock, .room-object-art),
+.is-room-resting .room-scene:not(.is-finale) :is(.cat-idle, .room-object-art)::after,
+.is-room-resting :is(.room-heading, .room-sticker):is(::before, ::after) { animation-play-state: paused; }
+.room-dialog h2:focus { outline: 0; }
 .room-dialog[open] { animation: room-reveal .22s ease-out both; }
 .room-dialog::backdrop { background: #372039ba; }
 .hint-dialog { max-width: 30rem; padding: 0; overflow: hidden auto; }
@@ -424,7 +455,7 @@
 .secret-heading h2 { flex: 1; min-width: 0; }
 .secret-heading img { flex: 0 0 auto; width: clamp(2.75rem, 11vw, 4rem); }
 .secret-dialog { width: min(calc(100% - 1.5rem), 62rem, calc(66dvh * 16 / 9 + 3.5rem)); }
-.secret-dialog.is-tall { width: min(calc(100% - 1.5rem), 31rem); }
+.secret-dialog.is-tall { width: min(calc(100% - 1.5rem), max(24rem, 66dvh * .75 + 3.2rem)); }
 
 /* Reproductor: la imagen manda y los controles flotan encima. */
 .secret-player {

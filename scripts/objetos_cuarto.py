@@ -411,7 +411,7 @@ def icono_ventana(cuarto):
     icono = icono.crop((974, 4, 1536, 584))
     lienzo = Image.new('RGBA', (580, 580))
     lienzo.paste(icono, (9, 0))
-    lienzo.resize((290, 290), Image.Resampling.LANCZOS).save(MEDIA / 'ventana-icono.png', optimize=True)
+    lienzo.resize((290, 290), Image.Resampling.LANCZOS).save(MEDIA / 'ventana-icono.webp', quality=90, method=6)
 
 
 # Enredaderas que se mecen: x, y, ancho y alto en el cuarto. cuarto/vida.js usa las mismas medidas.

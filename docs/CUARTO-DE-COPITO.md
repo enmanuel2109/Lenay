@@ -73,3 +73,10 @@ Se recorrieron las pantallas públicas, se abrieron objetos y ventanas, y se con
 - Cada pista enciende una bombilla y destapa el cuadro: interrogación, silueta, mosaico y dibujo. «Enséñamelo» lleva la vista hasta el secreto y lo ilumina.
 - Solo se ofrecen los secretos que faltan. `lenay.cuarto.pistas` (localStorage) recuerda por cuál iba y en qué pista.
 - Si se añade un secreto en `cuarto/archivos.js`, hay que escribir también sus pistas aquí.
+
+## Carga, volumen y reposo
+
+- Con la puerta abierta, `cuarto.js` coloca el cuarto antes de cargar los demás módulos. `assets/cuarto-pixel-mini.webp` se ve de fondo mientras llega el dibujo entero.
+- Los vídeos comparten volumen: unos -18 LUFS, con el pico por debajo de -1 dBFS. Al añadir uno hay que igualarlo. Si no tiene sonido útil, lleva `silent: true`.
+- `vida.js` pone `is-room-resting` en la página con la pestaña oculta, el cuarto fuera de la vista o una ventana encima. El CSS detiene entonces los brillos y el paseo de Copito.
+- La ventana de cada secreto toma la forma del archivo que se ve (`is-tall` si es vertical).

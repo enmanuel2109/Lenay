@@ -23,6 +23,7 @@ if (unlocked) {
     lock.hidden = true;
   } catch {
     document.getElementById('room-content').replaceChildren();
+    document.getElementById('room-hint').hidden = true;
     lock.hidden = false;
     document.getElementById('lock-title').textContent = 'El cuarto no pudo abrirse';
     document.getElementById('lock-requirement').textContent = 'Tu progreso está guardado. Recarga la página para volver a intentar.';
@@ -31,17 +32,33 @@ if (unlocked) {
   showDoor();
 }
 
+// El dibujo se coloca nada más saber que la puerta está abierta, sin esperar a los demás módulos.
+function placeRoom() {
+  // La miniatura de fondo, antes que nada.
+  Object.assign(new Image(), { fetchPriority: 'high', src: '../assets/cuarto-pixel-mini.webp' });
+  const template = document.getElementById('room-template');
+  document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
+  document.getElementById('room-hint').hidden = false;
+}
+
+// Durante la entrada, el cuarto se descarga detrás de la puerta.
+function fetchArt() {
+  const { sizes, srcset, src } = document.getElementById('room-template').content.querySelector('.room-art');
+  Object.assign(new Image(), { sizes, srcset, src });
+}
+
 async function loadRoom() {
+  if (ceremony) fetchArt();
+  else placeRoom();
   const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }, { initRoomHints }] = await Promise.all([
-    import('./archivos.js?v=37b6b0d1e40e'),
+    import('./archivos.js?v=d1597f8c6e7c'),
     import('./reproductor.js?v=ab3a96ef01d8'),
     import('./paseo.js?v=d09f5c35e610'),
     import('./album.js?v=6ac017cbd033'),
-    import('./pistas.js?v=ae1c44ce7264'),
+    import('./pistas.js?v=b25fa5e668cd'),
   ]);
   return () => {
-    const template = document.getElementById('room-template');
-    document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
+    if (ceremony) placeRoom();
     document.querySelector('.room-cabinet').classList.toggle('is-arriving', ceremony);
     initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum, initRoomHints);
   };
@@ -110,7 +127,7 @@ window.addEventListener('pageshow', event => {
 
 function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
   // Los adornos se cargan aparte: si fallan, el cuarto sigue igual.
-  const life = import('./vida.js?v=8eb9139aa2e9');
+  const life = import('./vida.js?v=8646ffc3b498');
   // Con movimiento reducido no hay gestos: cada secreto se abre al tocarlo.
   let touch;
   if (!calm) import('./tactil.js?v=056a6300eefc').then(({ initRoomTouch }) => initRoomTouch()).then(ready => { touch = ready; }).catch(() => {});
@@ -165,6 +182,8 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
 
   function openFile(file) {
     for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.file === file.id));
+    // La ventana toma la forma de lo que se ve, para no rodear un vídeo vertical de franjas.
+    dialog.classList.toggle('is-tall', file.ratio < 1);
     player.open(file);
   }
 
@@ -194,7 +213,6 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
     const secret = secrets[id];
     title.textContent = secret.title;
     icon.src = iconOf(object);
-    dialog.classList.toggle('is-tall', secret.files.every(file => file.ratio < 1));
     dialog.dataset.secret = id;
     opener = from;
     shown = object;
@@ -231,7 +249,6 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
     if (isNew) album.stick(shown).then(celebrate).catch(() => {});
     else if (opener !== shown) view.show(shown);
   });
-  hintButton.hidden = false;
   // La última pista lleva la mirada hasta el secreto y lo ilumina un momento.
   function reveal(object) {
     view.show(object);

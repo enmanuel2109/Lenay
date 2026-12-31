@@ -348,6 +348,8 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
       level = 0;
       other.hidden = true;
       dialog.showModal();
+      // Sin haber tocado nada, el foco en el botón pintaría su aro.
+      title.focus();
       wake();
     },
     open() {

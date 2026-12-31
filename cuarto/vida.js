@@ -299,9 +299,11 @@ export async function initRoomLife() {
     draw(Math.min(passed, STEP * 3));
   }
 
-  // Descansa si la pestaña está oculta, si el cuarto no se ve o si hay una ficha abierta encima.
+  // Descansa si la pestaña está oculta, si el cuarto no se ve o si hay una ventana encima, también la de
+  // las 11:11. La clase detiene a la vez los brillos y el paseo de Copito (cuarto.css).
   function sync() {
     const rest = document.hidden || !visible || !!document.querySelector('dialog[open]');
+    document.body.classList.toggle('is-room-resting', rest);
     if (rest) {
       cancelAnimationFrame(frame);
       frame = last = undefined;
@@ -315,8 +317,7 @@ export async function initRoomLife() {
     visible = entry.isIntersecting;
     sync();
   }).observe(scene);
-  const dialogs = new MutationObserver(sync);
-  for (const dialog of document.querySelectorAll('dialog')) dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   draw(0);
   sync();
 }

@@ -24,7 +24,7 @@ export const secrets = {
   vinilo: {
     title: '11:11',
     files: [
-      video('vinilo-dibujo', 'El dibujo', 9 / 16),
+      { ...video('vinilo-dibujo', 'El dibujo', 9 / 16), silent: true },
       photo('vinilo-cuaderno', 'A las 11:11', 'El cuaderno con el dibujo a lápiz de Copito y la estrella fugaz, en una foto hecha a las 11:11 de la noche.'),
       video('vinilo-estudio', 'La canción', 3 / 4),
       photo('vinilo-productor', 'En el estudio', 'Lenay y el productor del álbum sonríen en el estudio de grabación.'),
