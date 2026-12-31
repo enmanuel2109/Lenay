@@ -14,7 +14,7 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | Un salto de más | Estrena los toldos tensados, que lanzan a Copito el doble de alto que un salto |
 | Último piso | Estrena los ascensores: hay que subirse a tiempo y saltar a la altura justa |
 | Viento de levante | Estrena las rachas: a favor llevan más lejos y en contra hay que esperar la calma. Las mangas avisan |
-| Luces de neón | Al anochecer, los rótulos se encienden y se apagan por turnos, a compás de la música |
+| Luces de neón | Al anochecer, los rótulos se encienden y se apagan por turnos, a compás de la música. Los de Barcelona llevan la flor de sus baldosas y los de Miami, dos flamencos entre palmeras |
 
 Las cinco primeras cintas (`roomTapeIds`) abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
 

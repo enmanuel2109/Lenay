@@ -753,7 +753,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=a681697de6a2');
+    const { CopitoScene, height } = await import('./escena.js?v=31d85ee7b57c');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

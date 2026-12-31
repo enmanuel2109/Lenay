@@ -12,7 +12,19 @@ const catHeight = 32;
 const spawn = [89, 440];
 const crumbleDelay = 690;
 const bar = 1771; // Un compás de la música: lo que dura encendido o apagado un neón.
-const neonTones = { miami: ['#ff86c8', '#ffd3ec', '#5b2a55'], barcelona: ['#7fe6c0', '#dcfff0', '#24504a'] };
+const neonTones = {
+  miami: { ink: '#5a2749', board: '#64264f', main: ['#ff7cc0', '#ffe3f2'], accent: ['#6fe3cf', '#e2fff8'] },
+  barcelona: { ink: '#24433d', board: '#1f4640', main: ['#7df0c6', '#ecfff7'], accent: ['#f59ccb', '#ffe6f3'] },
+};
+// Flamenco y palmera de los rótulos de Miami, en una caja de 20 × 26. El flamenco mira a la derecha.
+const neonFlamingo = [
+  'M12.6 14.6C10.6 11.4 5 11.2 1.6 14.8C4.4 18.6 10.8 18.8 12.6 14.6C16.8 11.6 11.6 8.2 13.2 4.4C14.3 1.9 17.6 2.2 17.7 4.8L18.9 7.6',
+  'M8.2 17.6V25.4H10.8', 'M6 17.2L3.8 20.6L8 21.6',
+];
+const neonPalm = [
+  'M9.4 25.4C8.6 19 9.2 14 11 9.4', 'M11 9.4C8.6 6 4.2 6.4 2 10.2', 'M11 9.4C9.6 5 6.4 2.6 3.4 3.6',
+  'M11 9.4C13.4 6 17.8 6.4 20 10.2', 'M11 9.4C12.4 5 15.6 2.6 18.6 3.6',
+];
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
@@ -240,70 +252,72 @@ export class CopitoScene extends Phaser.Scene {
     return key;
   }
 
-  // Un rótulo de neón: tabla oscura, borde claro para pisar y un tubo con ondas y corazones.
+  // Un rótulo de neón: tabla oscura, borde claro para pisar y el dibujo de cada ciudad.
+  // En Barcelona, la flor de sus baldosas; en Miami, dos flamencos entre palmeras.
   buildNeon(id, width, city, lit) {
     const key = `repisa-${id}-${city}-${lit ? 'on' : 'off'}`;
-    const px = value => value * pieceScale;
     const margin = 14; // Hueco para el resplandor.
-    const canvas = this.textures.createCanvas(key, Math.round(px(width + 2 * margin)), Math.round(px(34 + 2 * margin)));
+    const canvas = this.textures.createCanvas(key, Math.round((width + 2 * margin) * pieceScale), Math.round((42 + 2 * margin) * pieceScale));
     const { context } = canvas;
-    const [tone, core, board] = neonTones[city];
+    const { ink, board, main, accent } = neonTones[city];
     context.scale(pieceScale, pieceScale);
     context.translate(margin, margin);
     context.lineCap = 'round';
     context.lineJoin = 'round';
     const box = (x, y, w, h, r) => {
-      context.beginPath();
-      context.moveTo(x + r, y);
-      context.arcTo(x + w, y, x + w, y + h, r);
-      context.arcTo(x + w, y + h, x, y + h, r);
-      context.arcTo(x, y + h, x, y, r);
-      context.arcTo(x, y, x + w, y, r);
-      context.closePath();
+      const shape = new Path2D();
+      shape.moveTo(x + r, y);
+      shape.arcTo(x + w, y, x + w, y + h, r);
+      shape.arcTo(x + w, y + h, x, y + h, r);
+      shape.arcTo(x, y + h, x, y, r);
+      shape.arcTo(x, y, x + w, y, r);
+      shape.closePath();
+      return shape;
     };
-    const tube = (draw, size = 1) => {
-      for (const [thick, color, alpha] of lit ? [[9, tone, .16], [5.5, tone, .34], [2.7, tone, 1], [1.1, core, 1]] : [[2.7, tone, .5]]) {
+    // Un tubo encendido tiene resplandor, color y un centro casi blanco.
+    const tube = (shape, [tone, core], size = 1) => {
+      for (const [thick, color, alpha] of lit ? [[6.4, tone, .15], [3.8, tone, .32], [1.9, tone, 1], [.8, core, 1]] : [[1.7, tone, .55]]) {
         context.lineWidth = thick * size;
         context.strokeStyle = color;
         context.globalAlpha = alpha;
-        draw();
-        context.stroke();
+        context.stroke(shape);
       }
       context.globalAlpha = 1;
     };
-    context.fillStyle = board;
-    context.strokeStyle = cities[city].ink === undefined ? board : `#${cities[city].ink.toString(16).padStart(6, '0')}`;
+    context.strokeStyle = ink;
     context.lineWidth = 1.5;
-    box(1, 5, width - 2, 23, 6);
-    context.globalAlpha = lit ? 1 : .55;
-    context.fill();
-    context.stroke();
+    context.fillStyle = board;
+    context.globalAlpha = lit ? 1 : .6;
+    context.fill(box(1, 5, width - 2, 36, 5));
+    context.stroke(box(1, 5, width - 2, 36, 5));
     context.fillStyle = lit ? '#fff3dc' : '#e6d4e6';
-    box(.8, 2, width - 1.6, 5.4, 2.6);
-    context.fill();
-    context.stroke();
+    context.fill(box(.8, 2, width - 1.6, 5.4, 2.6));
+    context.stroke(box(.8, 2, width - 1.6, 5.4, 2.6));
     context.globalAlpha = 1;
-    tube(() => box(5.5, 10.5, width - 11, 13.6, 5));
-    const count = Math.max(2, Math.round((width - 24) / 22));
-    const step = (width - 24) / count;
-    for (let i = 0; i < count; i++) {
-      const x = 12 + (i + .5) * step;
-      if (i % 2 === (count % 2 ? 1 : 0)) {
-        tube(() => {
-          context.beginPath();
-          context.moveTo(x - 6, 17.3);
-          context.quadraticCurveTo(x - 3, 13.8, x, 17.3);
-          context.quadraticCurveTo(x + 3, 20.8, x + 6, 17.3);
-        }, .62);
+    const step = (width - 8) / 3;
+    const spots = city === 'barcelona' ? [-step, 0, step] : [14 - width / 2, -10.5, 10.5, width / 2 - 14];
+    spots.forEach((spot, i) => {
+      context.save();
+      context.translate(width / 2 + spot, 24.2);
+      if (city === 'barcelona') {
+        tube(box(-step / 2 + 2, -13.4, step - 4, 26.8, 2.4), accent, .55);
+        for (let petal = 0; petal < 4; petal++) {
+          const angle = Math.PI * (.25 + petal / 2);
+          const shape = new Path2D();
+          shape.arc(7.9 * Math.cos(angle), 7.9 * Math.sin(angle), 4.8, angle + Math.PI + .72, angle + 3 * Math.PI - .72);
+          tube(shape, main);
+        }
+        const center = new Path2D();
+        center.arc(0, 0, 4.4, 0, 2 * Math.PI);
+        tube(center, main);
       } else {
-        tube(() => {
-          context.beginPath();
-          context.moveTo(x, 20.8);
-          context.bezierCurveTo(x - 6.4, 16.6, x - 3.4, 12.4, x, 15.3);
-          context.bezierCurveTo(x + 3.4, 12.4, x + 6.4, 16.6, x, 20.8);
-        }, .62);
+        const flamingo = i === 1 || i === 2;
+        if (i > 1) context.scale(-1, 1);
+        context.translate(flamingo ? -9.3 : -10.5, -13);
+        for (const line of flamingo ? neonFlamingo : neonPalm) tube(new Path2D(line), flamingo ? main : accent, .92);
       }
-    }
+      context.restore();
+    });
     canvas.refresh();
     return key;
   }
