@@ -18,10 +18,10 @@
   <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="cuarto.css?v=07a467c82ba1">
+  <link rel="stylesheet" href="cuarto.css?v=de2f02a186da">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
-  <script type="module" src="cuarto.js?v=4e1ea2f8dda9"></script>
+  <script type="module" src="cuarto.js?v=2af39273ea8d"></script>
 </head>
 <body class="room-page atelier-page">
   <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
@@ -100,13 +100,16 @@
       <ul class="room-stickers" id="room-stickers"></ul>
     </section>
     <dialog class="room-dialog hint-dialog" id="hint-dialog" aria-labelledby="hint-title" aria-describedby="hint-copy">
-      <div class="room-dialog-head">
-        <span class="room-chip" aria-hidden="true">11:11</span>
-        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar pista">×</button></form>
+      <canvas class="hint-stage" id="hint-stage" width="176" height="74" aria-hidden="true"></canvas>
+      <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar pista">×</button></form>
+      <div class="hint-text">
+        <h2 id="hint-title">Copito te dejó ocho secretos</h2>
+        <p id="hint-copy" role="status">Investiga la habitación. Toca todo lo que brilla para descubrir qué esconde. Copito también sabe algo.</p>
+        <div class="hint-actions">
+          <button type="button" class="button button-pink" id="hint-next" autofocus>Explorar el cuarto</button>
+          <button type="button" class="button" id="hint-other" hidden>Otro secreto</button>
+        </div>
       </div>
-      <h2 id="hint-title">Copito te dejó ocho secretos</h2>
-      <p id="hint-copy">Investiga la habitación. Toca todo lo que brilla para descubrir qué esconde. Copito también sabe algo.</p>
-      <form method="dialog"><button type="submit" class="button button-pink" autofocus>Explorar el cuarto</button></form>
     </dialog>
     <dialog class="room-dialog secret-dialog" id="secret-dialog" aria-labelledby="secret-title">
       <div class="secret-details">

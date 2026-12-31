@@ -32,17 +32,18 @@ if (unlocked) {
 }
 
 async function loadRoom() {
-  const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
+  const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }, { initRoomHints }] = await Promise.all([
     import('./archivos.js?v=37b6b0d1e40e'),
     import('./reproductor.js?v=ab3a96ef01d8'),
     import('./paseo.js?v=d09f5c35e610'),
     import('./album.js?v=6ac017cbd033'),
+    import('./pistas.js?v=ae1c44ce7264'),
   ]);
   return () => {
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
     document.querySelector('.room-cabinet').classList.toggle('is-arriving', ceremony);
-    initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
+    initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum, initRoomHints);
   };
 }
 
@@ -107,7 +108,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && (unlocked !== hasUnlockedCopitoRoom() || (!unlocked && recovered !== roomTapeIds.filter(id => Object.hasOwn(readCopitoProgress(), id)).length))) location.reload();
 });
 
-function initRoom(secrets, player, view, initRoomAlbum) {
+function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
   // Los adornos se cargan aparte: si fallan, el cuarto sigue igual.
   const life = import('./vida.js?v=8eb9139aa2e9');
   // Con movimiento reducido no hay gestos: cada secreto se abre al tocarlo.
@@ -127,6 +128,7 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   const icon = document.getElementById('secret-icon');
   const list = document.getElementById('secret-files');
   const album = initRoomAlbum(objects, secrets, iconOf, openSecret);
+  const hints = initRoomHints({ dialog: hint, objects, secrets, found, iconOf, reveal });
   let opener;
   let reacting;
   let shown;
@@ -230,10 +232,20 @@ function initRoom(secrets, player, view, initRoomAlbum) {
     else if (opener !== shown) view.show(shown);
   });
   hintButton.hidden = false;
-  hintButton.addEventListener('click', () => hint.showModal());
+  // La última pista lleva la mirada hasta el secreto y lo ilumina un momento.
+  function reveal(object) {
+    view.show(object);
+    object.classList.add('is-hinted');
+    object.focus({ preventScroll: true });
+    object.closest('.room-cabinet').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    setTimeout(() => object.classList.remove('is-hinted'), 4200);
+  }
+
+  hintButton.addEventListener('click', () => hints.open());
   hint.addEventListener('close', () => {
     writeStored('sessionStorage', hintKey, 'seen');
-    hintButton.focus({ preventScroll: true });
+    if (hint.returnValue !== 'reveal') hintButton.focus({ preventScroll: true });
+    hint.returnValue = '';
     celebrate().catch(() => {});
   });
   renderDiscovery();
@@ -241,8 +253,8 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   // Quien ya tenía los ocho lo ve al entrar, cuando la vista termina de pasear.
   setTimeout(() => celebrate().catch(() => {}), 3200);
   if (readStored('sessionStorage', hintKey)) return;
-  if (!arriving) return hint.showModal();
+  if (!arriving) return hints.welcome();
   setTimeout(() => {
-    if (!reacting && !document.querySelector('dialog[open]')) hint.showModal();
+    if (!reacting && !document.querySelector('dialog[open]')) hints.welcome();
   }, 1900);
 }

@@ -2,7 +2,7 @@
 
 Completa los once niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
 
-Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfombra, se detiene entre cada vuelta y espera quieto cuando el cursor está encima. También guarda un secreto: se abre al tocarlo. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. Los secretos descubiertos se guardan en el navegador.
+Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfombra, se detiene entre cada vuelta y espera quieto cuando el cursor está encima. También guarda un secreto: se abre al tocarlo. La escena respeta la preferencia de movimiento reducido. El saludo de Copito sale la primera vez que se entra por pestaña. «Ver pista» abre las pistas de un secreto que falte. Los secretos descubiertos se guardan en el navegador.
 
 El «Álbum de secretos» reserva un hueco con la silueta de cada secreto. Al encontrarlo, su cromo viaja desde el objeto hasta el hueco y desde ahí vuelve a abrir la ficha. En el móvil vertical el cuarto llena la altura y se recorre hacia los lados con el dedo, con las flechas o con el foco. Al entrar, la vista pasa de la ventana a Copito. En ordenador y en móvil tumbado, el cuarto y el álbum se ven a la vez.
 
@@ -66,3 +66,10 @@ Se recorrieron las pantallas públicas, se abrieron objetos y ventanas, y se con
 - Durante el gesto, un lienzo (`.room-puppet`) sustituye al dibujo en su sitio. Las notas, pétalos, corazones y luces van en `.room-touch`, que cubre el cuarto y solo trabaja mientras hay algo que mover.
 - Los adornos con sorpresa están en `extras`, con su zona en celdas de 3 px: cámara, bombillas, jarrón, buganvilla, taza, bobina, cuaderno y reloj. No son secretos ni cuentan en el álbum.
 - Con movimiento reducido no hay gestos: los secretos se abren al momento.
+
+## Las pistas
+
+- `cuarto/pistas.js` guarda cinco pistas por secreto, de más misteriosa a más clara: un acertijo, su canción, cómo es, dónde está y qué es. Las cuenta Copito en primera persona y no citan letras.
+- Cada pista enciende una bombilla y destapa el cuadro: interrogación, silueta, mosaico y dibujo. «Enséñamelo» lleva la vista hasta el secreto y lo ilumina.
+- Solo se ofrecen los secretos que faltan. `lenay.cuarto.pistas` (localStorage) recuerda por cuál iba y en qué pista.
+- Si se añade un secreto en `cuarto/archivos.js`, hay que escribir también sus pistas aquí.
