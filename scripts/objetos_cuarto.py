@@ -373,6 +373,47 @@ def detalles(cuarto):
     return cuarto
 
 
+def icono_ventana(cuarto):
+    """La ventana entera para su ficha: arco, contraventanas y alféizar, sin el espejo que la tapa en la escena."""
+    a = np.asarray(cuarto).copy()
+    y, x = np.mgrid[:a.shape[0], :a.shape[1]]
+    # Donde estaba el espejo se pinta un seto: hojas en matas, claras arriba y oscuras abajo.
+    azar = np.random.default_rng(11)
+    seto = Image.new('RGB', (512, 342), '#5a3524')
+    hoja = ImageDraw.Draw(seto)
+    tonos = ('#5a3524', '#74492a', '#8f6430', '#ad7f3a', '#cd9d4a', '#e8c06a')
+    matas = [(cx, cy, r) for cy, r in ((142, 13), (150, 14), (159, 15), (168, 16), (177, 16)) for cx in range(362 + cy % 9, 456, 11)]
+    for cx, cy, r in matas:
+        cx, cy = cx + azar.integers(-3, 4), cy + azar.integers(-2, 3)
+        hoja.ellipse((cx - r / 2, cy - r / 3, cx + r / 2, cy + r / 2), fill=tonos[0])
+        for _ in range(46):
+            dx, dy = azar.normal(0, r / 4.4), azar.normal(0, r / 5)
+            tono = np.clip(round(2.6 - dy * .75 + dx * .18 + azar.normal(0, .6)), 0, 5)
+            hoja.rectangle((cx + dx, cy + dy, cx + dx + 1, cy + dy + azar.integers(0, 2)), fill=tonos[tono])
+    seto = np.asarray(seto.resize(cuarto.size, 0))
+    borde = 420 - 9 * np.sin(x / 17) - 5 * np.sin(x / 7.3)
+    espejo = (np.hypot((x - 1212) / 134, (y - 538) / 132) < 1) | ((np.abs(x - 1212) < 152) & (np.abs(y - 538) < 22))
+    hueco = (x > 1104) & (y < 546) & (espejo | ((y > borde) & (x < 1300) & (y > 408)))
+    a[hueco] = seto[hueco]
+    marco = espejo & (x <= 1104) & (y < 546)
+    a[marco] = a[(y - 62)[marco], x[marco]]
+    repisa = (y >= 546) & (y < 580) & ((x < 1390) | (x > 1476))
+    fila = cuarto.crop((1400, 546, 1470, 580)).resize((1, 34), Image.Resampling.BOX)
+    grano = azar.normal(0, 5, (342, 512)).repeat(3, 0).repeat(3, 1)[:1024, :1536]
+    a[repisa] = (np.asarray(fila)[(y - 546)[repisa], 0] + grano[repisa][:, None]).clip(0, 255)
+    forma = Image.new('L', cuarto.size)
+    d = ImageDraw.Draw(forma)
+    d.polygon([(991, 72), (1000, 66), (1024, 70), (1056, 86), (1078, 100), (1092, 72), (1124, 46), (1166, 28), (1214, 16),
+               (1264, 12), (1316, 15), (1366, 26), (1410, 46), (1444, 70), (1460, 84), (1484, 60), (1512, 44), (1528, 44),
+               (1530, 580), (984, 580), (984, 546), (991, 540)], fill=255)
+    icono = Image.fromarray(a).convert('RGBA')
+    icono.putalpha(forma)
+    icono = icono.crop((974, 4, 1536, 584))
+    lienzo = Image.new('RGBA', (580, 580))
+    lienzo.paste(icono, (9, 0))
+    lienzo.resize((290, 290), Image.Resampling.LANCZOS).save(MEDIA / 'ventana-icono.png', optimize=True)
+
+
 def guardar_cuarto(cuarto):
     cuarto.save(RAIZ / 'assets/cuarto-pixel.webp', quality=88, method=6)
     cuarto.resize((768, 512), Image.Resampling.LANCZOS).save(RAIZ / 'assets/cuarto-pixel-768.webp', quality=88, method=6)
@@ -385,5 +426,6 @@ if __name__ == '__main__':
     for pintar in (guitarra, vinilo, jeep, detalles):
         escena = pintar(escena)
     guardar_cuarto(escena)
+    icono_ventana(escena)
     for pintar in (saturno, boluda, planeta):
         pintar()

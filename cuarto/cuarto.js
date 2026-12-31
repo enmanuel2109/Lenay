@@ -10,8 +10,8 @@ const unlocked = hasUnlockedCopitoRoom(progress);
 if (unlocked) {
   try {
     const [{ secrets }, { initRoomPlayer }] = await Promise.all([
-      import('./archivos.js?v=efee9547a1a9'),
-      import('./reproductor.js?v=de3fe8131cde'),
+      import('./archivos.js?v=37b6b0d1e40e'),
+      import('./reproductor.js?v=3766879bf01f'),
     ]);
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
@@ -73,7 +73,6 @@ function initRoom(secrets, player) {
     list.replaceChildren(...(list.hidden ? [] : files.map(file => {
       const button = document.createElement('button');
       const thumb = document.createElement('img');
-      const label = document.createElement('span');
       button.type = 'button';
       button.className = 'secret-file';
       button.dataset.file = file.id;
@@ -81,10 +80,10 @@ function initRoom(secrets, player) {
       thumb.alt = '';
       thumb.width = 96;
       thumb.height = 64;
+      button.title = file.label;
       button.setAttribute('aria-label', `${file.type === 'photo' ? 'Foto' : 'Vídeo'}: ${file.label}`);
-      label.textContent = file.label;
       button.classList.toggle('is-video', file.type === 'video');
-      button.append(thumb, label);
+      button.append(thumb);
       button.addEventListener('click', () => openFile(file));
       return button;
     })));
@@ -94,7 +93,8 @@ function initRoom(secrets, player) {
     const id = object.dataset.secret;
     const secret = secrets[id];
     title.textContent = secret.title;
-    icon.src = object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
+    icon.src = object.dataset.icon ?? object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
+    dialog.classList.toggle('is-tall', secret.files.every(file => file.ratio < 1));
     dialog.dataset.secret = id;
     opener = object;
     renderFiles(secret.files);

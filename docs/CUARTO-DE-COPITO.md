@@ -6,9 +6,9 @@ Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfom
 
 | Secreto | Archivos originales | Referencia visual |
 | --- | --- | --- |
-| Saturno | Meet me at arrivals.mp4 | [Saturno con anillos](https://giphy.com/stickers/lenaychantelle-1111-lenay-lenaymusic-Mno2DxY3kgQM6ROYkb) |
+| Saturno | Meet me at arrivals.mp4, vecino de mi oficina, el 'otro' video de mmaa.mp4 | [Saturno con anillos](https://giphy.com/stickers/lenaychantelle-1111-lenay-lenaymusic-Mno2DxY3kgQM6ROYkb) |
 | Sticker de Boluda | No estás invitada.MP4, nei.MOV, noestasinvitada.HEIC | [Boluda](https://giphy.com/stickers/lenaychantelle-1111-boludo-boluda-s6NaqREPpsoWeBpy6R) |
-| Lámpara planeta | Meet me at arrivals Planet.mp4, vecino de mi oficina, el 'otro' video de mmaa.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
+| Lámpara planeta | Meet me at arrivals Planet.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
 | Vinilo de 11:11 | arte_02.MOV, arte_01.jpg, 1111_write.MOV, producer del album.HEIC | Portada del álbum, dibujada por Lenay |
 | Ventana | golden haze.MOV | Paisaje de la ventana teñido con la luz de «golden haze» |
 | Guitarra | rooftops.MOV | [Guitarra de purpurina](https://giphy.com/stickers/lenaychantelle-music-no-miami-HhcbOI4Od5Di5ittkA) |
@@ -23,7 +23,7 @@ El cuarto es una recompensa del juego y su bloqueo vive en el navegador. GitHub 
 
 ## Mantenimiento
 
-- `cuarto/archivos.js` asocia cada objeto a su título y su lista de archivos, que pueden ser vídeos o fotos. Con más de un archivo, la ficha muestra miniaturas para elegir. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC con 960 px de lado mayor, y las fotos en WebP. El reproductor encaja el vídeo completo dentro del espacio que deja la barra de controles, también en móvil horizontal, y libera el archivo al cerrar la pista.
+- `cuarto/archivos.js` asocia cada objeto a su título y su lista de archivos, que pueden ser vídeos o fotos. Con más de un archivo, la ficha muestra miniaturas para elegir. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC con 960 px de lado mayor, y las fotos en WebP. Los controles flotan sobre la imagen, se esconden solos mientras corre el vídeo y vuelven al tocar o mover el ratón. Dos toques a un lado saltan 5 segundos. Con teclado valen espacio, flechas, M y F. Los huecos laterales se rellenan con la miniatura desenfocada y el archivo se libera al cerrar.
 - [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
 - `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona bajo una luz dorada. `scripts/objetos_cuarto.py` tiñe la ventana y pinta todos los secretos con las reglas del cuarto: celdas de 3 px, contorno oscuro, luz cálida desde la ventana y sombra morada hacia la derecha. Las sombras de la guitarra, el vinilo y el Jeep, el cuaderno y la taza van pintados en la escena, así que para mover uno de esos objetos hay que cambiar sus coordenadas en el script y copiar en `cuarto/cuarto.css` la posición que imprime. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
 
