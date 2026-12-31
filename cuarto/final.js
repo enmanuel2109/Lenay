@@ -17,6 +17,9 @@ const CAT_GROUND = HEIGHT * .815 + CAT_WIDTH * 38 / 56;
 const SEAT = [CAT_LEFT + CAT_WIDTH * .57, CAT_GROUND];
 const STROLL = '-8.1s';
 
+// La estrella de la portada en el vinilo: brilla con la del cielo.
+const COVER = [818, 752];
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = value => Math.min(1, Math.max(0, value));
 const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
@@ -170,6 +173,7 @@ export async function initRoomFinale(view, ambient) {
       show.clearRect(0, 0, COLUMNS, ROWS);
       drawStars(show, stars, passed);
       drawSparks(show, sparks, passed);
+      if (ambient.night > .5) drawCover(show, still ? 0 : now);
       const beat = still ? 0 : [0, 0, 0, 1, 2, 2, 3, 0, 0, 0, 0, 0][Math.floor(now / 260) % 12];
       pose.clearRect(0, 0, ...CAT.cells);
       pose.drawImage(seated, -beat * CAT.cells[0], 0);
@@ -231,6 +235,8 @@ export async function initRoomFinale(view, ambient) {
         shoot({ x: 376, y: 32, dx: 78, dy: 50, time: 1700, size: 3 });
         await wait(950);
         scene.classList.add('is-flash');
+        // La estrella del cielo enciende la de la portada.
+        for (let k = 0; k < 12; k++) sparks.push({ ...spark(COVER[0] / CELL, COVER[1] / CELL, k / 12 * Math.PI * 2, .013), life: 1700 });
         for (let k = 0; k < 30; k++) {
           await wait(26);
           sparks.push({ ...spark(400 + Math.random() * 42, 52 + Math.random() * 28, Math.PI * (.55 + Math.random() * .3), .022), life: 4200, fall: true });
@@ -353,6 +359,19 @@ function drawStars(pen, stars, passed) {
   pen.restore();
 }
 
+function drawCover(pen, now) {
+  const x = Math.round(COVER[0] / CELL);
+  const y = Math.round(COVER[1] / CELL);
+  const beat = .5 + .5 * Math.sin(now / 620);
+  const reach = beat > .66 ? 5 : beat > .3 ? 4 : 3;
+  pen.globalAlpha = .45 + beat * .5;
+  pen.fillStyle = '#fff6da';
+  pen.fillRect(x - reach, y, reach * 2 + 1, 1);
+  pen.fillRect(x, y - reach, 1, reach * 2 + 1);
+  pen.fillRect(x - 1, y - 1, 3, 3);
+  pen.globalAlpha = 1;
+}
+
 function drawSparks(pen, sparks, passed) {
   for (const grain of [...sparks]) {
     grain.age += passed;
@@ -395,7 +414,7 @@ function paintShade(pen, night) {
   const image = pen.createImageData(COLUMNS, ROWS);
   const dark = [92, 74, 154];
   const lamp = [255, 196, 150];
-  const moon = [214, 200, 255];
+  const moon = [232, 218, 255];
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLUMNS; x++) {
@@ -404,13 +423,17 @@ function paintShade(pen, night) {
       const dither = (bayer[(y & 3) * 4 + (x & 3)] / 16 - .47) * .13;
       let warm = 0;
       for (const [bx, by] of BULBS) warm = Math.max(warm, 1 - Math.hypot(px - bx, (py - by) * .92) / 235);
-      const beam = 1 - Math.abs((px - 1010) + (py - 900) * -.62 + 20) / 190;
-      const floor = clamp((py - 470) / 330) * clamp(beam);
+      // La luna entra por la ventana y se abre sobre el vinilo y Copito: el dibujo y quien lo inspiró.
+      const fall = (py - 440) / 415;
+      const left = 1146 - 452 * fall;
+      const right = 1150 + 74 * fall;
+      const beam = fall < 0 ? 0 : clamp(Math.min(px - left, right - px) / 58) * clamp(fall * 2.2) * clamp((1030 - py) / 70);
+      const cover = 1 - Math.hypot((px - 846) / 178, (py - 756) / 150);
       // El charco de luz donde se sienta Copito.
       const pool = 1 - Math.hypot((px - SEAT[0]) / 236, (py - SEAT[1] + 22) / 74);
       const mirror = 1 - Math.hypot(px - 1212, py - 537) / 175;
       const light = Math.round(clamp(warm + dither) * 7) / 7;
-      const glow = Math.round(clamp(Math.max(floor * .55, clamp(mirror) * .7, clamp(pool * 1.7)) + dither) * 6) / 6;
+      const glow = Math.round(clamp(Math.max(beam * .66, clamp(cover * 2.1), clamp(mirror) * .7, clamp(pool * 1.7)) + dither) * 6) / 6;
       const at = (y * COLUMNS + x) * 4;
       // El hueco de la ventana conserva su propia noche.
       const opening = sky[at + 3] > 128;

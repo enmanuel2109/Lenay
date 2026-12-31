@@ -68,7 +68,7 @@ function initRoom(secrets, player, view, initRoomAlbum) {
 
   // El final solo se descarga con el álbum completo. La primera vez empieza solo; después espera en el reloj.
   function openFinale() {
-    finale ??= Promise.all([import('./final.js?v=92602f5dd180'), life])
+    finale ??= Promise.all([import('./final.js?v=2f13d864eb4d'), life])
       .then(([{ initRoomFinale }, { ambient }]) => initRoomFinale(view, ambient));
     return finale;
   }

@@ -6,7 +6,7 @@ Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfom
 
 El «Álbum de secretos» reserva un hueco con la silueta de cada secreto. Al encontrarlo, su cromo viaja desde el objeto hasta el hueco y desde ahí vuelve a abrir la ficha. En el móvil vertical el cuarto llena la altura y se recorre hacia los lados con el dedo, con las flechas o con el foco. Al entrar, la vista pasa de la ventana a Copito. En ordenador y en móvil tumbado, el cuarto y el álbum se ven a la vez.
 
-Al completar el álbum empieza el final: el reloj corre hasta las 11:11, cae la noche tras la ventana, Copito se sienta de espaldas como en la portada y pasa la estrella fugaz. Quien pide su deseo ve una lluvia de estrellas. La primera vez arranca solo y queda anotado en `lenay.cuarto.final`. Después se repite tocando el reloj, que ya marca siempre las 11:11. Se puede salir en cualquier momento con la X o Escape.
+Al completar el álbum empieza el final: el reloj corre hasta las 11:11, cae la noche tras la ventana, Copito se sienta de espaldas como en la portada y pasa la estrella fugaz. La luz de la luna cae a la vez sobre él y sobre el vinilo, y la estrella de la portada se enciende con la del cielo. Quien pide su deseo ve una lluvia de estrellas. La primera vez arranca solo y queda anotado en `lenay.cuarto.final`. Después se repite tocando el reloj, que ya marca siempre las 11:11. Se puede salir en cualquier momento con la X o Escape.
 
 | Secreto | Archivos originales | Referencia visual |
 | --- | --- | --- |
