@@ -24,6 +24,15 @@
   --city-paper: #e1f3ea;
   --city-deck: #d3e6db;
 }
+/* Un dedo apoyado en el juego no selecciona texto ni abre menús. Durante la partida, tampoco en el resto de la página. */
+.game-cabinet, html.copito-playing body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.game-cabinet { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.game-cabinet:is(:fullscreen, .is-expanded) { touch-action: none; }
+.game-cabinet:is(:fullscreen, .is-expanded) .game-overlay { touch-action: pan-y; }
 .game-toolbar, .game-tools, .game-movement {
   display: flex;
   align-items: center;
@@ -349,11 +358,8 @@
   padding: .3rem .46rem;
   white-space: nowrap;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
-.game-movement { gap: .5rem; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-movement { gap: .5rem; pointer-events: auto; touch-action: none; }
 .game-controls .game-key {
   pointer-events: auto;
   width: var(--key-size);
@@ -363,7 +369,8 @@
   box-shadow: inset 0 1px 0 #fff, 0 .2rem .45rem #47203738;
   background-color: #fff0f8;
 }
-.game-key[data-control="left"], .game-key[data-control="right"] { font-size: 1.75rem; }
+.game-key[data-control="left"], .game-key[data-control="right"] { display: grid; place-items: center; }
+.game-key svg { display: block; width: 1.9rem; height: 1.9rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .game-controls .game-jump {
   display: grid;
   place-content: center;
@@ -376,7 +383,7 @@
   font-size: var(--small-size);
   line-height: 1.02;
 }
-.game-jump span:first-child { font-size: 1.6rem; }
+.game-jump svg { justify-self: center; width: 1.7rem; height: 1.7rem; margin-bottom: .1rem; }
 .game-shift {
   position: absolute;
   z-index: 1;

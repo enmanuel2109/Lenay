@@ -330,6 +330,8 @@ function updateControls() {
   const playing = state === 'playing';
   pauseButton.disabled = !playing;
   touchControls.inert = !playing;
+  document.documentElement.classList.toggle('copito-playing', playing);
+  if (playing) getSelection()?.removeAllRanges();
   if (!playing) shiftButton.hidden = true;
 }
 
@@ -618,6 +620,10 @@ pauseButton.addEventListener('click', pause);
 fullscreenButton.addEventListener('click', async () => {
   await toggleFullscreen();
   returnToGame();
+});
+// Mantener el dedo apoyado no abre el menú del navegador mientras se juega.
+document.addEventListener('contextmenu', event => {
+  if (state === 'playing') event.preventDefault();
 });
 document.addEventListener('fullscreenchange', syncFullscreen);
 narrow.addEventListener('change', resizeGame);
