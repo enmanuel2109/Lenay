@@ -8,4 +8,4 @@
 - **Tarjeta** (`progreso/tarjeta.js`). Imagen de 1080 × 1920 sobre el mismo cielo que las Stories de Postales y Decora.
 - **Al recuperar** (`progreso/guardado.js`). Se une al progreso del dispositivo: queda lo mejor de los dos, nada se borra y nada se suma dos veces.
 - **No incluye** los tiempos de «Tu mejor marca», la partida a medias ni si ya se vieron la apertura de la puerta y el final del cuarto.
-- **Accesos.** «Guardar mi progreso» en el juego y bajo el cuarto y un enlace en la puerta cerrada. Copito lo propone al conseguir la última cinta y después de la escena final del cuarto.
+- **Accesos.** La tarjeta bajo la puerta del juego y un enlace en la puerta cerrada. Copito lo propone al conseguir la última cinta y después de la escena final del cuarto.

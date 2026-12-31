@@ -55,7 +55,7 @@ async function loadRoom() {
     import('./reproductor.js?v=ab3a96ef01d8'),
     import('./paseo.js?v=d09f5c35e610'),
     import('./album.js?v=6ac017cbd033'),
-    import('./pistas.js?v=53d3ad3d03fb'),
+    import('./pistas.js?v=d95437d27ca4'),
   ]);
   return () => {
     if (ceremony) placeRoom();

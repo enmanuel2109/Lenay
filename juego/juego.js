@@ -307,7 +307,14 @@ function renderChapters() {
   const unlocked = hasUnlockedCopitoRoom(progress);
   renderDoor(unlocked, progress);
   const started = Object.keys(progress).length + secrets.length > 0;
-  keepProgress.textContent = started ? 'Guardar mi progreso' : 'Recuperar mi progreso';
+  byId('keep-title').textContent = started ? 'Guarda tu progreso' : 'Recupera tu progreso';
+  byId('keep-text').textContent = started ? 'Una tarjeta para seguir en otro móvil.' : '¿Vienes de otro móvil? Usa tu tarjeta.';
+  byId('keep-action').textContent = started ? 'Guardar' : 'Recuperar';
+  byId('keep-tapes').replaceChildren(...chapters.map(({ id }) => {
+    const tape = document.createElement('span');
+    tape.classList.toggle('is-here', Object.hasOwn(progress, id));
+    return tape;
+  }));
   keepProgress.href = started ? '../progreso/' : '../progreso/#recuperar';
   chapterList.replaceChildren(...chapters.map(({ id, name }, position) => {
     const item = document.createElement('li');

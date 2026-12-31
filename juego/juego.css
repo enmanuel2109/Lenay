@@ -40,6 +40,54 @@
 }
 .game-toolbar { justify-content: space-between; margin-bottom: .48rem; }
 .chapter-title { font-weight: 740; line-height: 1.18; font-size: clamp(1rem, 1.7cqi, 1.5rem); }
+/* Guardar el progreso: la tarjeta en pequeño, con las cintas que ya se tienen. */
+.keep-door {
+  display: grid;
+  grid-template-columns: clamp(9.2rem, 46%, 13rem) minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  margin-top: .8rem;
+  padding-block: 1.1rem;
+  border: 1px solid #d79ad2;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(100deg, #ffd9f138, #fff0fbd9 62%),
+    #dcb4ec url("../assets/once-once/cielo-dream-pop-movil.webp") 40% 58% / cover no-repeat;
+  color: #6b2a63;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .3s, border-color .3s;
+}
+.keep-door:hover { border-color: #d77db8; box-shadow: 0 .3rem 1.3rem #e88fc759; }
+.keep-art { position: relative; justify-self: center; width: min(8.9rem, 100% - 1rem); padding-top: 2.68rem; transform: rotate(-4deg); }
+.keep-cat {
+  position: absolute;
+  top: 0;
+  right: .1rem;
+  width: 3.75rem;
+  aspect-ratio: 4 / 3;
+  background: url("../cuarto/media/copito-sentado.webp") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.keep-paper { display: block; padding: .8rem .5rem; border: 1px solid #e3b4dc; border-radius: .7rem; background: linear-gradient(135deg, #fffafd, #f3e6fb); box-shadow: 0 .35rem .9rem #6f367345; }
+.keep-tapes { display: grid; gap: .3rem 0; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.keep-tapes span { aspect-ratio: 1; background: url("../cuarto/media/cintas.webp") 0 0 / 1100% 100% no-repeat; image-rendering: pixelated; opacity: .22; }
+.keep-tapes span:nth-child(2) { background-position-x: 10%; }
+.keep-tapes span:nth-child(3) { background-position-x: 20%; }
+.keep-tapes span:nth-child(4) { background-position-x: 30%; }
+.keep-tapes span:nth-child(5) { background-position-x: 40%; }
+.keep-tapes span:nth-child(6) { background-position-x: 50%; }
+.keep-tapes span:nth-child(7) { background-position-x: 60%; }
+.keep-tapes span:nth-child(8) { background-position-x: 70%; }
+.keep-tapes span:nth-child(9) { background-position-x: 80%; }
+.keep-tapes span:nth-child(10) { background-position-x: 90%; }
+.keep-tapes span:nth-child(11) { background-position-x: 100%; }
+.keep-tapes .is-here { opacity: 1; }
+.keep-door .keep-copy { padding: 0 1rem 0 1.3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .keep-art { transition: transform .3s ease; }
+  .keep-door:hover .keep-art { transform: rotate(0deg) translateY(-.15rem); }
+}
 /* La puerta del cuarto. Cerrada mientras faltan cintas; después, entreabierta y con la luz de dentro. */
 .room-door {
   position: relative;
@@ -84,10 +132,10 @@
 }
 .door-scene::before { position: absolute; z-index: -1; inset: -6% -14% 0; border-radius: 50%; background: radial-gradient(closest-side, #fff1bfd9, #ffd9b200); content: ""; }
 .door-cat { position: absolute; z-index: 2; bottom: -.34rem; left: 70%; width: 3.7rem; height: auto; transform: scaleX(-1); filter: drop-shadow(0 .16rem .12rem #47244259); }
-.door-copy { display: grid; justify-items: start; gap: .3rem; padding: 2.5rem 1rem 2.2rem 1.3rem; }
-.door-copy strong { color: #a1207a; font: 650 clamp(1.3rem, 6cqi, 1.75rem)/1.06 var(--display); letter-spacing: -.03em; }
-.door-copy > span:not(.button) { font: 550 var(--small-size)/1.35 var(--body); }
-.door-enter { min-height: 2.75rem; margin-top: .3rem; }
+.door-copy, .keep-copy { display: grid; justify-items: start; gap: .3rem; padding: 2.5rem 1rem 2.2rem 1.3rem; }
+:is(.door-copy, .keep-copy) strong { color: #a1207a; font: 650 clamp(1.3rem, 6cqi, 1.75rem)/1.06 var(--display); letter-spacing: -.03em; }
+:is(.door-copy, .keep-copy) > span:not(.button) { font: 550 var(--small-size)/1.35 var(--body); }
+:is(.door-enter, .keep-copy .button) { min-height: 2.75rem; margin-top: .3rem; }
 .room-door.is-locked { background-color: #e8dcec; border-color: #d3bbd8; cursor: default; }
 .room-door.is-locked .door-leaf { transform: none; filter: none; }
 .room-door.is-locked :is(.door-beam, .door-enter), .room-door.is-locked .door-scene::before { display: none; }
@@ -105,7 +153,9 @@
   .door-scene { width: 5.9rem; margin-left: .6rem; }
   .door-cat { width: 2.9rem; }
   .door-copy { padding: 2.4rem .6rem 2.1rem .9rem; }
-  .door-copy strong { font-size: 1.22rem; }
+  :is(.door-copy, .keep-copy) strong { font-size: 1.22rem; }
+  .keep-door { grid-template-columns: 7.3rem minmax(0, 1fr); }
+  .keep-door .keep-copy { padding-inline: .9rem .6rem; }
 }
 @keyframes door-glow { 50% { opacity: .55; transform: scale(.94); } }
 @keyframes door-bulb { 50% { fill: #ffd37d; } }
@@ -619,7 +669,6 @@
   margin-bottom: .7rem;
 }
 .help-heading h2 { margin: 0; }
-.keep-row { margin: .8rem 0 0; text-align: center; }
 .help-heading img { width: clamp(3.62rem, 9.5vw, 5.3rem); margin-block: -.65rem -.18rem; transform: rotate(-7deg); }
 .help-route {
   display: grid;

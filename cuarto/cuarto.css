@@ -60,7 +60,6 @@
 .lock-copy p, .room-dialog p { margin-block: .5rem .1rem; color: var(--muted); }
 .room-page .lock-copy .lock-progress { padding: .32rem .8rem; border: 1px solid #e3b4dc; border-radius: 1rem; background: #fff8fe; color: #7c2c63; font: 720 .92rem/1.3 var(--body); font-variant-numeric: tabular-nums; margin-block: .55rem .8rem; }
 .room-page .keep-link { margin-top: .5rem; padding-block: .55rem; color: var(--heading-lilac); font: 650 var(--label-size)/1.35 var(--body); }
-.room-keep { margin: var(--card-gap) 0 0; text-align: center; }
 @media (max-width: 42rem) {
   .door-view { height: clamp(16rem, 100svh - 21.8rem, 34rem); }
 }
@@ -222,7 +221,6 @@
   .room-page .room-hint { padding-inline: clamp(.55rem, 1.6vw, 1.1rem); font-size: clamp(.82rem, 1.9vw, 1rem); }
   .room-main:has(.room-cabinet) #room-content { display: contents; }
   .room-cabinet { grid-area: 1 / 1 / 3 / 2; align-self: start; }
-  .room-keep { grid-area: 3 / 1 / 4 / 3; margin: .1rem 0 .3rem; }
   /* El álbum no estira la fila: ocupa justo lo que deja el cuarto y sus cromos se ajustan a esa altura. */
   .room-album { grid-area: 2 / 2; container-type: size; }
   .room-page .room-album { display: flex; flex-direction: column; padding: .55rem .6rem; }

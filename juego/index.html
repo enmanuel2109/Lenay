@@ -16,12 +16,12 @@
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=d9d2a1b389c2">
+  <link rel="stylesheet" href="juego.css?v=0dfc73b53860">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=470e1d3670f5"></script>
+  <script type="module" src="juego.js?v=133636c96880"></script>
   <script type="module" src="../deseo/deseo.js?v=05ea54e79d6a"></script>
 </head>
 <body class="copito-page atelier-page">
@@ -142,7 +142,17 @@
             <span class="button button-pink door-enter" aria-hidden="true">Entrar</span>
           </span>
         </a>
-        <p class="keep-row"><a class="button" id="keep-progress" href="../progreso/">Guardar mi progreso</a></p>
+        <a class="keep-door" id="keep-progress" href="../progreso/">
+          <span class="keep-art" aria-hidden="true">
+            <span class="keep-cat"></span>
+            <span class="keep-paper"><span class="keep-tapes" id="keep-tapes"></span></span>
+          </span>
+          <span class="keep-copy">
+            <strong id="keep-title">Guarda tu progreso</strong>
+            <span id="keep-text">Una tarjeta para seguir en otro móvil.</span>
+            <span class="button button-pink" id="keep-action" aria-hidden="true">Guardar</span>
+          </span>
+        </a>
       </section>
       <section class="game-secrets" id="secrets" aria-labelledby="secrets-title">
         <div class="secrets-copy">

@@ -312,7 +312,9 @@ export function initRoomHints({ dialog, objects, secrets, found, iconOf, reveal 
       current = undefined;
       title.textContent = 'Ya tienes los ocho';
       copy.textContent = 'No me queda nada que esconder. Toca el reloj y volvemos a las 11:11.';
-      offerKeep(true);
+      next.textContent = 'Volver al cuarto';
+      other.hidden = true;
+      offerKeep(false);
       return;
     }
     done = false;
