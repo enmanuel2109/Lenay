@@ -18,10 +18,10 @@
   <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="cuarto.css?v=5bd14c990827">
+  <link rel="stylesheet" href="cuarto.css?v=b6a12065b2c3">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=ec3bed19e232">
-  <script type="module" src="cuarto.js?v=e370f3dcd9a7"></script>
+  <script type="module" src="cuarto.js?v=e73852baa732"></script>
 </head>
 <body class="room-page atelier-page">
   <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
@@ -34,9 +34,10 @@
 
   <div class="room-veil" id="entrada" aria-hidden="true"></div>
   <main class="wrap room-main" id="cuarto" tabindex="-1">
-    <div class="atelier-heading">
+    <div class="atelier-heading room-heading">
+      <img class="atelier-sticker" src="media/saturno-pixel.webp" alt="" width="90" height="90" decoding="async">
       <h1>El cuarto de <em>Copito</em></h1>
-      <img class="atelier-sticker" src="../assets/gifs/saturno-imagen.webp" alt="" width="192" height="192" decoding="async">
+      <button type="button" class="button room-hint" id="room-hint" aria-haspopup="dialog" hidden>Ver pista</button>
     </div>
     <section class="room-lock" id="room-lock" aria-labelledby="lock-title">
       <div class="lock-illustration" aria-hidden="true">
@@ -57,13 +58,10 @@
 
   <template id="room-template">
     <section class="room-cabinet" aria-label="Explorar los secretos de Copito">
-      <div class="room-toolbar">
-        <p class="room-progress" id="room-progress" role="status">0 de 8 secretos</p>
-        <button type="button" class="button room-hint" id="room-hint" aria-haspopup="dialog">Ver pista</button>
-      </div>
+      <div class="room-view" id="room-view">
       <div class="room-scene">
         <img class="room-art" src="../assets/cuarto-pixel.webp" srcset="../assets/cuarto-pixel-768.webp 768w, ../assets/cuarto-pixel.webp 1536w"
-             sizes="(max-width: 42rem) calc(100vw - 3rem), (max-width: 66rem) calc(100vw - 5rem), 60rem"
+             sizes="(max-width: 42rem) and (orientation: portrait) 45rem, (max-width: 66rem) calc(100vw - 5rem), 78rem"
              width="1536" height="1024" alt="El cuarto de Copito con luz dorada en la ventana y objetos que brillan por la pared y el suelo.">
         <button type="button" class="room-object room-object--ventana" data-secret="ventana" aria-label="Asomarse a la ventana" data-icon="media/ventana-icono.png" aria-haspopup="dialog">
           <span class="room-object-art"><img src="media/ventana-pixel.webp" alt="" width="116" height="116"></span>
@@ -90,6 +88,19 @@
           <span class="cat-idle"></span><span class="cat-walk"></span>
         </button>
       </div>
+      </div>
+      <div class="room-pan" id="room-pan" hidden>
+        <button type="button" class="room-pan-button" id="room-pan-left" aria-label="Mirar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+        <div class="room-pan-track" aria-hidden="true"><span id="room-pan-thumb"></span></div>
+        <button type="button" class="room-pan-button" id="room-pan-right" aria-label="Mirar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+    <section class="room-album" id="room-album" aria-labelledby="album-title">
+      <div class="room-album-head">
+        <h2 id="album-title">Álbum de secretos</h2>
+        <p class="room-progress" id="room-progress" role="status">0 de 8</p>
+      </div>
+      <ul class="room-stickers" id="room-stickers"></ul>
     </section>
     <dialog class="room-dialog hint-dialog" id="hint-dialog" aria-labelledby="hint-title" aria-describedby="hint-copy">
       <div class="room-dialog-head">

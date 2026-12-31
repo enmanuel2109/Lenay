@@ -9,14 +9,16 @@ const unlocked = hasUnlockedCopitoRoom(progress);
 
 if (unlocked) {
   try {
-    const [{ secrets }, { initRoomPlayer }] = await Promise.all([
+    const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
       import('./archivos.js?v=37b6b0d1e40e'),
       import('./reproductor.js?v=3766879bf01f'),
+      import('./paseo.js?v=fde6b7d8cc73'),
+      import('./album.js?v=361a0c15ab69'),
     ]);
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
     lock.hidden = true;
-    initRoom(secrets, initRoomPlayer());
+    initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
   } catch {
     document.getElementById('room-content').replaceChildren();
     lock.hidden = false;
@@ -42,24 +44,30 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && unlocked !== hasUnlockedCopitoRoom()) location.reload();
 });
 
-function initRoom(secrets, player) {
+function initRoom(secrets, player, view, initRoomAlbum) {
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
   const saved = ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, foundKey));
   const found = new Set(saved.flatMap(ids => Array.isArray(ids) ? ids : [])
     .filter(id => typeof id === 'string' && Object.hasOwn(secrets, id)));
   const objects = [...document.querySelectorAll('.room-object')];
-  const indicator = document.getElementById('room-progress');
   const hint = document.getElementById('hint-dialog');
   const hintButton = document.getElementById('room-hint');
   const dialog = document.getElementById('secret-dialog');
   const title = document.getElementById('secret-title');
   const icon = document.getElementById('secret-icon');
   const list = document.getElementById('secret-files');
+  const album = initRoomAlbum(objects, secrets, iconOf, openSecret);
   let opener;
+  let shown;
+  let isNew = false;
+
+  function iconOf(object) {
+    return object.dataset.icon ?? object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
+  }
 
   function renderDiscovery() {
-    indicator.textContent = `${found.size} de ${objects.length} secretos`;
+    album.render(found);
     for (const object of objects) object.classList.toggle('is-found', found.has(object.dataset.secret));
   }
 
@@ -89,14 +97,16 @@ function initRoom(secrets, player) {
     })));
   }
 
-  function openSecret(object) {
+  function openSecret(object, from = object) {
     const id = object.dataset.secret;
     const secret = secrets[id];
     title.textContent = secret.title;
-    icon.src = object.dataset.icon ?? object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
+    icon.src = iconOf(object);
     dialog.classList.toggle('is-tall', secret.files.every(file => file.ratio < 1));
     dialog.dataset.secret = id;
-    opener = object;
+    opener = from;
+    shown = object;
+    isNew = !found.has(id);
     renderFiles(secret.files);
     dialog.showModal();
     openFile(secret.files[0]);
@@ -110,7 +120,10 @@ function initRoom(secrets, player) {
   dialog.addEventListener('close', () => {
     player.close();
     opener?.focus({ preventScroll: true });
+    if (isNew) album.stick(shown);
+    else if (opener !== shown) view.show(shown);
   });
+  hintButton.hidden = false;
   hintButton.addEventListener('click', () => hint.showModal());
   hint.addEventListener('close', () => {
     writeStored('sessionStorage', hintKey, 'seen');

@@ -2,7 +2,9 @@
 
 Completa los once niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
 
-Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfombra, se detiene entre cada vuelta y espera quieto cuando el cursor está encima. También guarda un secreto: se abre al tocarlo. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
+Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfombra, se detiene entre cada vuelta y espera quieto cuando el cursor está encima. También guarda un secreto: se abre al tocarlo. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. Los secretos descubiertos se guardan en el navegador.
+
+El «Álbum de secretos» reserva un hueco con la silueta de cada secreto. Al encontrarlo, su cromo viaja desde el objeto hasta el hueco y desde ahí vuelve a abrir la ficha. En el móvil vertical el cuarto llena la altura y se recorre hacia los lados con el dedo, con las flechas o con el foco. Al entrar, la vista pasa de la ventana a Copito. En ordenador y en móvil tumbado, el cuarto y el álbum se ven a la vez.
 
 | Secreto | Archivos originales | Referencia visual |
 | --- | --- | --- |
@@ -24,6 +26,7 @@ El cuarto es una recompensa del juego y su bloqueo vive en el navegador. GitHub 
 ## Mantenimiento
 
 - `cuarto/archivos.js` asocia cada objeto a su título y su lista de archivos, que pueden ser vídeos o fotos. Con más de un archivo, la ficha muestra miniaturas para elegir. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC con 960 px de lado mayor, y las fotos en WebP. Los controles flotan sobre la imagen, se esconden solos mientras corre el vídeo y vuelven al tocar o mover el ratón. Dos toques a un lado saltan 5 segundos. Con teclado valen espacio, flechas, M y F. Los huecos laterales se rellenan con la miniatura desenfocada y el archivo se libera al cerrar.
+- `cuarto/paseo.js` mueve la escena en el móvil y `cuarto/album.js` monta los cromos a partir de los objetos del cuarto y sus iconos.
 - [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
 - `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona bajo una luz dorada. `scripts/objetos_cuarto.py` tiñe la ventana y pinta todos los secretos con las reglas del cuarto: celdas de 3 px, contorno oscuro, luz cálida desde la ventana y sombra morada hacia la derecha. Las sombras de la guitarra, el vinilo y el Jeep, el cuaderno y la taza van pintados en la escena, así que para mover uno de esos objetos hay que cambiar sus coordenadas en el script y copiar en `cuarto/cuarto.css` la posición que imprime. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
 

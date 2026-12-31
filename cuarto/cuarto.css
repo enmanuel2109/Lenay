@@ -1,11 +1,26 @@
 .room-page [hidden] { display: none !important; }
-.room-main { padding-block: clamp(1.7rem, 3.8vw, 3.4rem) 2.5rem; }
-.room-main h1 {
-  margin-bottom: clamp(1.1rem, 2.4vw, 1.75rem);
-  font: 600 clamp(2.4rem, 6.1vw, 4.65rem)/.98 var(--display);
-  letter-spacing: -.055em;
+/* Todo el cielo detrás de la página, también cuando el contenido es corto. */
+.room-page.atelier-page::before {
+  position: fixed;
+  height: 100lvh;
+  background:
+    linear-gradient(180deg, #fbe3f473, #fdf0fa8c 45%, #fbe6f659),
+    url("../assets/once-once/cielo-dream-pop.webp") center / cover no-repeat;
 }
-.room-main h1 em { color: #854565; font-style: normal; }
+.room-page.atelier-page { --page-width: min(100% - 2 * var(--page-gutter), 64rem); }
+.room-page.atelier-page .room-main { padding-block-end: 1.6rem; }
+.room-page .room-heading {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: .45rem clamp(.6rem, 1.8vw, 1.1rem);
+}
+.room-page .room-heading::after { right: auto; left: 1.6rem; width: 2.1rem; }
+.room-page .room-heading::before { right: 34%; bottom: auto; top: 6%; width: 1.9rem; }
+.room-page .room-heading h1 { font-size: clamp(1.32rem, 5.7vw, 2.35rem); text-wrap: balance; overflow-wrap: normal; }
+@media (max-width: 22.5rem) { .room-page .atelier-sticker, .room-page .room-heading::after { display: none; } .room-page .room-heading { grid-template-columns: minmax(0, 1fr) auto; } }
+.room-page .atelier-sticker { width: clamp(2.5rem, 6vw, 3.6rem); image-rendering: pixelated; transform: rotate(-4deg); }
+.room-page .room-hint { min-height: 2.75rem; padding-inline: clamp(.75rem, 2.6vw, 1.2rem); }
+
 .room-lock, .room-cabinet {
   border: 1px solid #d5afb9;
   border-radius: 1rem;
@@ -93,25 +108,139 @@
 }
 .lock-copy .lock-progress { font-weight: 650; }
 
-.room-cabinet { padding: clamp(.45rem, 1.4vw, .9rem); }
-.room-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .2rem .15rem .65rem;
+#room-content { display: grid; gap: var(--card-gap); }
+.room-page.atelier-page .room-cabinet { position: relative; min-width: 0; padding: clamp(.35rem, .9vw, .6rem); }
+.room-view {
+  overflow: auto hidden;
+  border-radius: calc(var(--border-radius) - .35rem);
+  background: #a3595d;
+  box-shadow: 0 0 0 1px #8a5563;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-.room-progress { font-weight: 740; color: #713e5b; }
+.room-view::-webkit-scrollbar { display: none; }
 .room-scene {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 3 / 2;
-  border: 1px solid #9a6e74;
-  border-radius: .65rem;
-  background: #bea088;
   animation: room-reveal .4s ease-out both;
 }
+.room-pan { display: flex; align-items: center; gap: .3rem; padding: .25rem .1rem 0; }
+.room-pan-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  color: #8a2f68;
+  cursor: pointer;
+}
+.room-pan-button:hover { background: #f8d5ec; }
+.room-pan-button:disabled { opacity: .28; cursor: default; }
+.room-pan-button svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.room-pan-track { position: relative; flex: 1; height: .45rem; border-radius: 1rem; background: #ecd0e8; box-shadow: inset 0 1px 2px #8a2f6833; }
+.room-pan-track span { position: absolute; inset-block: 0; border-radius: 1rem; background: linear-gradient(90deg, #f08abb, #c99af0); }
+
+.room-album {
+  min-width: 0;
+  padding: clamp(.7rem, 2vw, 1rem);
+  border: 1px solid var(--atelier-border);
+  border-radius: var(--border-radius);
+  background: linear-gradient(139deg, #fff5fcf2, #f9e9fcf0 62%, #efebfff0);
+  box-shadow: var(--atelier-polish);
+}
+.room-album-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .65rem; }
+.room-page .room-album h2 { color: var(--heading-berry); font: 680 clamp(1.15rem, 4.6vw, 1.4rem)/1.1 var(--display); letter-spacing: -.03em; }
+.room-progress {
+  flex: none;
+  padding: .28rem .7rem;
+  border: 1px solid #e3b4dc;
+  border-radius: 1rem;
+  background: #fff8fe;
+  color: #7c2c63;
+  font: 740 .86rem/1.25 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.is-complete .room-progress { border-color: #f0c48c; background: linear-gradient(105deg, #fff0cf, #ffd9ea 55%, #e3d9ff); }
+.room-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.4rem, 1.9vw, .65rem); margin: 0; padding: 0; list-style: none; }
+.room-sticker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px dashed #d3b2dc;
+  border-radius: .95rem;
+  background: #f1e2f673;
+  cursor: default;
+}
+.room-sticker img { width: 74%; height: 74%; object-fit: contain; image-rendering: pixelated; }
+.room-sticker:not(.is-found) img { filter: brightness(0) saturate(0); opacity: .13; }
+.room-sticker:not(.is-found)::after { position: absolute; color: #9a62ad; font: 700 1.5rem/1 var(--display); content: "?"; }
+.room-sticker.is-found {
+  border: .22rem solid #fffdff;
+  background:
+    radial-gradient(circle at 50% 42%, #fffc, #fff0 62%),
+    linear-gradient(125deg, #ffd3e8, #ffe9c6 28%, #d8f3ea 50%, #d6dcff 72%, #f5cdf3);
+  box-shadow: 0 .22rem .6rem #8a4f8a47, 0 0 0 1px #e2bfe2;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.room-sticker.is-found img { filter: drop-shadow(0 .14rem .1rem #5b2a4d47); }
+.room-stickers li:nth-child(4n + 1) .is-found { transform: rotate(-1.6deg); }
+.room-stickers li:nth-child(4n + 2) .is-found { transform: rotate(1.2deg); }
+.room-stickers li:nth-child(4n + 3) .is-found { transform: rotate(-.7deg); }
+.room-stickers li:nth-child(4n) .is-found { transform: rotate(1.8deg); }
+/* El reflejo de los cromos holográficos. */
+.room-sticker.is-found::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, #ffffffb8 48%, #ffd7f5a6 52%, transparent 62%) 130% 0 / 300% 100% no-repeat;
+  content: "";
+  animation: sticker-foil 7s ease-in-out infinite;
+}
+.room-stickers li:nth-child(even) .is-found::after { animation-delay: -2.6s; }
+.room-stickers li:nth-child(3n) .is-found::after { animation-delay: -4.7s; }
+.room-stickers .room-sticker.is-found:is(:hover, :focus-visible) { box-shadow: 0 .45rem 1rem #8a4f8a5e, 0 0 0 2px #d76fae; transform: translateY(-3px) scale(1.04); }
+.room-stickers .room-sticker.is-found:active { transform: scale(.96); }
+.room-sticker.is-coming img { visibility: hidden; }
+.room-stickers .room-sticker.is-new { animation: sticker-stick .62s cubic-bezier(.3, 1.6, .5, 1); }
+.room-flyer { position: fixed; z-index: 5; top: 0; left: 0; height: auto; max-width: none; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 .5rem .6rem #5b2a4d59); }
+
+/* Móvil en vertical: el cuarto manda en altura y se recorre hacia los lados. */
+@media (max-width: 42rem) and (orientation: portrait) {
+  .room-scene { height: clamp(20rem, 100svh - 18.6rem, 38rem); }
+  .has-left .room-view { mask-image: linear-gradient(90deg, #0009, #000 1.4rem); }
+  .has-right .room-view { mask-image: linear-gradient(270deg, #0009, #000 1.4rem); }
+  .has-left.has-right .room-view { mask-image: linear-gradient(90deg, #0009, #000 1.4rem calc(100% - 1.4rem), #0009); }
+}
+@media (min-width: 42.01rem) and (orientation: portrait) {
+  .room-stickers { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+/* Pantallas anchas: cuarto y álbum a la vez, sin tener que bajar. */
+@media (min-width: 62rem) and (min-height: 34.01rem) and (orientation: landscape) {
+  .room-page.atelier-page { --sticker: clamp(5.6rem, (100svh - 20.5rem) / 4, 10.5rem); --album: calc(2 * var(--sticker) + 3rem); --page-width: clamp(56rem, (100svh - 12.4rem) * 1.5 + var(--album) + 1rem, min(100% - 2 * var(--page-gutter), 108rem)); }
+  #room-content { grid-template-columns: minmax(0, 1fr) var(--album); align-items: stretch; }
+  .room-album { display: flex; flex-direction: column; }
+  .room-stickers { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; justify-items: center; }
+  .room-stickers li { width: var(--sticker); max-width: 100%; }
+}
+/* Móvil tumbado: el cuarto llena la altura y el álbum queda a su lado. */
+@media (orientation: landscape) and (max-height: 34rem) {
+  #room-content { grid-template-columns: calc((100svh - 2.2rem) * 1.5) minmax(0, 1fr); }
+  .room-page .room-album { display: flex; flex-direction: column; padding: .55rem .6rem; }
+  .room-page .room-album h2 { font-size: 1rem; }
+  .room-album-head { margin-bottom: .4rem; }
+  .room-stickers { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; justify-items: center; gap: .3rem; }
+  .room-stickers li { width: min(100%, (100svh - 7.2rem) / 4); }
+}
+
 .room-art { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .room-object.room-cat {
   position: absolute;
@@ -527,6 +656,8 @@
 }
 .secret-dialog.is-expanded :is(.secret-details, .secret-files) { display: none; }
 
+@keyframes sticker-foil { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -40% 0; } }
+@keyframes sticker-stick { 0% { transform: scale(1.32) rotate(-9deg); } 55% { transform: scale(.94) rotate(2deg); } 100% { transform: none; } }
 @keyframes player-spark { 0%, 100% { transform: scale(.55) rotate(0); } 50% { transform: scale(1.05) rotate(90deg); } }
 @keyframes room-sweep { 0%, 22% { background-position: 100% 0; } 57%, 100% { background-position: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -545,10 +676,9 @@
 @media (max-width: 37rem) {
   .room-lock { grid-template-columns: minmax(0, 1fr); }
   .lock-illustration { min-height: 10.5rem; }
-  .room-progress { font-size: var(--label-size); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .room-scene, .room-object-art::after, .room-cat, .room-cat span, .cat-idle::after, .room-dialog[open], .is-loading .player-loader { animation: none; }
+  .room-scene, .room-object-art::after, .room-cat, .room-cat span, .cat-idle::after, .room-dialog[open], .is-loading .player-loader, .room-stickers .room-sticker::after { animation: none; }
   .player-controls, .player-tool, .secret-file { transition: none; }
   .room-object-art::after, .cat-idle::after { background-position: 48% 0; opacity: .22; }
 }
