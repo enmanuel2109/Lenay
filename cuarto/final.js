@@ -15,7 +15,9 @@ const CAT_WIDTH = WIDTH * CAT.width / 100;
 const CAT_LEFT = WIDTH * CAT.left / 100;
 const CAT_GROUND = HEIGHT * .815 + CAT_WIDTH * 38 / 56;
 const SEAT = [CAT_LEFT + CAT_WIDTH * .57, CAT_GROUND];
-const STROLL = '-8.1s';
+// Su paseo (cat-stroll en cuarto.css): dura 18 s, va del 31 % al 62 % entre el 12 % y el 40 % del tiempo
+// y descansa a la derecha hasta el 62 %. Con esto se retoma justo donde se quedó.
+const STROLL = { time: 18, from: 31, leaves: .12, arrives: .4, seated: .45 };
 
 // La estrella de la portada en el vinilo: brilla con la del cielo.
 const COVER = [818, 752];
@@ -103,6 +105,9 @@ export async function initRoomFinale(view, ambient) {
     const { signal } = controller;
     let frame;
     const from = parseFloat(getComputedStyle(cat).left) / scene.clientWidth * 100;
+    const stroll = cat.getAnimations().find(({ animationName }) => animationName === 'cat-stroll');
+    let resume = stroll?.effect.getComputedTiming().progress ?? 0;
+    cat.style.setProperty('transform', getComputedStyle(cat).transform);
     cat.style.setProperty('left', `${from}%`);
     scene.classList.add('is-finale');
     cabinet.classList.add('is-finale');
@@ -186,6 +191,7 @@ export async function initRoomFinale(view, ambient) {
     }
 
     function seatCat() {
+      resume = STROLL.seated;
       cat.classList.add('is-away');
       sitter.classList.add('is-here');
     }
@@ -194,7 +200,11 @@ export async function initRoomFinale(view, ambient) {
       const to = CAT.left;
       cat.classList.add('is-walking');
       cat.style.setProperty('transform', to < from ? 'scaleX(-1)' : 'none');
-      await run(Math.max(300, Math.abs(to - from) * 62), t => cat.style.setProperty('left', `${from + (to - from) * t}%`));
+      await run(Math.max(300, Math.abs(to - from) * 62), t => {
+        const left = from + (to - from) * t;
+        cat.style.setProperty('left', `${left}%`);
+        resume = STROLL.leaves + (left - STROLL.from) / (to - STROLL.from) * (STROLL.arrives - STROLL.leaves);
+      });
       cat.classList.remove('is-walking');
       cat.style.setProperty('transform', 'none');
       await wait(420);
@@ -294,7 +304,8 @@ export async function initRoomFinale(view, ambient) {
       cancelAnimationFrame(frame);
       cat.classList.remove('is-away', 'is-walking');
       for (const property of ['left', 'transform']) cat.style.removeProperty(property);
-      for (const part of [cat, ...cat.children]) part.style.setProperty('animation-delay', STROLL);
+      // Cuerpo, giro y patas arrancan a la vez y desde el mismo punto: si no, anda sin moverse o se desliza quieto.
+      for (const part of [cat, ...cat.children]) part.style.setProperty('animation-delay', `${(-resume * STROLL.time).toFixed(2)}s`);
       dial.classList.remove('is-lit');
       scene.classList.remove('is-finale', 'is-flash');
       cabinet.classList.remove('is-finale');
