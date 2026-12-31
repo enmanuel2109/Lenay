@@ -16,6 +16,7 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | Viento de levante | Estrena las rachas: a favor llevan más lejos y en contra hay que esperar la calma. Las mangas avisan |
 | Luces de neón | Al anochecer, los rótulos se encienden y se apagan por turnos, a compás de la música. Los de Barcelona llevan la flor de sus baldosas y los de Miami, dos flamencos entre palmeras |
 | El tiempo no espera | Los despertadores prestan la otra ciudad unos segundos. Hay que saltar justo antes del cero para caer en la que vuelve |
+| 11:11 | El último: un tramo corto de cada novedad y un reloj entre uno y otro. Al terminarlo se enciende un 11:11 en el cielo |
 
 Las cinco primeras cintas (`roomTapeIds`) abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
 
@@ -76,6 +77,7 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | Viento de levante | En Miami, saltando hacia atrás desde el segundo reloj con la racha |
 | Luces de neón | En Barcelona, saltando en el sitio sobre el rótulo más alto y cayendo antes de que se apague |
 | El tiempo no espera | En Miami, saltando en el sitio en la segunda plataforma del cuarto reloj justo antes de que acabe la cuenta |
+| 11:11 | En Barcelona, saltando hacia atrás desde la plataforma de la cinta sobre el hueco del viento |
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
 

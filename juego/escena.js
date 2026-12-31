@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=f1f0883640d7';
+import { chapters, cities, trailFrom } from './niveles.js?v=e4cbb411565c';
 import { pieces, pieceScale, sheetVersion } from './piezas.js?v=557286cb340a';
 
 const Phaser = window.Phaser;
@@ -736,7 +736,8 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   // La cinta sube sobre Copito, que salta de alegría delante de la puerta abierta.
-  celebrate() {
+  // La última cinta enciende además un 11:11 en el cielo.
+  celebrate(finale = false) {
     if (this.reducedMotion) return Promise.resolve();
     const { x, y } = this.door;
     const foot = this.cat.y + catHeight / 2;
@@ -756,12 +757,13 @@ export class CopitoScene extends Phaser.Scene {
       onUpdate: () => this.paws.setVisible(this.portrait.y > foot - 4),
       onComplete: () => this.portrait.setFrame(0),
     });
+    if (finale) this.lightSky(x);
     for (let i = 0; i < 48; i++) {
       const wait = i < 24 ? i * 14 : 640 + (i - 24) * 16;
       this.fly(confetti[i % confetti.length], x + Phaser.Math.Between(-18, 18), y - 66, { rise: 122, spread: 180, time: 1300, scale: i % 7 > 3 ? 1.35 : 1.1, wait });
     }
     return new Promise(resolve => {
-      const end = this.time.delayedCall(2100, () => this.celebration?.());
+      const end = this.time.delayedCall(finale ? 4200 : 2100, () => this.celebration?.());
       this.celebration = () => {
         this.celebration = null;
         end.remove();
@@ -769,6 +771,26 @@ export class CopitoScene extends Phaser.Scene {
         resolve();
       };
     });
+  }
+
+  lightSky(x) {
+    const right = this.level.width - this.view.width / 2;
+    const middle = Math.min(right, Math.max(this.view.width / 2, x));
+    const signs = [[16, '#ff7cc0', .16], [9, '#ff7cc0', .4], [3, '#ff9fd2', 1]].map(([thick, color, alpha]) => {
+      const sign = this.add.text(middle, 168, '11:11', { fontFamily: 'Georgia, serif', fontStyle: 'bold', color: '#fff4fb', stroke: color, padding: { x: 24, y: 12 } }).setOrigin(.5).setDepth(5.5);
+      this.sharpen(sign, 92);
+      return sign.setStroke(color, thick * this.detail).setAlpha(0).setData('glow', alpha);
+    });
+    for (const sign of signs) {
+      const glow = sign.getData('glow');
+      this.tweens.chain({ targets: sign, tweens: [
+        { alpha: glow, duration: 90, delay: 500 }, { alpha: glow * .3, duration: 160 }, { alpha: glow, duration: 260, ease: 'Sine.Out' },
+      ] });
+    }
+    for (let burst = 0; burst < 7; burst++) {
+      const at = middle + (burst % 2 ? 1 : -1) * (70 + burst * 28);
+      for (let i = 0; i < 9; i++) this.fly(i % 3 ? 'chispa' : i % 2 ? 'corazon' : 'escondida', at, 120 + (burst * 47) % 110, { rise: 52, spread: 90, time: 1100, scale: i % 3 ? 1.3 : i % 2 ? 1.2 : .5, wait: 900 + burst * 330 });
+    }
   }
 
   setRunning(running) {

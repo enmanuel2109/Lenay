@@ -1,9 +1,9 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=f1f0883640d7';
+import { chapters, cities, trailFrom } from './niveles.js?v=e4cbb411565c';
 import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=057ac97aab2a';
+} from '../recursos/cintas-copito.js?v=b01af1830a1e';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -412,14 +412,15 @@ function finish(score, elapsed) {
   message(record ? '¡Nueva marca!' : '¡Cinta recuperada!');
   handlers.clockPosition(null);
   const last = index === chapters.length - 1;
-  scene.celebrate().then(() => {
+  scene.celebrate(last).then(() => {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
     showOverlay(
-      record ? '¡Nueva marca!' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      record ? '¡Nueva marca!' : opensRoom ? 'Volviste a las 11:11' : last ? 'Las once cintas' : 'Cinta recuperada',
       repeated ? compareMark(record, score, elapsed, stars, mark)
         : opensRoom ? 'Con cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.'
-          : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}».${last ? ' Copito ya busca la siguiente.' : ''}`
+          : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
+          : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las cinco primeras se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
       { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), mark: {
@@ -753,7 +754,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=7607f6ee1fdb');
+    const { CopitoScene, height } = await import('./escena.js?v=fba5ab8575f3');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

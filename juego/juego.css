@@ -493,10 +493,14 @@
   .constellation li:nth-child(even).is-found .mark-star { animation-delay: -1.6s; }
 }
 @keyframes secret-glow { 50% { transform: scale(1.14) rotate(8deg); } }
+/* La lista ocupa la columna izquierda; la guía y la constelación se reparten la derecha. */
 @media (min-width: 681px) {
-  .game-secrets { order: 1; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(1rem, 4vw, 3.5rem); align-items: center; }
-  .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); white-space: nowrap; }
-  .game-secrets p { max-width: 21rem; }
+  .game-below { grid-template-rows: auto 1fr; }
+  .game-levels { grid-row: 1 / span 2; }
+  .game-help { grid-area: 1 / 2; }
+  .game-secrets { grid-area: 2 / 2; grid-template-rows: auto 1fr; }
+  .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
+  .constellation.is-double { height: auto; min-height: 9.6rem; max-height: 17rem; }
 }
 .chapter-list { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .chapter-list button {
@@ -521,11 +525,6 @@
 .chapter-mark .mark-stars { --star-size: 1.02rem; }
 .chapter-list button:disabled { color: #6b5378; cursor: default; background: #f3e8f8; }
 .chapter-list button[aria-current="true"] { border-color: #dc98c6; background: linear-gradient(120deg, #ffe9f7, #fbd5ee); }
-@media (min-width: 681px) {
-  .game-help { display: flex; flex-direction: column; }
-  .game-help .help-controls { flex: 1; }
-  .game-help .help-controls > div { display: grid; align-content: center; }
-}
 .game-help {
   position: relative;
   min-width: 0;
