@@ -169,6 +169,8 @@
   min-width: 0;
   gap: inherit;
 }
+.game-hud-group > span { transition: opacity .25s; }
+.game-hud-group > span.is-aside { opacity: .16; }
 .game-hud-group > span {
   display: inline-flex;
   align-items: center;

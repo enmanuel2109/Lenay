@@ -562,6 +562,7 @@ function error(text) {
   renderChapters();
 }
 
+let spotted = false;
 const handlers = {
   held(direction) {
     for (const action of pressed.values()) if (action === direction) return true;
@@ -602,6 +603,20 @@ const handlers = {
   sound: audio.play,
   clock: showTime,
   secrets: readCopitoSecrets,
+  // Sitio de la estrella escondida mientras brilla, en proporción del juego. El letrero que la tapa se aclara.
+  secretSpot(spot) {
+    if (!spot && !spotted) return;
+    spotted = Boolean(spot);
+    const pills = [...document.querySelectorAll('.game-hud-group > span')];
+    if (!spot) return pills.forEach(pill => pill.classList.remove('is-aside'));
+    const { left, top, width, height } = screen.getBoundingClientRect();
+    const [x, y, reach] = [left + spot[0] * width, top + spot[1] * height, height * .055];
+    const boxes = pills.map(pill => pill.getBoundingClientRect());
+    pills.forEach((pill, i) => {
+      const box = boxes[i];
+      pill.classList.toggle('is-aside', x > box.left - reach && x < box.right + reach && y > box.top - reach && y < box.bottom + reach);
+    });
+  },
   secret(id) {
     saveCopitoSecret(id);
     const found = readCopitoSecrets();
@@ -616,6 +631,7 @@ const handlers = {
   ready(current) {
     const initial = !scene;
     scene = current;
+    handlers.secretSpot(null);
     resizeGame();
     state = 'ready';
     byId('chapter-title').textContent = chapters[index].name;
@@ -628,6 +644,7 @@ const handlers = {
     timer.hidden = !mark || Number.isNaN(current.elapsed);
     showTime(current.elapsed);
     handlers.clockPosition(null);
+    handlers.secretSpot(null);
     updateControls();
     renderChapters();
     if (autoPlay) {
@@ -801,7 +818,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=fba5ab8575f3');
+    const { CopitoScene, height } = await import('./escena.js?v=a3a9800866d1');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

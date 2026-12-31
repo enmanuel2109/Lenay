@@ -61,7 +61,7 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 
 ## Estrellas escondidas
 
-Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada pocos segundos y se encienden cuando Copito está a menos de 190 unidades, solo en su ciudad. Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel.
+Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada par de segundos. Dentro de su ciudad empiezan a brillar cuando Copito está a 480 unidades y dan toda la luz a 230 (`secretRange` en `juego/escena.js`), con un halo y rayos que las separan del fondo. Si un letrero del marcador las tapa, se aclara mientras brillan (`secretSpot`). Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel.
 
 El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. `placeSecrets()` reparte las estrellas y el hilo en una fila, o en dos si no caben, así que se adapta a los niveles que haya.
 

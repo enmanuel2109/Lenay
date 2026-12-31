@@ -25,6 +25,7 @@ const neonPalm = [
   'M9.4 25.4C8.6 19 9.2 14 11 9.4', 'M11 9.4C8.6 6 4.2 6.4 2 10.2', 'M11 9.4C9.6 5 6.4 2.6 3.4 3.6',
   'M11 9.4C13.4 6 17.8 6.4 20 10.2', 'M11 9.4C12.4 5 15.6 2.6 18.6 3.6',
 ];
+const secretRange = { far: 480, full: 230 }; // Distancias a las que asoma y brilla del todo la estrella escondida.
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
@@ -610,30 +611,76 @@ export class CopitoScene extends Phaser.Scene {
 
   // De lejos solo es un destello de vez en cuando. Se enciende cuando Copito está cerca, en su ciudad.
   buildSecret(x, y, city) {
-    const glint = this.piece(x, y, 'chispa', 1.15).setDepth(4).setAlpha(this.reducedMotion ? .45 : 0);
+    const glint = this.piece(x, y, 'chispa', 1.9).setDepth(4).setAlpha(this.reducedMotion ? .7 : 0);
     if (!this.reducedMotion) {
-      this.tweens.add({ targets: glint, alpha: 1, angle: 90, duration: 460, yoyo: true, hold: 320, repeat: -1, repeatDelay: 2100, delay: 700 });
+      this.tweens.add({ targets: glint, alpha: 1, angle: 90, duration: 420, yoyo: true, hold: 380, repeat: -1, repeatDelay: 1300, delay: 500 });
     }
-    return { x, y, city, glint, lit: false, ...this.float(this.piece(x, y, 'escondida', .95).setDepth(5).setAlpha(0), y, 0) };
+    const [halo, rays] = this.secretLight().map((key, i) => this.add.image(x, y, key).setScale(1 / pieceScale).setDepth(4.2 + i / 10).setAlpha(0));
+    return { x, y, city, glint, halo, rays, glow: 0, near: false, ...this.float(this.piece(x, y, 'escondida', 1.1).setDepth(5).setAlpha(0), y, 0) };
   }
 
-  watchSecret() {
+  // Halo claro con borde rosa y ocho rayos: separan la estrella escondida de cualquier cielo.
+  secretLight() {
+    const size = 170 * pieceScale;
+    const middle = size / 2;
+    const paint = (key, draw) => {
+      if (!this.textures.exists(key)) {
+        const canvas = this.textures.createCanvas(key, size, size);
+        draw(canvas.context);
+        canvas.refresh();
+      }
+      return key;
+    };
+    return [
+      paint('luz-halo', context => {
+        const light = context.createRadialGradient(middle, middle, 0, middle, middle, middle * .8);
+        for (const [at, color] of [[0, '#ffffff'], [.26, '#fffbe4ee'], [.48, '#ffe3f4a8'], [.72, '#ff8fd052'], [1, '#ff8fd000']]) light.addColorStop(at, color);
+        context.fillStyle = light;
+        context.fillRect(0, 0, size, size);
+      }),
+      paint('luz-rayos', context => {
+        context.translate(middle, middle);
+        for (let i = 0; i < 8; i++) {
+          const long = middle * (i % 2 ? .66 : .98);
+          const ray = context.createLinearGradient(0, 0, long, 0);
+          for (const [at, color] of [[.16, '#ffffff00'], [.34, '#ffffffea'], [1, '#fff3b800']]) ray.addColorStop(at, color);
+          context.fillStyle = ray;
+          context.beginPath();
+          context.moveTo(0, -middle * .055);
+          context.lineTo(long, 0);
+          context.lineTo(0, middle * .055);
+          context.fill();
+          context.rotate(Math.PI / 4);
+        }
+      }),
+    ];
+  }
+
+  watchSecret(delta) {
     const { secret, cat } = this;
     if (!secret) return;
     const here = !secret.city || secret.city === this.city;
-    secret.glint.setVisible(here && !secret.lit);
-    const lit = here && Math.hypot(cat.x - secret.x, cat.y - secret.y) < 190;
-    if (lit !== secret.lit) {
-      secret.lit = lit;
-      this.tweens.killTweensOf(secret.shine ?? {});
-      secret.shine = { value: secret.art.alpha };
-      this.tweens.add({
-        targets: secret.shine, value: lit ? 1 : 0, duration: this.reducedMotion ? 1 : 260,
-        onUpdate: () => secret.art.active && secret.art.setAlpha(secret.shine.value),
-      });
-      if (lit) this.burst(secret.x, secret.y, ['chispa'], 3, { rise: 22, spread: 34, time: 520 });
-    }
-    if (!lit || Math.abs(cat.x - secret.x) > 39 || Math.abs(cat.y - secret.y) > 36) return;
+    // Empieza a verse a media pantalla y gana luz con cada paso.
+    const distance = Math.hypot(cat.x - secret.x, cat.y - secret.y);
+    const target = here ? Phaser.Math.Clamp((secretRange.far - distance) / (secretRange.far - secretRange.full), 0, 1) : 0;
+    secret.glow += (target - secret.glow) * (this.reducedMotion ? 1 : Math.min(1, delta / 140));
+    const { glow } = secret;
+    const beat = this.reducedMotion ? 0 : Math.sin(this.time.now / 260);
+    secret.art.setAlpha(Math.min(1, glow * 1.7));
+    secret.glint.setVisible(here && glow < .5);
+    secret.halo.setPosition(secret.x, secret.art.y).setAlpha(Math.min(1, glow * 1.3)).setScale((.62 + .38 * glow + .05 * beat) / pieceScale);
+    secret.rays.setPosition(secret.x, secret.art.y).setAlpha(glow * (.85 + .15 * beat)).setScale((.7 + .3 * glow) / pieceScale);
+    if (!this.reducedMotion) secret.rays.angle += delta * .018;
+    const near = target > .6;
+    if (near && !secret.near) this.burst(secret.x, secret.y, ['chispa'], 5, { rise: 26, spread: 44, time: 620 });
+    secret.near = near;
+    // Los letreros que la taparían se apartan mientras brilla.
+    const corner = this.corner();
+    this.handlers.secretSpot(glow > .12 ? [(secret.x - corner.x) / this.view.width, (secret.y - corner.y) / this.view.height] : null);
+    if (!here || Math.abs(cat.x - secret.x) > 39 || Math.abs(cat.y - secret.y) > 36) return;
+    this.handlers.secretSpot(null);
+    secret.halo.destroy();
+    secret.rays.destroy();
     secret.glint.destroy();
     this.collect(secret, ['corazon', 'chispa', 'confeti-rosa', 'confeti-lila'], 18);
     this.secret = null;
@@ -1029,7 +1076,7 @@ export class CopitoScene extends Phaser.Scene {
       this.frames = 0;
     }
     this.runLoan(delta);
-    this.watchSecret();
+    this.watchSecret(delta);
     // Con cinco escondidas o más, Copito deja un rastro de estrellas.
     if (this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
       this.trail = time + 55;
