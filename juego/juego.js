@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=e4cbb411565c';
+import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
 import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets, roomTapeIds,
@@ -820,7 +820,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=89dfb170bc08');
+    const { CopitoScene, height } = await import('./escena.js?v=7220064953d3');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

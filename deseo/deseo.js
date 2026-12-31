@@ -1,5 +1,5 @@
 import { readStored, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
-import { isWishTime, nextWish, now, rehearsal, wishId } from './hora.js?v=b7ee97088c1f';
+import { endRehearsal, isWishTime, nextWish, now, rehearsal, wishId } from './hora.js?v=78da46f31f26';
 
 const pill = document.getElementById('wish-countdown');
 const label = pill.querySelector('span:last-child');
@@ -21,7 +21,7 @@ export function wishFirst() {
 function openWish() {
   if (!HTMLDialogElement.prototype.showModal) return Promise.resolve();
   if (!rehearsal) writeStored('sessionStorage', seenKey, wishId());
-  playing ??= import('./escena.js?v=8e182b211cbd')
+  playing ??= import('./escena.js?v=eb1f373c5d63')
     .then(({ playScene }) => playScene())
     .catch(() => {})
     .finally(() => { playing = undefined; });
@@ -37,6 +37,7 @@ function remaining(milliseconds) {
 }
 
 function tick() {
+  if (rehearsal && !playing && !isWishTime()) endRehearsal();
   const date = now();
   const wishing = isWishTime(date);
   clock.textContent = `${date.getHours() % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')}`;

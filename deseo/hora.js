@@ -5,8 +5,8 @@ export const totalStars = 11;
 const key = 'lenay.deseos';
 
 // Con ?hora=1111 la página cree que acaban de dar las 11:11. Sirve para probar
-// la escena a cualquier hora y no guarda estrellas.
-export const rehearsal = new URLSearchParams(location.search).get('hora') === '1111';
+// la escena a cualquier hora y no guarda estrellas. Pasado ese minuto vuelve la hora real.
+export let rehearsal = new URLSearchParams(location.search).get('hora') === '1111';
 
 function wishAt(date, hour) {
   const time = new Date(date);
@@ -21,6 +21,15 @@ if (rehearsal) {
 }
 
 export const now = () => new Date(Date.now() + offset);
+
+// Quita también ?hora de la dirección: así, al recargarla o compartirla, el contador es el de verdad.
+export function endRehearsal() {
+  rehearsal = false;
+  offset = 0;
+  const url = new URL(location.href);
+  url.searchParams.delete('hora');
+  history.replaceState(history.state, '', url);
+}
 
 // Hay dos 11:11 al día, por la mañana y por la noche, en la hora de cada persona.
 export function isWishTime(date = now()) {

@@ -1,7 +1,7 @@
 import { loadImage } from '../recursos/imagen-local.js?v=74b003394cca';
 import { writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 import { createSky } from './cielo.js?v=e30725c3a0b7';
-import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=b7ee97088c1f';
+import { addStar, now, readStars, totalStars, wishEnds, wishId } from './hora.js?v=78da46f31f26';
 
 const dialog = document.getElementById('wish-scene');
 const part = name => dialog.querySelector(`[data-wish="${name}"]`);

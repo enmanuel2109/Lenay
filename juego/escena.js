@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=e4cbb411565c';
+import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
 import { pieces, pieceScale, sheetVersion } from './piezas.js?v=557286cb340a';
 
 const Phaser = window.Phaser;
