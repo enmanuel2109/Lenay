@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=9cd02159ffe9';
+import { chapters, cities, trailFrom } from './niveles.js?v=84726bdf496f';
 import { pieces, pieceScale, sheetVersion } from './piezas.js?v=c5c9948448e1';
 
 const Phaser = window.Phaser;
@@ -11,6 +11,8 @@ const catWidth = 52;
 const catHeight = 32;
 const spawn = [89, 440];
 const crumbleDelay = 690;
+const bar = 1771; // Un compás de la música: lo que dura encendido o apagado un neón.
+const neonTones = { miami: ['#ff86c8', '#ffd3ec', '#5b2a55'], barcelona: ['#7fe6c0', '#dcfff0', '#24504a'] };
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
@@ -81,10 +83,14 @@ export class CopitoScene extends Phaser.Scene {
     const camera = this.cameras.main;
     this.physics.world.setBounds(0, 0, this.level.width, height + 200, true, true, true, false);
     this.scenery = this.add.image(0, 0, this.city).setOrigin(.5, 0).setScrollFactor(0).setDepth(-10);
+    // El anochecer multiplica los colores del fondo, para oscurecerlo sin apagarlo.
+    if (this.level.dusk) this.add.rectangle(-200, -900, this.level.width + 400, 2000, this.level.dusk).setOrigin(0).setDepth(-9).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.beat = 0;
     this.platforms = this.physics.add.staticGroup();
     this.ferries = this.physics.add.group({ allowGravity: false, immovable: true, frictionX: 1 });
     this.surfaces = this.level.platforms.map((data, id) => this.buildPlatform(id, ...data));
     this.moving = this.surfaces.filter(platform => platform.travel || platform.rise);
+    this.neons = this.surfaces.filter(platform => platform.neon !== undefined);
     this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.winds = (this.level.winds ?? []).map((data, id) => this.buildWind(id, ...data));
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
@@ -234,7 +240,101 @@ export class CopitoScene extends Phaser.Scene {
     return key;
   }
 
-  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false, bounce = false, rise = 0, high = false } = {}) {
+  // Un rótulo de neón: tabla oscura, borde claro para pisar y un tubo con ondas y corazones.
+  buildNeon(id, width, city, lit) {
+    const key = `repisa-${id}-${city}-${lit ? 'on' : 'off'}`;
+    const px = value => value * pieceScale;
+    const margin = 14; // Hueco para el resplandor.
+    const canvas = this.textures.createCanvas(key, Math.round(px(width + 2 * margin)), Math.round(px(34 + 2 * margin)));
+    const { context } = canvas;
+    const [tone, core, board] = neonTones[city];
+    context.scale(pieceScale, pieceScale);
+    context.translate(margin, margin);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    const box = (x, y, w, h, r) => {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + w, y, x + w, y + h, r);
+      context.arcTo(x + w, y + h, x, y + h, r);
+      context.arcTo(x, y + h, x, y, r);
+      context.arcTo(x, y, x + w, y, r);
+      context.closePath();
+    };
+    const tube = (draw, size = 1) => {
+      for (const [thick, color, alpha] of lit ? [[9, tone, .16], [5.5, tone, .34], [2.7, tone, 1], [1.1, core, 1]] : [[2.7, tone, .5]]) {
+        context.lineWidth = thick * size;
+        context.strokeStyle = color;
+        context.globalAlpha = alpha;
+        draw();
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+    };
+    context.fillStyle = board;
+    context.strokeStyle = cities[city].ink === undefined ? board : `#${cities[city].ink.toString(16).padStart(6, '0')}`;
+    context.lineWidth = 1.5;
+    box(1, 5, width - 2, 23, 6);
+    context.globalAlpha = lit ? 1 : .55;
+    context.fill();
+    context.stroke();
+    context.fillStyle = lit ? '#fff3dc' : '#e6d4e6';
+    box(.8, 2, width - 1.6, 5.4, 2.6);
+    context.fill();
+    context.stroke();
+    context.globalAlpha = 1;
+    tube(() => box(5.5, 10.5, width - 11, 13.6, 5));
+    const count = Math.max(2, Math.round((width - 24) / 22));
+    const step = (width - 24) / count;
+    for (let i = 0; i < count; i++) {
+      const x = 12 + (i + .5) * step;
+      if (i % 2 === (count % 2 ? 1 : 0)) {
+        tube(() => {
+          context.beginPath();
+          context.moveTo(x - 6, 17.3);
+          context.quadraticCurveTo(x - 3, 13.8, x, 17.3);
+          context.quadraticCurveTo(x + 3, 20.8, x + 6, 17.3);
+        }, .62);
+      } else {
+        tube(() => {
+          context.beginPath();
+          context.moveTo(x, 20.8);
+          context.bezierCurveTo(x - 6.4, 16.6, x - 3.4, 12.4, x, 15.3);
+          context.bezierCurveTo(x + 3.4, 12.4, x + 6.4, 16.6, x, 20.8);
+        }, .62);
+      }
+    }
+    canvas.refresh();
+    return key;
+  }
+
+  // Si un neón con ese desfase, en compases, estará encendido dentro de `ahead` milisegundos.
+  neonLit(offset, ahead = 0) {
+    return ((this.beat + ahead) / bar + 2 - offset) % 2 < 1;
+  }
+
+  // Los neones se turnan. Parpadean dos veces antes de apagarse y despiertan poco a poco.
+  paintNeons(delta) {
+    this.beat += delta;
+    for (const platform of this.neons) {
+      const { neon, city, skin, surface, x, y, width } = platform;
+      if (city !== this.city) continue;
+      const lit = this.neonLit(neon);
+      const inside = Math.abs(this.cat.x - x - width / 2) < (width + catWidth) / 2 && this.cat.y + catHeight / 2 > y + 2 && this.cat.y - catHeight / 2 < y + 20;
+      if (lit !== platform.lit) {
+        platform.lit = lit;
+        if (lit && !this.reducedMotion) this.burst(x + width / 2, y + 4, ['chispa'], 2, { rise: 18, spread: width / 2, time: 460 });
+      }
+      surface.body.enable = lit && (surface.body.enable || !inside);
+      const phase = ((this.beat / bar + 2 - neon) % 1) * bar;
+      const left = bar - phase;
+      const blink = lit && left < 620 && !this.reducedMotion && Math.floor(left / 155) % 2 === 1;
+      skin.setTexture(platform.skins[lit && !blink ? city : `${city}-off`]);
+      skin.setAlpha(lit ? (this.reducedMotion && left < 620 ? .65 : 1) : left < 620 ? 1 - left / 1240 : .5);
+    }
+  }
+
+  buildPlatform(id, x, y, width, city, { travel = 0, pace = 0, fragile = false, bounce = false, rise = 0, high = false, neon } = {}) {
     const thickness = y >= 425 ? height - y + 5 : 20;
     const surface = this.add.rectangle(x + width / 2, y + thickness / 2, width, thickness).setVisible(false);
     const group = travel || rise ? this.ferries : this.platforms;
@@ -258,11 +358,13 @@ export class CopitoScene extends Phaser.Scene {
       if (high) surface.y -= rise;
     }
     const skins = Object.fromEntries((city ? [city] : Object.keys(cities)).map(name => [
-      name, this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel, bounce }),
+      name, neon === undefined ? this.buildSkin(id, width, y >= 425, name, { shared: !city, fragile, travel, bounce }) : this.buildNeon(id, width, name, true),
     ]));
+    if (neon !== undefined) skins[`${city}-off`] = this.buildNeon(id, width, city, false);
+    const edge = neon === undefined ? 0 : 14;
     return {
-      x, y, width, thickness, city, surface, travel, rise, cabin, pace, direction: high ? -1 : 1, fragile, bounce, skins,
-      skin: this.add.image(x, y - 2, Object.values(skins)[0]).setOrigin(0).setScale(1 / pieceScale).setDepth(1),
+      x, y, width, thickness, city, surface, travel, rise, cabin, pace, direction: high ? -1 : 1, fragile, bounce, neon, lit: false, skins,
+      skin: this.add.image(x - edge, y - 2 - edge, Object.values(skins)[0]).setOrigin(0).setScale(1 / pieceScale).setDepth(1),
       crumbling: 0, missing: 0, art: this.add.graphics().setDepth(1.1),
     };
   }
@@ -368,6 +470,7 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   updateTerrain(delta, foot, grounded) {
+    this.paintNeons(delta);
     for (const platform of this.moving) {
       const { surface, x, width, travel, pace } = platform;
       if (platform.rise) {
@@ -427,6 +530,10 @@ export class CopitoScene extends Phaser.Scene {
       return;
     }
 
+    if (platform.neon !== undefined) {
+      platform.lit = this.neonLit(platform.neon);
+      surface.body.enable = platform.lit;
+    }
     skin.setTexture(skins[this.city] ?? skins[city]);
     if (!platform.fragile) return;
     const { ink } = cities[city ?? this.city];
@@ -686,7 +793,7 @@ export class CopitoScene extends Phaser.Scene {
     this.city = this.city === 'miami' ? 'barcelona' : 'miami';
     this.saveRun();
     this.paintCity();
-    this.surfaces.forEach(platform => platform.city && this.appear(platform));
+    this.surfaces.forEach(platform => platform.city && platform.neon === undefined && this.appear(platform));
     if (!this.reducedMotion) {
       const { tint } = cities[this.city];
       this.cameras.main.flash(260, tint >> 16, (tint >> 8) & 255, tint & 255, true);

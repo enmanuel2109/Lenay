@@ -11,7 +11,7 @@ export const cities = {
 export const trailFrom = 5;
 
 // Plataformas [x, y, anchura, ciudad, opciones]. Sin ciudad son compartidas.
-// Opciones: travel y pace la mueven, rise y pace la suben y bajan (high empieza arriba), fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
+// Opciones: travel y pace la mueven, rise y pace la suben y bajan (high empieza arriba), neon la enciende un compás sí y otro no, con ese desfase, fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
 // La estrella escondida (secret) [x, y, ciudad] pide salirse del camino: saltar en la ciudad que no toca,
 // volver en el aire, ir hacia atrás al empezar o tras cambiar de ciudad, o pasar por encima de la puerta.
 export const chapters = [
@@ -182,5 +182,25 @@ export const chapters = [
     tape: [2295, 156],
     secret: [1300, 138, 'miami'],
     exit: [4240, 440],
+  },
+  {
+    id: 'neon',
+    name: 'Luces de neón',
+    intro: 'Se hace de noche y los rótulos se turnan. Cuando uno parpadea, el siguiente está a punto de encenderse.',
+    width: 3870,
+    city: 'miami',
+    dusk: 0xd0b2e2,
+    platforms: [
+      [0, 440, 230], [262, 372, 112, 'miami', { neon: 0 }], [420, 306, 112, 'miami', { neon: .5 }], [590, 240, 150],
+      [800, 306, 112, 'barcelona', { neon: 0 }], [965, 236, 112, 'barcelona', { neon: 1 }], [1125, 168, 112, 'barcelona', { neon: 0 }], [1295, 240, 150],
+      [1500, 400, 104, 'miami', { bounce: true }], [1665, 196, 112, 'miami', { neon: 0 }], [1835, 182, 116, 'miami'], [2010, 262, 150],
+      [2215, 326, 104, 'barcelona', { neon: 0 }], [2370, 266, 104, 'barcelona', { neon: 1 }], [2525, 326, 104, 'barcelona', { neon: 0 }], [2680, 262, 104, 'barcelona', { neon: 1 }], [2840, 236, 150],
+      [3050, 312, 100, 'miami', { travel: 150, pace: 110 }], [3330, 250, 112, 'miami', { neon: 0 }], [3490, 322, 95, 'miami', { fragile: true }], [3630, 440, 240],
+    ],
+    clocks: [[665, 240], [1370, 240], [2085, 262], [2915, 236]],
+    sparks: [[476, 200], [1720, 92], [2732, 158]],
+    tape: [1893, 138],
+    secret: [1168, 56, 'barcelona'],
+    exit: [3780, 440],
   },
 ];
