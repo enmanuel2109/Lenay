@@ -2,13 +2,20 @@
 
 Completa los once niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
 
-Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea por la alfombra y se detiene entre cada vuelta. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
+Un barrido de luz diagonal pasa por los ocho secretos. Copito pasea por la alfombra, se detiene entre cada vuelta y espera quieto cuando el cursor está encima. También guarda un secreto: se abre al tocarlo. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
 
-| Objeto | Vídeo de rodaje | Referencia visual |
+| Secreto | Archivos originales | Referencia visual |
 | --- | --- | --- |
 | Saturno | Meet me at arrivals.mp4 | [Saturno con anillos](https://giphy.com/stickers/lenaychantelle-1111-lenay-lenaymusic-Mno2DxY3kgQM6ROYkb) |
-| Sticker de Boluda | No estás invitada.MP4 | [Boluda](https://giphy.com/stickers/lenaychantelle-1111-boludo-boluda-s6NaqREPpsoWeBpy6R) |
-| Lámpara planeta | Meet me at arrivals Planet.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
+| Sticker de Boluda | No estás invitada.MP4, nei.MOV, noestasinvitada.HEIC | [Boluda](https://giphy.com/stickers/lenaychantelle-1111-boludo-boluda-s6NaqREPpsoWeBpy6R) |
+| Lámpara planeta | Meet me at arrivals Planet.mp4, vecino de mi oficina, el 'otro' video de mmaa.mp4 | [Planeta](https://giphy.com/stickers/lenaychantelle-no-1111-estas-5fzwF6d3Fa4AxttuCD) |
+| Vinilo de 11:11 | arte_02.MOV, arte_01.jpg, 1111_write.MOV, producer del album.HEIC | Portada del álbum, dibujada por Lenay |
+| Ventana | golden haze.MOV | Paisaje de la ventana teñido con la luz de «golden haze» |
+| Guitarra | rooftops.MOV | [Guitarra de purpurina](https://giphy.com/stickers/lenaychantelle-music-no-miami-HhcbOI4Od5Di5ittkA) |
+| Jeep de juguete | dfm letra 02.MOV, dfm letra03.mp4, dfm letra.HEIC | [Camioneta](https://giphy.com/stickers/lenaychantelle-1111-camioneta-lenay-pWE6E2vYuz7fVTEznj) |
+| Copito | estilista con copi.MOV | El gato de la portada |
+
+«rooftops» es una cita en una azotea nevada de Nueva York, con guitarra, cuaderno y chocolate caliente: los tres están en el dibujo. «Drive for miles» cuenta un viaje en coche que empieza un diciembre en Minneapolis, por eso lleva el Jeep. El otro GIF que se valoró es un taxi de «no estás invitada».
 
 ## Alcance del bloqueo
 
@@ -16,9 +23,9 @@ El cuarto es una recompensa del juego y su bloqueo vive en el navegador. GitHub 
 
 ## Mantenimiento
 
-- `cuarto/archivos.js` asocia cada objeto al título y la pista de su vídeo. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC a 960 × 540. El reproductor encaja el vídeo completo dentro del espacio que deja la barra de controles, también en móvil horizontal, y libera el archivo al cerrar la pista.
+- `cuarto/archivos.js` asocia cada objeto a su título y su lista de archivos, que pueden ser vídeos o fotos. Con más de un archivo, la ficha muestra miniaturas para elegir. `cuarto/reproductor.js` carga los MP4 del sitio, preparados en H.264 y AAC con 960 px de lado mayor, y las fotos en WebP. El reproductor encaja el vídeo completo dentro del espacio que deja la barra de controles, también en móvil horizontal, y libera el archivo al cerrar la pista.
 - [`recursos/cintas-copito.js`](../recursos/cintas-copito.js) comparte el criterio de desbloqueo entre el juego y el cuarto. El sitio lee el progreso del navegador para abrir el cuarto.
-- `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
+- `assets/cuarto-pixel.webp` y `assets/cuarto-pixel-768.webp` son las variantes de la habitación en pixel art de 16 bits, con luz de atardecer, tres soportes para las pistas y una ventana que reúne detalles de Miami y Barcelona bajo una luz dorada. `scripts/objetos_cuarto.py` tiñe la ventana y pinta todos los secretos con las reglas del cuarto: celdas de 3 px, contorno oscuro, luz cálida desde la ventana y sombra morada hacia la derecha. Las sombras de la guitarra, el vinilo y el Jeep, el cuaderno y la taza van pintados en la escena, así que para mover uno de esos objetos hay que cambiar sus coordenadas en el script y copiar en `cuarto/cuarto.css` la posición que imprime. Las coordenadas, el barrido y la animación del gato están en `cuarto/cuarto.css`.
 
 <details>
 <summary>Investigación de Party Room y Little USB para la primera versión</summary>

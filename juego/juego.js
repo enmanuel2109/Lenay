@@ -265,8 +265,8 @@ function renderDoor(unlocked, progress) {
   }
   roomDoor.href = '../cuarto/';
   const saved = readStoredJson('localStorage', 'lenay.cuarto.secretos') ?? readStoredJson('sessionStorage', 'lenay.cuarto.secretos');
-  const left = 3 - Math.min(3, Array.isArray(saved) ? new Set(saved).size : 0);
-  status.textContent = left === 3 ? 'Dentro esconde tres secretos.' : left === 2 ? 'Te quedan dos secretos.' : left ? 'Te queda un secreto.' : 'Ya conoces sus tres secretos.';
+  const left = 8 - Math.min(8, Array.isArray(saved) ? new Set(saved).size : 0);
+  status.textContent = left === 8 ? 'Dentro esconde ocho secretos.' : left > 1 ? `Te quedan ${['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete'][left - 2]} secretos.` : left ? 'Te queda un secreto.' : 'Ya conoces sus ocho secretos.';
 }
 
 // Al entrar, la puerta se abre, Copito pasa y la luz del cuarto llena la pantalla hasta la página siguiente.
@@ -461,7 +461,7 @@ function finish(score, elapsed) {
     showOverlay(
       record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
       repeated ? compareMark(record, score, elapsed, stars, mark)
-        : opensRoom ? 'Copito abrió la puerta de su cuarto, con tres secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
+        : opensRoom ? 'Copito abrió la puerta de su cuarto, con ocho secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
           : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,

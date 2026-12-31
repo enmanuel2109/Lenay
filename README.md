@@ -30,7 +30,7 @@ La portada y los editores están en [localhost:8000](http://localhost:8000/), [P
 | [album.js](album.js), [gifs.js](gifs.js) y [spotify.js](spotify.js) | Ventana de bienvenida, controles de la galería, aviso de cookies y carga de los reproductores |
 | [postales/](postales/) | Editor de deseos de las 11:11 y exportación de las dos caras en PDF |
 | [decora/](decora/) | Editor de fotos con GIFs de 11:11 y exportación en PNG y GIF animado |
-| [cuarto/](cuarto/) | Habitación de Copito con tres vídeos ocultos que se desbloquean al completar el juego |
+| [cuarto/](cuarto/) | Habitación de Copito con ocho secretos (vídeos y fotos) que se desbloquean al completar el juego |
 | [boluda/](boluda/) | Chat ficticio con Boluda, respuestas al azar y reacciones |
 | [juego/](juego/) | Plataformas en Phaser y cintas perdidas; las once desbloquean el cuarto |
 | [recursos/](recursos/) | Catálogo de GIFs, carga de fotos y almacenamiento del progreso |

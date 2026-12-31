@@ -16,6 +16,7 @@ export function initRoomPlayer() {
   const sound = byId('video-sound');
   const full = byId('video-fullscreen');
   const status = byId('video-status');
+  const photo = byId('secret-photo');
   let active = false;
 
   function label(button, text) {
@@ -100,7 +101,7 @@ export function initRoomPlayer() {
         await player.requestFullscreen();
         return;
       }
-      if (typeof video.webkitEnterFullscreen === 'function') {
+      if (!video.hidden && typeof video.webkitEnterFullscreen === 'function') {
         video.webkitEnterFullscreen();
         return;
       }
@@ -129,22 +130,42 @@ export function initRoomPlayer() {
   video.addEventListener('webkitbeginfullscreen', syncFullscreen);
   video.addEventListener('webkitendfullscreen', syncFullscreen);
 
+  photo.addEventListener('error', () => {
+    if (active && photo.hasAttribute('src')) message('No se pudo cargar la foto. Elige el archivo otra vez para reintentar.');
+  });
+
+  function unload() {
+    active = false;
+    video.pause();
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
+    photo.removeAttribute('src');
+  }
+
   return {
-    open(id) {
+    open(file) {
+      unload();
       active = true;
       message('');
-      video.poster = `media/${id}-poster.webp`;
-      video.src = `media/${id}.mp4`;
+      const isPhoto = file.type === 'photo';
+      player.classList.toggle('is-photo', isPhoto);
+      player.classList.toggle('is-vertical', file.vertical);
+      video.hidden = isPhoto;
+      photo.hidden = !isPhoto;
+      if (isPhoto) {
+        photo.alt = file.alt;
+        photo.src = `media/${file.id}.webp`;
+        return;
+      }
+      video.poster = `media/${file.id}-poster.webp`;
+      video.src = `media/${file.id}.mp4`;
       start();
     },
     close() {
-      active = false;
       expandDialog(false);
       if (document.fullscreenElement === player) document.exitFullscreen().catch(() => {});
-      video.pause();
-      video.removeAttribute('src');
-      video.removeAttribute('poster');
-      video.load();
+      unload();
     },
   };
 }

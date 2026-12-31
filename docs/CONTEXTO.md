@@ -27,7 +27,7 @@ La web reúne la música, los videoclips y el material visual de Lenay en una p�
 | `/decora/` | Decoración de fotos con los GIFs de 11:11 y descarga en PNG o GIF animado |
 | `/boluda/` | Chat ficticio con respuestas de Boluda y reacciones |
 | `/juego/` | Plataformas de Copito en Miami y Barcelona. Las once cintas abren la habitación de Copito |
-| `/cuarto/` | Habitación ilustrada con tres vídeos detrás de cámaras que se desbloquea al completar el juego |
+| `/cuarto/` | Habitación ilustrada con ocho secretos detrás de cámaras que se desbloquea al completar el juego |
 | `#tienda` | Camiseta 11:11, sudadera Yay, póster 11:11 y stickers Yay, cada uno con enlace a su ficha, y acceso a toda la tienda |
 | `/privacidad/`, `/cookies/` y `/aviso-legal/` | Páginas legales, enlazadas desde el pie y desde las preferencias de cookies |
 | Pie de página | Los dos canales de YouTube, los perfiles principales de Instagram, TikTok y GIPHY, las páginas legales y «Configurar cookies» |

@@ -10,8 +10,8 @@ const unlocked = hasUnlockedCopitoRoom(progress);
 if (unlocked) {
   try {
     const [{ secrets }, { initRoomPlayer }] = await Promise.all([
-      import('./archivos.js?v=8a4a168fc96d'),
-      import('./reproductor.js?v=2ba877eed615'),
+      import('./archivos.js?v=efee9547a1a9'),
+      import('./reproductor.js?v=de3fe8131cde'),
     ]);
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
@@ -54,8 +54,8 @@ function initRoom(secrets, player) {
   const hintButton = document.getElementById('room-hint');
   const dialog = document.getElementById('secret-dialog');
   const title = document.getElementById('secret-title');
-  const clue = document.getElementById('secret-clue');
   const icon = document.getElementById('secret-icon');
+  const list = document.getElementById('secret-files');
   let opener;
 
   function renderDiscovery() {
@@ -63,16 +63,43 @@ function initRoom(secrets, player) {
     for (const object of objects) object.classList.toggle('is-found', found.has(object.dataset.secret));
   }
 
+  function openFile(file) {
+    for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.file === file.id));
+    player.open(file);
+  }
+
+  function renderFiles(files) {
+    list.hidden = files.length < 2;
+    list.replaceChildren(...(list.hidden ? [] : files.map(file => {
+      const button = document.createElement('button');
+      const thumb = document.createElement('img');
+      const label = document.createElement('span');
+      button.type = 'button';
+      button.className = 'secret-file';
+      button.dataset.file = file.id;
+      thumb.src = `media/${file.id}-poster.webp`;
+      thumb.alt = '';
+      thumb.width = 96;
+      thumb.height = 64;
+      button.setAttribute('aria-label', `${file.type === 'photo' ? 'Foto' : 'Vídeo'}: ${file.label}`);
+      label.textContent = file.label;
+      button.classList.toggle('is-video', file.type === 'video');
+      button.append(thumb, label);
+      button.addEventListener('click', () => openFile(file));
+      return button;
+    })));
+  }
+
   function openSecret(object) {
     const id = object.dataset.secret;
     const secret = secrets[id];
     title.textContent = secret.title;
-    clue.textContent = secret.clue;
-    icon.src = object.querySelector('img').src;
+    icon.src = object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
     dialog.dataset.secret = id;
     opener = object;
+    renderFiles(secret.files);
     dialog.showModal();
-    player.open(id);
+    openFile(secret.files[0]);
     found.add(id);
     const discovery = JSON.stringify([...found]);
     if (!writeStored('localStorage', foundKey, discovery)) writeStored('sessionStorage', foundKey, discovery);
