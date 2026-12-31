@@ -1,4 +1,4 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=b01af1830a1e';
+import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=f5130c206616';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 // Quien llega por la puerta del juego ve el cuarto antes de que salga la pista.

@@ -3,7 +3,7 @@ import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets, roomTapeIds,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=b01af1830a1e';
+} from '../recursos/cintas-copito.js?v=f5130c206616';
 
 import { readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
@@ -260,7 +260,7 @@ function renderDoor(unlocked, progress) {
   if (!unlocked) {
     roomDoor.removeAttribute('href');
     const recovered = roomTapeIds.filter(id => Object.hasOwn(progress, id)).length;
-    status.textContent = recovered ? `Llevas ${recovered} de las ${roomTapeIds.length} cintas que la abren.` : 'Se abre con las cinco primeras cintas.';
+    status.textContent = recovered ? `Llevas ${recovered} de las ${roomTapeIds.length} cintas que la abren.` : 'Se abre con las once cintas.';
     return;
   }
   roomDoor.href = '../cuarto/';
@@ -459,12 +459,12 @@ function finish(score, elapsed) {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
     showOverlay(
-      record ? '¡Nueva marca!' : opensRoom ? 'Volviste a las 11:11' : last ? 'Las once cintas' : 'Cinta recuperada',
+      record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
       repeated ? compareMark(record, score, elapsed, stars, mark)
-        : opensRoom ? 'Con cinco cintas, Copito abrió la puerta de su cuarto. Hay tres secretos por descubrir.'
+        : opensRoom ? 'Copito abrió la puerta de su cuarto, con tres secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
           : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
-            : `Recuperaste «${chapter.name}». Con las cinco primeras se abre el cuarto de Copito.`,
+            : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
       { replay: 'Volver a jugar', room: hasUnlockedCopitoRoom(), mark: {
         stars: score,

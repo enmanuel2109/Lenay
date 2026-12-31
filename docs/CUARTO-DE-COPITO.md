@@ -1,6 +1,6 @@
 # El cuarto de Copito
 
-Completa los cinco primeros niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
+Completa los once niveles de [Copito por la ciudad...](JUEGO-DE-COPITO.md) para desbloquear la habitación en ese navegador. Las estrellas son opcionales. El cuarto lee las mismas cintas que el juego. La puerta muestra cuántas faltan al llegar desde la portada o un enlace directo.
 
 Un barrido de luz diagonal pasa por los tres objetos interactivos. Copito pasea por la alfombra y se detiene entre cada vuelta. La escena respeta la preferencia de movimiento reducido. El aviso inicial sale la primera vez que se entra por pestaña. «Ver pista» vuelve a mostrarlo. El contador conserva los secretos descubiertos en el navegador.
 

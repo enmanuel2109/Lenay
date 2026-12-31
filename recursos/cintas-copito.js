@@ -4,9 +4,9 @@ const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';
 const markKey = 'lenay.copito.marcas';
 const secretKey = 'lenay.copito.escondidas';
-// Las cinco primeras abren el cuarto; quien ya lo tiene abierto no lo pierde al llegar niveles nuevos.
-export const roomTapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
-export const tapeIds = [...roomTapeIds, 'rebote', 'ascensor', 'viento', 'neon', 'espera', 'once'];
+export const tapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce', 'rebote', 'ascensor', 'viento', 'neon', 'espera', 'once'];
+// Cintas que abren el cuarto. Para pedir solo las cinco primeras: tapeIds.slice(0, 5).
+export const roomTapeIds = tapeIds;
 const session = {};
 const sessionMarks = {};
 const sessionSecrets = new Set();
