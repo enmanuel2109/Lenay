@@ -19,6 +19,8 @@ if (unlocked) {
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
     lock.hidden = true;
     initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
+    // Es un adorno: si falla, el cuarto sigue igual.
+    import('./vida.js?v=84c4a78f7f55').then(({ initRoomLife }) => initRoomLife()).catch(() => {});
   } catch {
     document.getElementById('room-content').replaceChildren();
     lock.hidden = false;

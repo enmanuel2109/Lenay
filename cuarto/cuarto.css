@@ -242,6 +242,8 @@
 }
 
 .room-art { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.room-life { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; animation: room-reveal .9s ease-out both; }
+.room-life--vine { inset: auto; }
 .room-object.room-cat {
   position: absolute;
   width: 12%;

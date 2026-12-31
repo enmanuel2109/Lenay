@@ -414,6 +414,53 @@ def icono_ventana(cuarto):
     lienzo.resize((290, 290), Image.Resampling.LANCZOS).save(MEDIA / 'ventana-icono.png', optimize=True)
 
 
+# Enredaderas que se mecen: x, y, ancho y alto en el cuarto. cuarto/vida.js usa las mismas medidas.
+PLANTAS = [(924, 588, 105, 192), (72, 306, 141, 156)]
+
+
+def plantas(cuarto):
+    """Separa cada enredadera de su pared. Arriba queda la pared limpia y debajo, las hojas recortadas."""
+    a = np.asarray(cuarto).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    luz = a.mean(-1)
+    verde = (g > r * .69) & (g > b * 1.55)
+    hoja = filtrar(filtrar(verde, ImageFilter.MedianFilter(5)), ImageFilter.MaxFilter(3))
+    cerca = filtrar(hoja, ImageFilter.MaxFilter(9))
+    mascara = hoja | (cerca & (luz < 88)) | (filtrar(hoja, ImageFilter.MaxFilter(5)) & (luz < 112))
+    mascara = filtrar(mascara, ImageFilter.MedianFilter(3))
+    # Una flor del jarrón asoma entre las hojas y se queda quieta.
+    mascara[430:462, 108:213] = False
+    tira = Image.new('RGBA', (sum(w for _, _, w, _ in PLANTAS), 2 * max(h for *_, h in PLANTAS)))
+    alto, izquierda = tira.height // 2, 0
+    azar = np.random.default_rng(5)
+    for x, y, w, h in PLANTAS:
+        zona = np.s_[y:y + h, x:x + w]
+        m = mascara[zona]
+        tapado = filtrar(m, ImageFilter.MaxFilter(5))
+        # La pared se rellena de fuera hacia dentro con la media de sus vecinos y recupera su grano.
+        fondo, falta = a[zona].copy(), tapado.copy()
+        while falta.any():
+            suma, cuenta = np.zeros_like(fondo), np.zeros(falta.shape)
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+                sabe = vecino(~falta, dy, dx)
+                suma += np.stack([vecino(fondo[..., k], dy, dx) for k in range(3)], -1) * sabe[..., None]
+                cuenta += sabe
+            listo = falta & (cuenta > 0)
+            if not listo.any():
+                break
+            fondo[listo] = suma[listo] / cuenta[listo][:, None]
+            falta &= ~listo
+        grano = azar.normal(0, 6, (h // 3 + 1, w // 3 + 1)).repeat(3, 0).repeat(3, 1)[:h, :w]
+        fondo[tapado] += grano[tapado][:, None]
+        limpio = np.dstack([fondo, tapado * 255]).clip(0, 255).astype('uint8')
+        planta = np.dstack([a[zona], m * 255]).astype('uint8')
+        tira.paste(Image.fromarray(limpio, 'RGBA'), (izquierda, 0))
+        tira.paste(Image.fromarray(planta, 'RGBA'), (izquierda, alto))
+        izquierda += w
+    tira.save(MEDIA / 'plantas.webp', quality=86, method=6, exact=False)
+    return tira
+
+
 def guardar_cuarto(cuarto):
     cuarto.save(RAIZ / 'assets/cuarto-pixel.webp', quality=88, method=6)
     cuarto.resize((768, 512), Image.Resampling.LANCZOS).save(RAIZ / 'assets/cuarto-pixel-768.webp', quality=88, method=6)
@@ -427,5 +474,6 @@ if __name__ == '__main__':
         escena = pintar(escena)
     guardar_cuarto(escena)
     icono_ventana(escena)
+    plantas(escena)
     for pintar in (saturno, boluda, planeta):
         pintar()
