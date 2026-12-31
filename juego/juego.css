@@ -770,11 +770,12 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
   .game-hud .game-lives { --heart-size: .85rem; }
   .game-shift { --shift-clearance: 3.4rem; translate: .7rem -.65rem; }
 }
-/* Ampliado con el móvil tumbado: el juego ocupa todo el alto y los botones van a los lados.
+/* Ampliado con el móvil tumbado: el juego ocupa todo el alto y los mandos pisan un poco sus esquinas inferiores.
+   El salto se mete hacia dentro: tocar el borde de la pantalla despierta la barra de navegación del móvil.
    En el iPhone, Safari mantiene sus barras y apenas quedan unos 280 px. */
 @media (orientation: landscape) and (max-height: 530px) and (any-pointer: coarse) {
   .game-cabinet:is(:fullscreen, .is-expanded) {
-    grid-template: auto minmax(0, 1fr) / auto auto minmax(0, 1fr) auto;
+    grid-template: auto auto minmax(0, 1fr) / 5.05rem minmax(0, 1fr) 4.2rem;
     align-items: end;
     gap: .4rem .45rem;
     padding-block: .4rem;
@@ -783,13 +784,14 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
   .game-cabinet:is(:fullscreen, .is-expanded) .chapter-title { display: none; }
   .game-cabinet:is(:fullscreen, .is-expanded) .game-tool { width: 2.75rem; align-self: start; }
   .game-cabinet:is(:fullscreen, .is-expanded) #sound { grid-area: 1 / 1; }
-  .game-cabinet:is(:fullscreen, .is-expanded) #fullscreen { grid-area: 1 / 2; }
-  .game-cabinet:is(:fullscreen, .is-expanded) #pause { grid-area: 1 / 4; }
-  .game-cabinet:is(:fullscreen, .is-expanded) .game-movement { grid-area: 2 / 1 / 3 / 3; }
-  .game-cabinet:is(:fullscreen, .is-expanded) .game-jump { grid-area: 2 / 4; }
+  .game-cabinet:is(:fullscreen, .is-expanded) #fullscreen { grid-area: 2 / 1; }
+  .game-cabinet:is(:fullscreen, .is-expanded) #pause { grid-area: 1 / 3; }
+  .game-cabinet:is(:fullscreen, .is-expanded) :is(.game-movement, .game-jump) { z-index: 2; }
+  .game-cabinet:is(:fullscreen, .is-expanded) .game-movement { grid-area: 3 / 1; justify-self: start; }
+  .game-cabinet:is(:fullscreen, .is-expanded) .game-jump { grid-area: 3 / 3; justify-self: end; translate: -2.6rem -.4rem; }
   .game-cabinet:is(:fullscreen, .is-expanded) :is(.game-movement, .game-jump) { margin-bottom: max(.2rem, calc(env(safe-area-inset-bottom) - .4rem)); }
   .game-cabinet:is(:fullscreen, .is-expanded) .game-screen {
-    grid-area: 1 / 3 / 3 / 4;
+    grid-area: 1 / 2 / 4 / 3;
     align-self: stretch;
     justify-self: stretch;
     width: auto;
@@ -797,6 +799,8 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
     max-height: none;
     aspect-ratio: auto;
   }
+  /* Con una ventana abierta, los mandos no la pisan. */
+  .game-cabinet:is(:fullscreen, .is-expanded) .game-controls[inert] { visibility: hidden; }
   /* El aviso se sigue leyendo en voz alta; la cinta y el reloj ya se ven en el juego. */
   .game-cabinet:is(:fullscreen, .is-expanded) .game-message {
     position: absolute;
@@ -815,6 +819,10 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
   .game-note #overlay-body { margin-top: .35rem; line-height: 1.36; }
   .game-note .mark-card { padding-block: .4rem .32rem; }
   .game-note .mark-caption { margin-top: .06rem; padding-top: .14rem; }
+}
+/* Con poca altura Copito sale más a la izquierda: las flechas apenas pisan el juego. */
+@media (orientation: landscape) and (max-height: 345px) and (any-pointer: coarse) {
+  .game-cabinet:is(:fullscreen, .is-expanded) { grid-template-columns: 6.9rem minmax(0, 1fr) 4.2rem; }
 }
 @media (orientation: landscape) and (max-height: 530px) and (max-width: 740px) and (any-pointer: coarse) {
   .game-hud { font-size: .72rem; }
