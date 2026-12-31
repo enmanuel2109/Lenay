@@ -6,7 +6,7 @@ const markKey = 'lenay.copito.marcas';
 const secretKey = 'lenay.copito.escondidas';
 // Las cinco primeras abren el cuarto; quien ya lo tiene abierto no lo pierde al llegar niveles nuevos.
 export const roomTapeIds = ['ventana', 'toldo', 'minuto', 'marea', 'doce'];
-export const tapeIds = [...roomTapeIds, 'rebote', 'ascensor', 'viento', 'neon'];
+export const tapeIds = [...roomTapeIds, 'rebote', 'ascensor', 'viento', 'neon', 'espera'];
 const session = {};
 const sessionMarks = {};
 const sessionSecrets = new Set();

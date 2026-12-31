@@ -1,9 +1,9 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=84726bdf496f';
-import { createSound } from './sonido.js?v=175d1b4936b5';
+import { chapters, cities, trailFrom } from './niveles.js?v=f1f0883640d7';
+import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
   hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=e1b08318430a';
+} from '../recursos/cintas-copito.js?v=057ac97aab2a';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -753,7 +753,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=28e2f5be4eb4');
+    const { CopitoScene, height } = await import('./escena.js?v=7607f6ee1fdb');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

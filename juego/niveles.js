@@ -203,4 +203,25 @@ export const chapters = [
     secret: [1168, 56, 'barcelona'],
     exit: [3780, 440],
   },
+  {
+    id: 'espera',
+    name: 'El tiempo no espera',
+    intro: 'Los despertadores solo prestan la otra ciudad unos segundos. Salta justo antes del cero y caerás en la siguiente.',
+    width: 4180,
+    city: 'barcelona',
+    platforms: [
+      [0, 440, 250], [300, 372, 110, 'miami'], [455, 304, 110, 'miami'], [610, 250, 150],
+      [815, 312, 104, 'miami'], [965, 250, 104, 'miami'], [1125, 306, 112, 'barcelona'], [1285, 246, 110, 'barcelona'], [1440, 246, 150],
+      [1660, 402, 104, 'miami', { bounce: true }], [1850, 190, 112, 'miami'], [2020, 256, 150],
+      [2235, 318, 104, 'barcelona', { fragile: true }], [2390, 256, 104, 'barcelona'], [2552, 312, 104, 'miami'], [2705, 250, 104, 'miami', { fragile: true }], [2860, 250, 150],
+      [3075, 312, 100, 'barcelona'], [3220, 246, 100, 'barcelona'], [3365, 184, 104, 'barcelona'],
+      [3530, 250, 104, 'miami'], [3685, 330, 95, 'miami', { fragile: true }], [3830, 440, 350],
+    ],
+    // El tercer valor convierte el reloj en despertador: segundos que dura la otra ciudad.
+    clocks: [[150, 440, 4], [685, 250, 3], [1515, 246], [2095, 256, 3], [2935, 250, 4]],
+    sparks: [[510, 192], [1098, 160], [3417, 78]],
+    tape: [1906, 146],
+    secret: [2442, 90, 'miami'],
+    exit: [4060, 440],
+  },
 ];

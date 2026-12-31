@@ -1,5 +1,5 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=84726bdf496f';
-import { pieces, pieceScale, sheetVersion } from './piezas.js?v=c5c9948448e1';
+import { chapters, cities, trailFrom } from './niveles.js?v=f1f0883640d7';
+import { pieces, pieceScale, sheetVersion } from './piezas.js?v=557286cb340a';
 
 const Phaser = window.Phaser;
 export const height = 520;
@@ -60,6 +60,7 @@ export class CopitoScene extends Phaser.Scene {
     this.assetsFailed = false;
     this.fallSpeed = 0;
     this.celebration = null;
+    this.loan = null;
   }
 
   preload() {
@@ -105,7 +106,7 @@ export class CopitoScene extends Phaser.Scene {
     this.neons = this.surfaces.filter(platform => platform.neon !== undefined);
     this.fragile = this.surfaces.filter(platform => platform.fragile);
     this.winds = (this.level.winds ?? []).map((data, id) => this.buildWind(id, ...data));
-    this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
+    this.clocks = this.level.clocks.map(data => this.buildClock(...data));
     this.door = this.buildDoor(...this.level.exit);
     this.sparks = this.level.sparks.flatMap(([x, y], id) => this.collectedSparks.has(id) ? [] : [{ ...this.buildSpark(x, y), id }]);
     this.tape = this.tapeTaken ? null : this.buildTape(...this.level.tape);
@@ -531,7 +532,7 @@ export class CopitoScene extends Phaser.Scene {
     const { city, x, y, width, art, surface, skin, skins } = platform;
     const active = (!city || city === this.city) && !platform.missing;
     surface.body.enable = active;
-    skin.setVisible(active);
+    skin.setVisible(active).setAlpha(1);
     platform.cabin?.setVisible(active);
     art.clear();
     if (!active) {
@@ -577,13 +578,15 @@ export class CopitoScene extends Phaser.Scene {
     return { plate, label };
   }
 
-  buildClock(x, y) {
-    const art = this.piece(x, y, 'reloj').setOrigin(.5, 91 / 92).setDepth(2);
-    return { x, y, art, ...this.buildLabel(x, y - 24, 'cartel-hora', '11:11', { fontFamily: 'Georgia, serif', fontSize: '16px' }) };
+  // Con segundos es un despertador: la ciudad que abre solo dura ese tiempo.
+  buildClock(x, y, seconds) {
+    const frame = seconds ? 'despertador' : 'reloj';
+    const art = this.piece(x, y, frame).setOrigin(.5, 91 / 92).setDepth(2);
+    return { x, y, art, frame, seconds, ...this.buildLabel(x, y - 24, 'cartel-hora', seconds ? `${seconds} s` : '11:11', { fontFamily: 'Georgia, serif', fontSize: '16px' }) };
   }
 
-  paintClock({ art, plate, label }, near) {
-    art.setFrame(near ? 'reloj-cerca' : 'reloj');
+  paintClock({ art, frame, plate, label }, near) {
+    art.setFrame(near ? `${frame}-cerca` : frame);
     plate.setVisible(!near);
     label.setVisible(!near);
   }
@@ -790,7 +793,7 @@ export class CopitoScene extends Phaser.Scene {
     this.handlers.record({
       chapter: this.level.id,
       clock: this.level.clocks.indexOf(this.checkpoint),
-      city: this.city,
+      city: this.loan?.back ?? this.city,
       lives: this.lives,
       sparks: [...this.collectedSparks],
       tapeTaken: this.tapeTaken,
@@ -804,16 +807,85 @@ export class CopitoScene extends Phaser.Scene {
       this.handlers.message('Acércate a un reloj y pisa su plataforma para cambiar de ciudad.');
       return;
     }
-    this.city = this.city === 'miami' ? 'barcelona' : 'miami';
+    const { seconds } = this.clock;
+    // Tocar un despertador con la cuenta en marcha la vuelve a empezar.
+    const again = Boolean(seconds && this.loan);
+    const back = again ? this.loan.back : this.city;
+    this.endLoan();
+    if (seconds) this.lend(seconds, back);
+    if (again) this.handlers.sound('shift');
+    else this.swapCity();
     this.saveRun();
+    this.handlers.message(this.loan
+      ? `Tienes ${seconds} segundos en ${cities[this.city].name}. Después vuelves a ${cities[back].name}.`
+      : `Estás en ${cities[this.city].name}. Sigue las plataformas que acaban de aparecer.`);
+  }
+
+  swapCity() {
+    this.city = this.city === 'miami' ? 'barcelona' : 'miami';
     this.paintCity();
     this.surfaces.forEach(platform => platform.city && platform.neon === undefined && this.appear(platform));
     if (!this.reducedMotion) {
       const { tint } = cities[this.city];
       this.cameras.main.flash(260, tint >> 16, (tint >> 8) & 255, tint & 255, true);
     }
-    this.handlers.message(`Estás en ${cities[this.city].name}. Sigue las plataformas que acaban de aparecer.`);
     this.handlers.sound('shift');
+  }
+
+  // Un despertador presta la otra ciudad unos segundos. La cuenta atrás acompaña a Copito.
+  lend(seconds, back) {
+    const total = seconds * 1000;
+    const ring = this.add.graphics().setDepth(9);
+    const label = this.add.text(0, 0, String(seconds), { fontFamily: 'Georgia, serif', fontStyle: 'bold', color: '#7a2a66' }).setOrigin(.5).setDepth(9);
+    this.sharpen(label, 19);
+    this.loan = { back, total, left: total, shown: seconds, ring, label };
+  }
+
+  endLoan() {
+    this.loan?.ring.destroy();
+    this.loan?.label.destroy();
+    this.loan = null;
+  }
+
+  runLoan(delta) {
+    const { loan, cat } = this;
+    if (!loan) return;
+    loan.left -= delta;
+    if (loan.left <= 0) {
+      this.endLoan();
+      this.swapCity();
+      this.saveRun();
+      this.handlers.message(`Has vuelto a ${cities[this.city].name}.`);
+      // Si una plataforma aparece donde está Copito, lo deja encima.
+      const under = this.surfaces.find(({ x, y, width, surface }) => surface.body.enable &&
+        Math.abs(cat.x - x - width / 2) < (width + catWidth) / 2 && cat.y + catHeight / 2 > y && cat.y - catHeight / 2 < y + 18);
+      if (under) cat.body.reset(cat.x, under.y - catHeight / 2 - 1);
+      return;
+    }
+    const seconds = Math.ceil(loan.left / 1000);
+    if (seconds !== loan.shown) {
+      loan.shown = seconds;
+      loan.label.setText(String(seconds));
+      this.handlers.sound('tick');
+    }
+    const hurry = loan.left < 1000;
+    const x = cat.x;
+    const y = Math.max(cat.y - 74, this.corner().y + 28);
+    const { ring, label } = loan;
+    label.setPosition(x, y);
+    ring.clear();
+    ring.fillStyle(0xfff6fb, .95).fillCircle(x, y, 17);
+    ring.lineStyle(5, 0xe9cfe6, 1).strokeCircle(x, y, 17);
+    ring.lineStyle(5, hurry ? 0xe0457f : 0xf08cc4, 1);
+    ring.beginPath();
+    ring.arc(x, y, 17, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * loan.left / loan.total);
+    ring.strokePath();
+    ring.lineStyle(1.3, 0x7a2a66, .8).strokeCircle(x, y, 20);
+    // En el último segundo asoman las plataformas de la ciudad que vuelve.
+    if (!hurry) return;
+    for (const { city, skin, neon } of this.surfaces) {
+      if (city === loan.back && neon === undefined) skin.setVisible(true).setAlpha(.25 + .4 * (1 - loan.left / 1000));
+    }
   }
 
   loseLife() {
@@ -831,6 +903,10 @@ export class CopitoScene extends Phaser.Scene {
 
   respawn() {
     const [x, y] = this.checkpoint;
+    if (this.loan) {
+      this.endLoan();
+      this.swapCity();
+    }
     this.cat.body.reset(x, y - catHeight / 2 - 1);
     this.cameraTarget.x = x;
     this.cameras.main.centerOn(x, height / 2);
@@ -930,6 +1006,7 @@ export class CopitoScene extends Phaser.Scene {
       this.pacedAt = time;
       this.frames = 0;
     }
+    this.runLoan(delta);
     this.watchSecret();
     // Con cinco escondidas o más, Copito deja un rastro de estrellas.
     if (this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {

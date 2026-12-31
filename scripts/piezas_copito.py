@@ -301,15 +301,20 @@ piece('polea', 22, 22, circle(11, 11, 10, 'url(#g)') + circle(11, 11, 6, '#ffe2a
 
 
 # --- Reloj 11:11 -----------------------------------------------------------------------
-def clock(name, near):
-    metal = ('#ffe9a3', '#d99b45', '#8a5630') if near else ('#d8a4a0', '#97596f', '#5d3150')
+def clock(name, near, alarm=False):
+    metal = ('#ffe9a3', '#d99b45', '#8a5630') if near else ('#ff9fc6', '#dd4f8d', '#8d2c63') if alarm else ('#d8a4a0', '#97596f', '#5d3150')
     defs = glow + grad('metal', (0, metal[0]), (.5, metal[1]), (1, metal[2]), across=True) + grad('face', (0, '#fffdf0'), (1, '#ffe7c4')) + grad('plate', (0, '#fff8e4'), (1, '#f8d9b8'))
     ink = '#5b2f4b'
     svg = circle(45, 40, 44, 'url(#g)') if near else ''
     svg += path('M31 91q0 -5 6 -5h16q6 0 6 5Z', 'url(#metal)', ink, 1.2) + rect(39, 81, 12, 5.6, 'url(#metal)', 1.6, f'stroke="{ink}" stroke-width="1.1"')
     svg += path('M41.4 81L42.6 62h4.8L48.6 81Z', 'url(#metal)', ink, 1.1)
     svg += path('M43 70c-9 1 -11 -7 -5 -8M47 70c9 1 11 -7 5 -8', stroke=ink, width=2.6) + path('M43 70c-9 1 -11 -7 -5 -8M47 70c9 1 11 -7 5 -8', stroke=metal[0], width=1.2)
-    svg += path('M40 14.5q5 -9 10 0Z', 'url(#metal)', ink, 1.1) + circle(45, 8.4, 2.3, metal[0], f'stroke="{ink}" stroke-width="1"')
+    if alarm:  # Un despertador: dos campanas y el martillo entre ellas.
+        for side in (-1, 1):
+            svg += f'<g transform="translate({45 + side * 17} 15) rotate({side * 38})">' + path('M-9.500 3a9.500 9 0 0 1 19 0Z', 'url(#metal)', ink, 1.200) + circle(0, -7.500, 1.800, metal[0], f'stroke="{ink}" stroke-width=".9"') + path('M-5.500 -.500q1.500 -3.200 4.500 -3.600', stroke='#fff', width=1.200, extra='opacity=".8"') + '</g>'
+        svg += path('M45 13V6M41.500 6H48.500', stroke=ink, width=2.400)
+    else:
+        svg += path('M40 14.5q5 -9 10 0Z', 'url(#metal)', ink, 1.1) + circle(45, 8.4, 2.3, metal[0], f'stroke="{ink}" stroke-width="1"')
     svg += circle(45, 38, 25.4, 'url(#metal)', f'stroke="{ink}" stroke-width="1.4"') + circle(45, 38, 21, 'url(#face)', f'stroke="{ink}" stroke-width="1"')
     for k in range(12):
         a, r = math.radians(k * 30), (16.4 if k % 3 else 15)
@@ -324,6 +329,8 @@ def clock(name, near):
 
 clock('reloj', False)
 clock('reloj-cerca', True)
+clock('despertador', False, alarm=True)
+clock('despertador-cerca', True, alarm=True)
 
 
 # --- Puerta del cuarto -----------------------------------------------------------------
