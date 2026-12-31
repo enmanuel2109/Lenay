@@ -16,12 +16,12 @@
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=e96c541cb653">
+  <link rel="stylesheet" href="juego.css?v=37da1be64161">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
-  <link rel="stylesheet" href="../experiencias.css?v=91eb21d7afc7">
+  <link rel="stylesheet" href="../experiencias.css?v=ec3bed19e232">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=c1f22adcbcc9"></script>
+  <script type="module" src="juego.js?v=3d94a131d3d8"></script>
 </head>
 <body class="copito-page atelier-page">
   <a class="skip-link" href="#partida">Saltar al juego</a>
@@ -122,8 +122,24 @@
           <h2 id="chapters-title">Las cintas de Copito</h2>
         </div>
         <ol class="chapter-list" id="chapter-list"></ol>
-        <p class="room-reward" id="room-goal">Recupera las cinco primeras para abrir el cuarto de Copito.</p>
-        <a class="button room-reward" href="../cuarto/" id="room-reward" hidden>Entrar al cuarto de Copito</a>
+        <a class="room-door is-locked" id="room-door">
+          <svg class="door-lights" viewBox="0 0 360 40" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <path d="M-20 4Q52 44 124 21T268 14T390 12"/>
+            <g><circle cx="18" cy="21" r="4.2"/><circle cx="62" cy="29" r="4.2"/><circle cx="106" cy="26" r="4.2"/><circle cx="152" cy="17" r="4.2"/><circle cx="198" cy="16" r="4.2"/><circle cx="244" cy="16.5" r="4.2"/><circle cx="292" cy="17" r="4.2"/><circle cx="338" cy="16" r="4.2"/></g>
+          </svg>
+          <span class="door-scene" aria-hidden="true">
+            <span class="door-beam"></span>
+            <span class="door-room"><img src="assets/cuarto-puerta.webp" alt="" width="272" height="440" loading="lazy" decoding="async"></span>
+            <img class="door-frame" src="assets/puerta-marco.svg" alt="" width="84" height="104" decoding="async">
+            <img class="door-leaf" src="assets/puerta-hoja.svg" alt="" width="57" height="90" decoding="async">
+            <img class="door-cat" src="assets/copito-quieto.webp" alt="" width="112" height="76" decoding="async">
+          </span>
+          <span class="door-copy">
+            <strong>El cuarto de Copito</strong>
+            <span id="door-status">Se abre con las cinco primeras cintas.</span>
+            <span class="button button-pink door-enter" aria-hidden="true">Entrar</span>
+          </span>
+        </a>
       </section>
       <section class="game-secrets" id="secrets" aria-labelledby="secrets-title">
         <div class="secrets-copy">

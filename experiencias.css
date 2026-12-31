@@ -338,3 +338,23 @@ html:has(.share-dialog[open]) { overflow: hidden; }
   .lost-page .lost-main { padding-block: .8rem; }
   .lost-copy h1 { font-size: 1.7rem; }
 }
+
+/* Luz que une la puerta del juego con el cuarto: sube desde la puerta y se deshace al llegar. */
+.room-veil { display: none; }
+.room-veil:is(.is-rising, :target) {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: block;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 45%), #fffdf2, #ffeccb 38%, #ffd3ea 80%);
+  pointer-events: none;
+}
+.room-veil.is-rising { animation: veil-rise .62s var(--wait, 0s) cubic-bezier(.5, 0, .8, .5) both; }
+@keyframes veil-rise { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+@keyframes veil-lift { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: no-preference) {
+  .room-veil:target { animation: veil-lift 1s .15s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-veil:target { display: none; }
+}

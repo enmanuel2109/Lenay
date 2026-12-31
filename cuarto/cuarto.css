@@ -359,6 +359,10 @@
 .secret-dialog.is-expanded .secret-details { display: none; }
 
 @keyframes room-sweep { 0%, 22% { background-position: 100% 0; } 57%, 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .room-veil:target ~ .room-main .room-scene { animation: room-enter 1.7s cubic-bezier(.16, .7, .3, 1) both; }
+}
+@keyframes room-enter { from { filter: brightness(1.5) saturate(.8); transform: scale(1.13); } }
 @keyframes room-reveal { from { opacity: .55; } to { opacity: 1; } }
 @keyframes cat-stroll { 0%, 12%, 90%, 100% { left: 31%; } 40%, 62% { left: 62%; } }
 @keyframes cat-turn { 0%, 95% { transform: scaleX(1); } 53% { transform: scaleX(-1); } }

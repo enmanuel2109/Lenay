@@ -1,6 +1,8 @@
 import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=b01af1830a1e';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
+// Quien llega por la puerta del juego ve el cuarto antes de que salga la pista.
+const arriving = location.hash === '#entrada' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const progress = readCopitoProgress();
 const lock = document.getElementById('room-lock');
 const unlocked = hasUnlockedCopitoRoom(progress);
@@ -88,5 +90,9 @@ function initRoom(secrets, player) {
     hintButton.focus({ preventScroll: true });
   });
   renderDiscovery();
-  if (!readStored('sessionStorage', hintKey)) hint.showModal();
+  if (readStored('sessionStorage', hintKey)) return;
+  if (!arriving) return hint.showModal();
+  setTimeout(() => {
+    if (!document.querySelector('dialog[open]')) hint.showModal();
+  }, 1900);
 }

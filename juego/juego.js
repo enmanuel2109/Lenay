@@ -1,9 +1,11 @@
 import { chapters, cities, trailFrom } from './niveles.js?v=e4cbb411565c';
 import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
-  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
+  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets, roomTapeIds,
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
 } from '../recursos/cintas-copito.js?v=b01af1830a1e';
+
+import { readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -13,8 +15,7 @@ const overlay = byId('overlay');
 const primary = byId('primary');
 const secondary = byId('secondary');
 const archive = byId('archive');
-const roomReward = byId('room-reward');
-const roomGoal = byId('room-goal');
+const roomDoor = byId('room-door');
 const heading = byId('overlay-title');
 const description = byId('overlay-body');
 const hud = byId('hud');
@@ -252,6 +253,47 @@ function placeSecrets() {
   thread.firstElementChild.setAttribute('d', `M${points.map(point => point.join(' ')).join('L')}`);
 }
 
+// La puerta del cuarto: cerrada, dice cuántas cintas faltan; abierta, cuántos secretos quedan dentro.
+function renderDoor(unlocked, progress) {
+  const status = byId('door-status');
+  roomDoor.classList.toggle('is-locked', !unlocked);
+  if (!unlocked) {
+    roomDoor.removeAttribute('href');
+    const recovered = roomTapeIds.filter(id => Object.hasOwn(progress, id)).length;
+    status.textContent = recovered ? `Llevas ${recovered} de las ${roomTapeIds.length} cintas que la abren.` : 'Se abre con las cinco primeras cintas.';
+    return;
+  }
+  roomDoor.href = '../cuarto/';
+  const saved = readStoredJson('localStorage', 'lenay.cuarto.secretos') ?? readStoredJson('sessionStorage', 'lenay.cuarto.secretos');
+  const left = 3 - Math.min(3, Array.isArray(saved) ? new Set(saved).size : 0);
+  status.textContent = left === 3 ? 'Dentro esconde tres secretos.' : left === 2 ? 'Te quedan dos secretos.' : left ? 'Te queda un secreto.' : 'Ya conoces sus tres secretos.';
+}
+
+// Al entrar, la puerta se abre, Copito pasa y la luz del cuarto llena la pantalla hasta la página siguiente.
+function enterRoom(event) {
+  const link = event.currentTarget;
+  if (!link.href || link.classList.contains('is-opening')) return event.preventDefault();
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  event.preventDefault();
+  link.classList.add('is-opening');
+  const { left, top, width, height } = (link.querySelector('.door-room') ?? link).getBoundingClientRect();
+  const veil = document.createElement('div');
+  veil.className = 'room-veil is-rising';
+  veil.style.setProperty('--x', `${left + width / 2}px`);
+  veil.style.setProperty('--y', `${top + height * .55}px`);
+  veil.style.setProperty('--wait', link === roomDoor ? '.62s' : '0s');
+  (document.fullscreenElement ?? document.body).append(veil);
+  veil.addEventListener('animationend', () => location.assign('../cuarto/#entrada'), { once: true });
+}
+roomDoor.addEventListener('click', enterRoom);
+archive.addEventListener('click', enterRoom);
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  document.querySelector('.room-veil')?.remove();
+  document.querySelectorAll('.is-opening').forEach(link => link.classList.remove('is-opening'));
+  renderChapters();
+});
+
 function renderChapters() {
   const secrets = readCopitoSecrets();
   renderSecrets(secrets);
@@ -259,8 +301,7 @@ function renderChapters() {
   const marks = readCopitoMarks();
   const activeRun = readCopitoRun();
   const unlocked = hasUnlockedCopitoRoom(progress);
-  roomReward.hidden = !unlocked;
-  roomGoal.hidden = unlocked;
+  renderDoor(unlocked, progress);
   chapterList.replaceChildren(...chapters.map(({ id, name }, position) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
