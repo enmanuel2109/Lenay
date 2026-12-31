@@ -1,5 +1,5 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=6898838e73b5';
-import { pieces, pieceScale, sheetVersion } from './piezas.js?v=af9bdc4c7c5f';
+import { chapters, cities, trailFrom } from './niveles.js?v=9cd02159ffe9';
+import { pieces, pieceScale, sheetVersion } from './piezas.js?v=c5c9948448e1';
 
 const Phaser = window.Phaser;
 export const height = 520;
@@ -11,6 +11,7 @@ const catWidth = 52;
 const catHeight = 32;
 const spawn = [89, 440];
 const crumbleDelay = 690;
+const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
 const gestures = ['parpadea', 'parpadea', 'parpadea', 'oreja', 'mira'];
@@ -85,6 +86,7 @@ export class CopitoScene extends Phaser.Scene {
     this.surfaces = this.level.platforms.map((data, id) => this.buildPlatform(id, ...data));
     this.moving = this.surfaces.filter(platform => platform.travel || platform.rise);
     this.fragile = this.surfaces.filter(platform => platform.fragile);
+    this.winds = (this.level.winds ?? []).map((data, id) => this.buildWind(id, ...data));
     this.clocks = this.level.clocks.map(([x, y]) => this.buildClock(x, y));
     this.door = this.buildDoor(...this.level.exit);
     this.sparks = this.level.sparks.flatMap(([x, y], id) => this.collectedSparks.has(id) ? [] : [{ ...this.buildSpark(x, y), id }]);
@@ -279,6 +281,70 @@ export class CopitoScene extends Phaser.Scene {
     this.tweens.add({
       targets: cloth, press: 1, duration: 620, ease: 'Elastic.Out',
       onUpdate: () => skin.setScale(1 / pieceScale, cloth.press / pieceScale).setY(y - 2 + 34 * (1 - cloth.press)),
+    });
+  }
+
+  // Una zona de viento, con una manga que cuelga, se levanta para avisar y ondea con la racha.
+  buildWind(id, x, width, push, sockX, sockY) {
+    this.piece(sockX, sockY - 1, 'mastil').setOrigin(.5, 1).setDepth(1.4);
+    const sock = this.piece(sockX, sockY - 105, 'manga', 1.15).setOrigin(.04, .5).setDepth(1.5);
+    return { x, width, push, sock, time: id * 900, force: 0, state: 'calm', next: 0, inside: false };
+  }
+
+  // Devuelve cuánto empuja el viento a Copito en este momento.
+  blowWinds(delta) {
+    let gust = 0;
+    for (const wind of this.winds) {
+      const { x, width, push, sock } = wind;
+      wind.time = (wind.time + delta) % (breeze.calm + breeze.blow);
+      const blowing = wind.time - breeze.calm;
+      const state = blowing >= 0 ? 'blow' : blowing >= -breeze.warn ? 'warn' : 'calm';
+      const inside = this.cat.x > x && this.cat.x < x + width;
+      if (state !== wind.state && state === 'blow' && inside) this.handlers.sound('gust');
+      wind.state = state;
+      wind.force += ((state === 'blow' ? 1 : 0) - wind.force) * Math.min(1, delta / 110);
+      const side = Math.sign(push);
+      const lift = state === 'blow' ? 4 : state === 'warn' ? 44 : 76;
+      const flutter = this.reducedMotion ? 0 : Math.sin(wind.time / (state === 'blow' ? 55 : 190)) * (state === 'calm' ? 2 : 5);
+      const angle = side > 0 ? lift + flutter : 180 - lift - flutter;
+      sock.angle += Phaser.Math.Angle.ShortestBetween(sock.angle, angle) * Math.min(1, delta / 130);
+      if (inside && !wind.inside) this.handlers.message(side > 0 ? 'Viento a favor. Salta con la racha para llegar más lejos.' : 'Viento en contra. Espera a que amaine para saltar.');
+      wind.inside = inside;
+      if (inside) gust += push * wind.force;
+      if (state !== 'calm') this.litter(wind, delta, state === 'blow');
+    }
+    return gust;
+  }
+
+  // Pétalos, hojas y trazos de aire que cruzan la zona.
+  litter(wind, delta, strong) {
+    wind.next -= delta;
+    if (this.reducedMotion || wind.next > 0) return;
+    wind.next = strong ? 38 : 150;
+    const { x, width, push } = wind;
+    const left = Math.max(x, this.corner().x - 60);
+    const right = Math.min(x + width, this.corner().x + this.view.width + 60);
+    if (right - left < 40) return;
+    const side = Math.sign(push);
+    const streak = strong && Math.random() < .36;
+    const name = streak ? 'racha' : Math.random() < (this.city === 'miami' ? .55 : .25) ? 'hoja' : 'petalo';
+    const reach = strong ? Phaser.Math.Between(190, 330) : Phaser.Math.Between(50, 90);
+    const start = Phaser.Math.Between(left, right) - side * reach / 2;
+    const top = Phaser.Math.Between(50, 410);
+    const art = this.piece(start, top, name, streak ? 1 : Phaser.Math.FloatBetween(.8, 1.25)).setDepth(streak ? .5 : 8).setAlpha(0);
+    if (streak) art.setFlipX(side < 0);
+    else art.setAngle(Phaser.Math.Between(0, 360));
+    const flight = { t: 0 };
+    const wave = Phaser.Math.Between(8, 20);
+    this.tweens.add({
+      targets: flight, t: 1, duration: strong ? 760 : 900,
+      onUpdate: () => {
+        const { t } = flight;
+        art.setPosition(start + side * reach * t, top + Math.sin(t * 5) * (streak ? 4 : wave) + (strong ? 0 : 26 * t));
+        if (!streak) art.angle += side * 5;
+        art.setAlpha(Math.min(1, t * 5, (1 - t) * 4));
+      },
+      onComplete: () => art.destroy(),
     });
   }
 
@@ -674,7 +740,9 @@ export class CopitoScene extends Phaser.Scene {
     const { body } = cat;
     const grounded = body.blocked.down;
     const direction = Number(handlers.held('right')) - Number(handlers.held('left'));
-    body.setVelocityX(direction * speed);
+    // En el suelo, el viento solo frena o ayuda al andar: quieto, Copito aguanta.
+    const gust = this.blowWinds(delta) * (grounded ? (direction ? .4 : 0) : 1);
+    body.setVelocityX(direction * speed + gust);
     if (grounded) this.groundAt = time;
     if (handlers.takeJump()) this.jumpUntil = time + 125;
     if (time <= this.jumpUntil && time - this.groundAt < 95) {

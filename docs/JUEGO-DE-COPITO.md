@@ -13,6 +13,7 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | Antes de las doce | Combina las plataformas móviles con balcones que ceden poco después de pisarlos |
 | Un salto de más | Estrena los toldos tensados, que lanzan a Copito el doble de alto que un salto |
 | Último piso | Estrena los ascensores: hay que subirse a tiempo y saltar a la altura justa |
+| Viento de levante | Estrena las rachas: a favor llevan más lejos y en contra hay que esperar la calma. Las mangas avisan |
 
 Las cinco primeras cintas (`roomTapeIds`) abren [el cuarto de Copito](CUARTO-DE-COPITO.md), donde tres objetos esconden vídeos del rodaje.
 
@@ -70,6 +71,7 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | Antes de las doce | Detrás de la puerta, saltando por encima sin entrar |
 | Un salto de más | En Miami, rebotando hacia atrás en el toldo que sigue a la plataforma móvil |
 | Último piso | En Barcelona, saltando hacia atrás desde lo más alto del tercer ascensor |
+| Viento de levante | En Miami, saltando hacia atrás desde el segundo reloj con la racha |
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
 
@@ -80,7 +82,7 @@ El lienzo tiene los píxeles reales de la pantalla. `sceneDetail()` en `juego.js
 ## Mantenimiento
 
 - `juego/index.html` y `juego/juego.css` definen la interfaz y los controles. `juego/juego.js` inicia Phaser y conecta los botones, el teclado y el selector de recorridos.
-- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad, opciones]`. Omite la ciudad para una plataforma compartida. Usa `{ travel, pace }` para el desplazamiento horizontal y su velocidad, `{ fragile: true }` para un balcón que se recompone tras unos segundos, `{ rise, pace }` para un ascensor que sube esas unidades y vuelve (`high: true` lo empieza arriba, para alternar dos) o `{ bounce: true }` para un toldo que rebota, siempre de 104 de ancho y por debajo de `y` 390 para que Copito no salga de la pantalla. Añade también el `id` del nivel a `tapeIds` en `recursos/cintas-copito.js`. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
+- `juego/escena.js` contiene la física de Arcade, la cámara, la animación y el cambio de ciudad. `juego/niveles.js` define las plataformas como `[x, y, anchura, ciudad, opciones]`. Omite la ciudad para una plataforma compartida. Usa `{ travel, pace }` para el desplazamiento horizontal y su velocidad, `{ fragile: true }` para un balcón que se recompone tras unos segundos, `{ rise, pace }` para un ascensor que sube esas unidades y vuelve (`high: true` lo empieza arriba, para alternar dos) o `{ bounce: true }` para un toldo que rebota, siempre de 104 de ancho y por debajo de `y` 390 para que Copito no salga de la pantalla. Añade también el `id` del nivel a `tapeIds` en `recursos/cintas-copito.js`. El viento va en `winds` como `[x, anchura, empuje, manga x, manga y]`; pon la manga a la izquierda del reloj, porque a la derecha sale el botón 11:11, y sobre plataformas con `y` 255 o más, para que en el móvil no la tapen los corazones. Cada racha dura 2 s tras 2,3 s de calma, y la manga se levanta 0,75 s antes. Pon cada reloj en una plataforma compartida y revisa la distancia de salto desde la anterior.
 - `recursos/cintas-copito.js` usa `localStorage` con la clave `lenay.copito.cintas` y guarda la mejor puntuación de cada cinta. El cuarto consulta esa misma clave al abrirse. También usa `sessionStorage` como respaldo. `lenay.copito.partida` guarda el nivel activo y el último reloj alcanzado, junto con la ciudad, las vidas y los objetos recogidos. Al cargar, el juego ofrece continuar esa partida o abre el primer nivel pendiente según las cintas ya recuperadas.
 - `cuarto/archivos.js` asocia los tres objetos del cuarto a sus vídeos de rodaje. El cuarto se desbloquea al completar los cinco primeros niveles.
 - Sirve el repositorio desde la raíz con `python3 -m http.server 8000` y abre [el juego local](http://localhost:8000/juego/). Comprueba los saltos en ambas ciudades, los botones pulsados a la vez, la vuelta al reloj, la séptima caída y que la quinta cinta abra el cuarto y que sus tres objetos abran sus vídeos. Cambia las versiones `?v=` de los archivos editados antes de publicar y ejecuta `python3 scripts/check_site.py`.

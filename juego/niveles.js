@@ -161,4 +161,26 @@ export const chapters = [
     secret: [2155, 60, 'barcelona'],
     exit: [3540, 440],
   },
+  {
+    id: 'viento',
+    name: 'Viento de levante',
+    intro: 'Hoy sopla fuerte desde el mar. Fíjate en las mangas: a favor llegas más lejos y en contra toca esperar.',
+    width: 4330,
+    city: 'barcelona',
+    platforms: [
+      [0, 440, 250], [560, 420, 110, 'barcelona'], [720, 340, 110, 'barcelona'], [880, 262, 150],
+      [1110, 368, 100, 'miami'], [1355, 318, 100, 'miami'], [1590, 256, 150],
+      [2080, 284, 110, 'barcelona'], [2240, 200, 110, 'barcelona'], [2400, 262, 150],
+      [2610, 402, 104, 'miami', { bounce: true }], [3060, 300, 100, 'miami'], [3230, 258, 150],
+      [3450, 325, 100, 'barcelona'], [3620, 262, 100, 'barcelona', { travel: 130, pace: 110 }],
+      [3930, 326, 95, 'barcelona', { fragile: true }], [4080, 440, 250],
+    ],
+    // Zonas de viento [x, anchura, empuje, manga x, manga y]. Con empuje negativo sopla en contra.
+    winds: [[180, 510, 130, 222, 440], [1040, 550, -130, 893, 262], [1700, 480, 130, 1603, 256], [2560, 560, 130, 2413, 262], [3400, 640, -120, 3243, 258]],
+    clocks: [[955, 262], [1665, 256], [2475, 262], [3305, 258]],
+    sparks: [[410, 300], [1910, 160], [3760, 182]],
+    tape: [2295, 156],
+    secret: [1300, 138, 'miami'],
+    exit: [4240, 440],
+  },
 ];

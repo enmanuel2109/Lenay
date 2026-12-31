@@ -279,6 +279,20 @@ def cabin(name, ink, metal, glow_tone):
 cabin('miami-cabina', M_INK, ('#ffd9b8', '#d58494'), '#ffd6e4')
 cabin('barcelona-cabina', B_INK, ('#f6dfb4', '#7fae97'), '#e6f6df')
 
+# --- Viento: manga, mástil, pétalos y rachas ----------------------------------------------
+sock_defs = grad('cloth', (0, '#ffffff66'), (.5, '#ffffff00'), (1, '#4a1f4038'))
+svg, cuts = '', [2, 13, 23, 32, 40, 47]
+half = lambda x: 9.5 - 4.8 * (x - 2) / 45  # La manga se estrecha hacia la punta.
+for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
+    svg += path(f'M{a} {11 - half(a):.2f}L{b} {11 - half(b):.2f}V{11 + half(b):.2f}L{a} {11 + half(a):.2f}Z', '#fff0df' if k % 2 else '#e0709a', M_INK, .9)
+edge = f'M2 {11 - half(2):.2f}L47 {11 - half(47):.2f}V{11 + half(47):.2f}L2 {11 + half(2):.2f}Z'
+svg += path(edge, 'url(#cloth)', M_INK, 1.400) + f'<ellipse cx="2.600" cy="11" rx="2" ry="9.300" fill="#a94c78" stroke="{M_INK}" stroke-width="1.2"/>'
+piece('manga', 50, 22, svg, sock_defs)
+piece('mastil', 16, 118, rect(4, 112, 8, 5, 'url(#pole)', 1.500, f'stroke="{M_INK}" stroke-width="1.1"') + rect(6.600, 6, 2.800, 107, 'url(#pole)', 1, f'stroke="{M_INK}" stroke-width="1"') + circle(8, 5, 3.200, '#ffd98f', f'stroke="{M_INK}" stroke-width="1.1"'), grad('pole', (0, '#ffe9cf'), (1, '#c98a8f'), across=True))
+piece('petalo', 13, 10, path('M1.500 6Q2 1.500 7 1.500Q12 2 11.500 5Q9 9 5 8.500Q2 8.500 1.500 6Z', '#f08cc4', '#a03a80', .800) + path('M3.500 6Q6.500 4 9.500 4', stroke='#fff0fa', width=.900))
+piece('hoja', 17, 9, path('M1 5Q6 .5 16 3.500Q10 9 1 5Z', '#7fae7a', '#3b6650', .800) + path('M2.500 5Q8 4 14 3.800', stroke='#dcefc9', width=.800))
+piece('racha', 84, 16, path('M3 11Q24 4 46 8T80 6', stroke='#fff', width=2.200, extra='opacity=".75"') + path('M18 14Q36 10 58 12.500', stroke='#fff', width=1.300, extra='opacity=".55"'))
+
 # --- Bombillas de las plataformas compartidas ------------------------------------------
 glow = '<radialGradient id="g"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd980" stop-opacity=".45"/><stop offset="1" stop-color="#ffc864" stop-opacity="0"/></radialGradient>'
 piece('bombilla', 20, 22, circle(10, 12, 10, 'url(#g)') + rect(8.7, 5.4, 2.6, 3, '#4b2f45', .6) + circle(10, 11.4, 3.3, '#fff2b5', 'stroke="#a0603f" stroke-width=".8"') + circle(9, 10.4, 1, '#fff'), glow)
