@@ -301,6 +301,14 @@
   animation: room-sweep 5.2s -3s linear infinite;
 }
 .room-cat:is(:hover, :focus-visible, :active), .room-cat:is(:hover, :focus-visible, :active) span { animation-play-state: paused; }
+/* Mientras una pieza hace su gesto (tactil.js), un lienzo ocupa el sitio del dibujo. */
+.room-touch { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.room-puppet { position: absolute; max-width: none; aspect-ratio: 1; image-rendering: pixelated; pointer-events: none; }
+.is-touched .room-object-art { transform: none !important; }
+.is-touched .room-object-art img, .is-touched .room-object-art::after, .is-petted span { visibility: hidden; }
+.cat-pet { position: absolute; bottom: 0; left: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
+.room-object.room-cat.is-petted, .room-cat.is-petted span { animation-play-state: paused; }
+.room-scene.is-curious { cursor: pointer; }
 /* En el final, Copito deja su paseo y va a sentarse. */
 .is-finale .room-object.room-cat { animation: none; }
 .room-object.room-cat.is-away { visibility: hidden; }

@@ -34,7 +34,7 @@ if (unlocked) {
 async function loadRoom() {
   const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
     import('./archivos.js?v=37b6b0d1e40e'),
-    import('./reproductor.js?v=3766879bf01f'),
+    import('./reproductor.js?v=ab3a96ef01d8'),
     import('./paseo.js?v=d09f5c35e610'),
     import('./album.js?v=6ac017cbd033'),
   ]);
@@ -110,6 +110,9 @@ window.addEventListener('pageshow', event => {
 function initRoom(secrets, player, view, initRoomAlbum) {
   // Los adornos se cargan aparte: si fallan, el cuarto sigue igual.
   const life = import('./vida.js?v=8eb9139aa2e9');
+  // Con movimiento reducido no hay gestos: cada secreto se abre al tocarlo.
+  let touch;
+  if (!calm) import('./tactil.js?v=056a6300eefc').then(({ initRoomTouch }) => initRoomTouch()).then(ready => { touch = ready; }).catch(() => {});
   const finaleKey = 'lenay.cuarto.final';
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
@@ -125,6 +128,7 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   const list = document.getElementById('secret-files');
   const album = initRoomAlbum(objects, secrets, iconOf, openSecret);
   let opener;
+  let reacting;
   let shown;
   let isNew = false;
   let finale;
@@ -143,7 +147,7 @@ function initRoom(secrets, player, view, initRoomAlbum) {
       rest();
       return;
     }
-    if (document.querySelector('dialog[open]')) return;
+    if (reacting || document.querySelector('dialog[open]')) return;
     writeStored('localStorage', finaleKey, 'visto');
     play();
   }
@@ -202,7 +206,23 @@ function initRoom(secrets, player, view, initRoomAlbum) {
     renderDiscovery();
   }
 
-  for (const object of objects) object.addEventListener('click', () => openSecret(object));
+  // Primero el gesto y después el secreto. Con un segundo toque se abre sin esperar.
+  async function touchSecret(object) {
+    if (!touch || reacting === object) {
+      reacting = undefined;
+      return openSecret(object);
+    }
+    reacting = object;
+    player.prime();
+    try {
+      await touch.react(object);
+    } catch { /* Sin gesto, el secreto se abre igual. */ }
+    if (reacting !== object) return;
+    reacting = undefined;
+    if (!document.querySelector('dialog[open], .room-scene.is-finale')) openSecret(object);
+  }
+
+  for (const object of objects) object.addEventListener('click', () => touchSecret(object));
   dialog.addEventListener('close', () => {
     player.close();
     opener?.focus({ preventScroll: true });
@@ -223,6 +243,6 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   if (readStored('sessionStorage', hintKey)) return;
   if (!arriving) return hint.showModal();
   setTimeout(() => {
-    if (!document.querySelector('dialog[open]')) hint.showModal();
+    if (!reacting && !document.querySelector('dialog[open]')) hint.showModal();
   }, 1900);
 }

@@ -59,3 +59,10 @@ Se recorrieron las pantallas públicas, se abrieron objetos y ventanas, y se con
 - `lenay.cuarto.puerta` (localStorage) recuerda que la puerta ya se abrió; después se entra directamente. Para volver a verla: `/cuarto/#puerta`.
 - Con movimiento reducido no hay escena: se entra sin esperar.
 - El arte (`puerta.webp`, `puerta-hoja.webp` y `cintas.webp`) se genera con `scripts/puerta_cuarto.py`, que usa las reglas de color de `scripts/objetos_cuarto.py`.
+
+## Lo que pasa al tocar
+
+- `cuarto/tactil.js` guarda los gestos. Cada secreto hace el suyo durante cerca de un segundo y después se abre; un segundo toque lo abre sin esperar. Desde el álbum se abre directamente.
+- Durante el gesto, un lienzo (`.room-puppet`) sustituye al dibujo en su sitio. Las notas, pétalos, corazones y luces van en `.room-touch`, que cubre el cuarto y solo trabaja mientras hay algo que mover.
+- Los adornos con sorpresa están en `extras`, con su zona en celdas de 3 px: cámara, bombillas, jarrón, buganvilla, taza, bobina, cuaderno y reloj. No son secretos ni cuentan en el álbum.
+- Con movimiento reducido no hay gestos: los secretos se abren al momento.

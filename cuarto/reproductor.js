@@ -103,6 +103,8 @@ export function initRoomPlayer() {
   function start() {
     if (video.error) video.load();
     video.play().catch(error => {
+      // Si el navegador pide otro toque, se ve el botón de reproducir y no la carga.
+      if (error.name === 'NotAllowedError') player.classList.remove('is-loading');
       if (active && error.name !== 'AbortError' && error.name !== 'NotAllowedError') {
         message('No se pudo cargar el vídeo. Toca Reproducir para reintentar.');
       }
@@ -232,6 +234,10 @@ export function initRoomPlayer() {
   }
 
   return {
+    // Safari solo deja sonar un vídeo preparado durante el toque: el gesto del objeto lo retrasa un segundo.
+    prime() {
+      if (!active) video.load();
+    },
     open(file) {
       unload();
       active = true;
