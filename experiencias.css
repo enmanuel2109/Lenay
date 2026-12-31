@@ -1,0 +1,358 @@
+.atelier-page {
+  --page-width: min(64rem, calc(100% - var(--page-gutter) - var(--page-gutter)));
+  --atelier-border: #e7bae2;
+  --atelier-halo: #b36ba92d;
+  --atelier-polish: inset 0 1px 0 #fff, 0 .48rem 1.45rem var(--atelier-halo);
+  accent-color: #a13783;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.atelier-page::before {
+  background:
+    linear-gradient(180deg, #f8d4ef22 0, #fbeef7b3 22rem, var(--canvas) 39rem),
+    url("assets/once-once/cielo-dream-pop.webp") center top / max(100%, 62rem) auto no-repeat;
+}
+.atelier-page .site-header {
+  background: linear-gradient(105deg, #fff5fcd9, #f5e5fceb 56%, #fbdcf1f2);
+  box-shadow: 0 .25rem .95rem #98528d20;
+}
+/* Cabecera, título y contenido comparten los mismos bordes en todas las páginas. */
+.atelier-page :is(.subpage-header, main.wrap) { width: var(--page-width); max-width: none; }
+.atelier-page .button:focus-visible { outline-offset: 3px; }
+
+.atelier-heading {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--card-gap);
+  min-height: calc(clamp(2.85rem, 7.4vw, 5.2rem) + 2 * var(--panel-padding));
+  margin-block-end: var(--card-gap);
+  padding: .6rem var(--panel-padding);
+  border: 1px solid #fff9;
+  border-radius: var(--border-radius);
+  background:
+    linear-gradient(101deg, #fff3f9f2 4%, #fde8fad1 49%, #efd8f956 100%),
+    url("assets/once-once/cielo-dream-pop-movil.webp") right 61% / cover no-repeat;
+  box-shadow: var(--atelier-polish);
+}
+@media (min-width: 42rem) and (max-height: 50rem) {
+  .atelier-heading { min-height: 0; padding-block: .4rem; }
+}
+.atelier-heading::before,
+.atelier-heading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  background: url("assets/brillos/destello.webp") center / contain no-repeat;
+  pointer-events: none;
+  animation: glint 3.6s ease-in-out infinite;
+}
+.atelier-heading::after {
+  top: -2%;
+  right: 8%;
+  width: clamp(2.6rem, 7vw, 5rem);
+}
+.atelier-heading::before {
+  bottom: -8%;
+  right: 1%;
+  width: clamp(2.2rem, 5vw, 3.8rem);
+  animation-delay: -1.8s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-heading::before, .atelier-heading::after { animation: none; }
+}
+.atelier-heading h1 {
+  margin: 0;
+  color: var(--heading-berry);
+  font: 680 var(--title-page)/1.07 var(--display);
+  letter-spacing: -.045em;
+  text-shadow: 0 1px #fff3ff;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.atelier-page h1 :is(em, span) { color: var(--heading-lilac); font-style: normal; white-space: normal; }
+.atelier-page :is(.postcard-controls h2, .game-below h2, .lock-copy h2) {
+  color: var(--heading-berry);
+  font: 680 var(--title-section)/1.07 var(--display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.atelier-page :is(.game-note h2, .chat-dialog h2, .room-dialog h2, .chat-name, .chapter-title) {
+  color: var(--heading-berry);
+  font: 680 var(--title-card)/1.13 var(--display);
+  letter-spacing: -.025em;
+}
+.atelier-page .decorate-tray h2 {
+  color: var(--heading-lilac);
+  font-size: var(--label-size);
+}
+.atelier-page :is(.atelier-heading p, .game-note p, .game-below section > p, .lock-copy p, .room-dialog p, .chat-dialog p, .decorate-hint) {
+  color: var(--caption-ink);
+  font-size: var(--subtitle-size);
+  line-height: 1.5;
+}
+.atelier-page :is(.chat-presence, .postcard-caption, .decorate-status) {
+  color: var(--caption-ink);
+  font-size: var(--label-size);
+}
+
+.atelier-sticker {
+  width: clamp(2.85rem, 7.4vw, 5.2rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: rotate(9deg);
+  filter: drop-shadow(0 .31rem .52rem #a85cae55);
+}
+.atelier-page :is(.postcard-main, .copito-main, .room-main, .decorate-main, .boluda-layout) {
+  padding-block: var(--card-gap) var(--section-gap);
+}
+.atelier-page :is(.decorate-workshop, .chat-shell, .room-cabinet),
+.atelier-page .game-cabinet:not(:fullscreen, .is-expanded) { padding: var(--frame-padding); }
+.atelier-page :is(.postcard-controls, .lock-copy, .game-help, .game-levels, .game-secrets) { padding: var(--panel-padding); }
+
+.atelier-page :is(.postcard-controls, .decorate-workshop, .chat-shell, .room-lock, .room-cabinet, .game-help, .game-levels),
+.atelier-page .game-cabinet:not(:fullscreen, .is-expanded) {
+  border: 1px solid var(--atelier-border);
+  border-radius: var(--border-radius);
+  background: linear-gradient(139deg, #fff5fc, #f9e9fc 62%, #efebff);
+  box-shadow: var(--atelier-polish);
+}
+.atelier-page :is(.postcard-flip, .decorate-viewport) { border-radius: .9rem; }
+.atelier-page .postcard-face { box-shadow: 0 .42rem 1.15rem #76477844; }
+.atelier-page .postcard-steps {
+  padding: .24rem;
+  border: 1px solid #ead4e7;
+  border-radius: .9rem;
+  background: #fff8fe;
+}
+.atelier-page .postcard-steps li { border: 0; border-radius: .64rem; }
+.atelier-page .postcard-steps [aria-current] {
+  color: var(--heading-berry);
+  background: linear-gradient(180deg, #ffe7f9, #f5c5e8);
+  box-shadow: inset 0 1px #fff, 0 1px 3px #993c7429;
+}
+.atelier-page :is(.postcard-controls textarea, .postcard-address input, .chat-compose input) {
+  border-color: #d7aed7;
+  background: #fffaff;
+  border-radius: .74rem;
+}
+.atelier-page :is(.postcard-gif, .decorate-palette button) {
+  border-color: #e6c6e4;
+  border-radius: .7rem;
+  background-image: linear-gradient(156deg, #ffffffa1, #eccbf92e);
+}
+
+.atelier-page .decorate-viewport {
+  border-color: #b77cab;
+  background: #f3def7;
+  box-shadow: inset 0 0 0 .12rem #ffffffb3;
+}
+.atelier-page .decorate-tray {
+  border-color: #dec1e4;
+  border-radius: .85rem;
+  background: linear-gradient(150deg, #fff2fc, #eddef8);
+}
+
+.boluda-page.atelier-page .boluda-intro {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+}
+.atelier-page .boluda-layout { gap: var(--card-gap); padding-block-end: var(--card-gap); }
+@media (max-height: 44rem) {
+  .boluda-page.atelier-page .boluda-intro { min-height: 0; padding-block: .45rem; }
+}
+.atelier-page .chat-shell { grid-template-columns: minmax(0, 1fr); }
+.atelier-page .chat-topbar {
+  background: linear-gradient(116deg, #fff1fbd9 12%, #f2dcfaba 72%, #fddaf2d4),
+    url("assets/once-once/cielo-dream-pop-movil.webp") center 49% / cover no-repeat;
+}
+.atelier-page .chat-history {
+  background: linear-gradient(140deg, #fbebf4d9, #f6eaffc4),
+    url("assets/once-once/cielo-dream-pop.webp") center 66% / cover no-repeat;
+}
+.atelier-page .chat-compose { background: #faeaf8; }
+.atelier-page .chat-bubble { box-shadow: 0 .17rem .45rem #a66a9a23; }
+.atelier-page .chat-send:disabled { border-color: #d9c0e2; color: #6f5480; background: #eee0f6; }
+.atelier-page .chat-send:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(180deg, #a4478d, #822664);
+}
+
+.atelier-page .game-cabinet:not(:fullscreen, .is-expanded) .game-screen {
+  border-radius: .92rem;
+  box-shadow: 0 0 0 1px #bf8ab432, 0 .36rem .84rem #77406c35;
+}
+.atelier-page .game-note {
+  border-color: #f0c2e6;
+  border-radius: 1.12rem;
+  background-image: linear-gradient(135deg, #fffaffc9, #eddbf9a0);
+}
+.atelier-page :is(.game-tool, .game-key, .video-tool) {
+  background-image: linear-gradient(180deg, #fff7 0%, #fff2 46%, #a567b321 100%);
+  box-shadow: inset 0 1px 0 #fff8, 0 .12rem .35rem #8e4a8f26;
+}
+.atelier-page :is(.room-dialog, .chat-dialog) {
+  border-color: #ebbbdf;
+  border-radius: 1.2rem;
+  background-image: linear-gradient(130deg, #fff6fc, #eee1fa);
+}
+
+@media (max-width: 42rem) {
+  .atelier-page::before {
+    background:
+      linear-gradient(180deg, #f8d4ef44, #fbeef77a 47%, var(--canvas)) center top / 100% calc(66.667vw + 2px) no-repeat,
+      url("assets/once-once/cielo-dream-pop-movil.webp") center top / 100% auto no-repeat;
+  }
+  .atelier-page .postcard-intro p { margin-top: .45rem; }
+}
+@media (max-width: 32rem) {
+  .boluda-page.atelier-page .boluda-intro { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .atelier-page .boluda-visualizer { justify-self: start; }
+}
+
+/* Compartir en Stories y WhatsApp, común a Postales y Decora */
+.share-dialog {
+  width: min(42rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #fff9fd;
+  border-radius: 1.5rem;
+  background: linear-gradient(125deg, #fff5fa, #f8e8f7 53%, #eee4fa);
+  color: var(--caption-ink);
+  box-shadow: 0 1.2rem 3.5rem #3c194d59, 0 0 2.4rem #f0b2e377;
+}
+.share-dialog::backdrop { background: #39204466; backdrop-filter: blur(.24rem); }
+html:has(.share-dialog[open]) { overflow: hidden; }
+.share-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+.share-head h2 {
+  color: var(--heading-berry);
+  font: 680 var(--title-card)/1.13 var(--display);
+  letter-spacing: -.025em;
+}
+.share-head h2:focus { outline: none; }
+.share-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #dab6df;
+  border-radius: 50%;
+  color: #6b2a5b;
+  background: linear-gradient(#fff9ff, #f3def7);
+  box-shadow: inset 0 1px #fff, 0 .16rem .45rem #8d569b29;
+  font: 500 1.6rem/1 var(--body);
+  cursor: pointer;
+}
+.share-body { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; gap: clamp(.8rem, 4vw, 2rem); }
+.share-frame {
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  background: linear-gradient(160deg, #f6cdea, #ddd0f8);
+  box-shadow: 0 .5rem 1.4rem #6f367338;
+}
+.share-frame img:not([hidden]) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.share-options { display: grid; gap: .55rem; }
+.share-options .button { padding-inline: .5rem; }
+.share-options p { margin: 0; font-size: var(--label-size); line-height: 1.45; }
+.share-options .share-tip { font-size: var(--small-size); }
+.share-status:empty { display: none; }
+.share-status { color: var(--heading-berry); font-weight: 650; }
+.share-options .button:disabled { opacity: .55; }
+.share-options .share-wish { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; }
+.share-wish legend { font-size: var(--label-size); font-weight: 650; }
+.share-wish label { flex: 1 1 auto; }
+.share-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+@media (min-width: 36.01rem) and (max-height: 40rem) {
+  .share-body { grid-template-columns: max(9rem, (100dvh - 9rem) * .5625) minmax(0, 1fr); }
+}
+@media (max-width: 36rem) {
+  .share-body { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .share-frame { width: min(62vw, 21dvh + 2rem); margin-inline: auto; }
+  .share-options { text-align: center; }
+  .share-options legend { margin-inline: auto; }
+}
+
+/* Página 404: ocupa la ventana entera, sin depender de la barra del navegador. */
+.lost-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.lost-page::before {
+  background:
+    radial-gradient(ellipse at 50% 72%, #fff1fbb8, transparent 60%),
+    #edb7e4 url("assets/once-once/cielo-dream-pop.webp") center 66% / cover no-repeat;
+}
+.lost-page .lost-main {
+  display: grid;
+  place-content: center;
+  place-items: center;
+  gap: clamp(1.2rem, 4vmin, 2.4rem) clamp(1.5rem, 5vw, 4.5rem);
+  padding-block: 1.6rem max(1.6rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.lost-copy { max-width: 31rem; }
+.lost-copy h1 {
+  margin: .8rem 0 .6rem;
+  color: var(--heading-berry);
+  font: 680 var(--title-page)/1.07 var(--display);
+  letter-spacing: -.045em;
+  text-shadow: 0 1px #fff3ff;
+  text-wrap: balance;
+}
+.lost-copy > p:not(.album-byline) { margin: 0 0 1.2rem; color: #5b2f63; font-size: var(--subtitle-size); font-weight: 550; line-height: 1.5; text-wrap: balance; }
+.lost-scene {
+  position: relative;
+  order: -1;
+  width: 86vw;
+  width: min(86vw, 27rem, 52svh);
+  aspect-ratio: 1.22;
+}
+.lost-scene .dream-tv { inset: 5%; }
+.lost-scene .dream-tv-clock { margin-inline-end: .2rem; }
+.lost-scene .lost-city { object-position: 88% center; }
+.lost-scene .lost-copito {
+  position: absolute;
+  left: 20%;
+  bottom: -2%;
+  width: 34%;
+  height: auto;
+  filter: drop-shadow(0 .2rem .2rem #47203766);
+}
+@media (min-width: 40rem) and (orientation: landscape) {
+  .lost-page .lost-main { grid-template-columns: minmax(0, 1fr) auto; }
+  .lost-scene { order: 0; width: 44vw; width: min(44vw, 36rem, 92svh); }
+}
+@media (max-height: 30rem) {
+  .lost-page .lost-main { padding-block: .8rem; }
+  .lost-copy h1 { font-size: 1.7rem; }
+}
+
+/* Luz que une la puerta del juego con el cuarto: sube desde la puerta y se deshace al llegar. */
+.room-veil { display: none; }
+.room-veil:is(.is-rising, :target) {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: block;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 45%), #fffdf2, #ffeccb 38%, #ffd3ea 80%);
+  pointer-events: none;
+}
+.room-veil.is-rising { animation: veil-rise .62s var(--wait, 0s) cubic-bezier(.5, 0, .8, .5) both; }
+@keyframes veil-rise { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+@keyframes veil-lift { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: no-preference) {
+  .room-veil:target { animation: veil-lift 1s .15s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-veil:target { display: none; }
+}

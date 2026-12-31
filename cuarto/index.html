@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6ddec">
+  <title>El cuarto de Copito — Lenay</title>
+  <meta name="description" content="Completa los once niveles de Copito por la ciudad y explora su cuarto para descubrir ocho secretos detrás de cámaras de Lenay.">
+  <link rel="canonical" href="https://lenay-music.com/cuarto/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lenay">
+  <meta property="og:title" content="El cuarto de Copito — Lenay">
+  <meta property="og:description" content="Once cintas abren la habitación. Dentro, Copito guarda ocho secretos.">
+  <meta property="og:url" content="https://lenay-music.com/cuarto/">
+  <meta property="og:image" content="https://lenay-music.com/assets/cuarto-pixel-768.webp">
+  <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
+  <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
+  <link rel="stylesheet" href="cuarto.css?v=709031dcfd54">
+  <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
+  <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
+  <script type="module" src="cuarto.js?v=e6e05a889c80"></script>
+</head>
+<body class="room-page atelier-page">
+  <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
+  <header class="site-header">
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/once-once/lenay.webp" alt="Lenay" width="120" height="40"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
+    </div>
+  </header>
+
+  <div class="room-veil" id="entrada" aria-hidden="true"></div>
+  <main class="wrap room-main" id="cuarto" tabindex="-1">
+    <div class="atelier-heading room-heading">
+      <img class="atelier-sticker" src="media/saturno-pixel.webp" alt="" width="90" height="90" decoding="async">
+      <h1>El cuarto de <em>Copito</em></h1>
+      <button type="button" class="button room-hint" id="room-hint" aria-haspopup="dialog" hidden>Ver pista</button>
+    </div>
+    <section class="room-lock" id="room-lock" aria-labelledby="lock-title">
+      <div class="door-view" id="door-view" aria-hidden="true"><canvas id="door-canvas" width="368" height="270"></canvas></div>
+      <div class="lock-copy" id="lock-copy">
+        <h2 id="lock-title">La puerta está cerrada</h2>
+        <p id="lock-requirement">Completa los once niveles de Copito para abrirla.</p>
+        <p class="lock-progress" id="lock-progress"></p>
+        <a class="button button-pink" id="lock-play" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+        <button type="button" class="button button-pink" id="lock-enter" hidden>Entrar ya</button>
+        <noscript><p>Activa JavaScript para que el sitio pueda leer tu progreso.</p></noscript>
+      </div>
+    </section>
+    <div id="room-content"></div>
+  </main>
+
+  <template id="room-template">
+    <section class="room-cabinet" aria-label="Explorar los secretos de Copito">
+      <div class="room-view" id="room-view">
+      <div class="room-scene">
+        <img class="room-art" src="../assets/cuarto-pixel.webp" srcset="../assets/cuarto-pixel-768.webp 768w, ../assets/cuarto-pixel.webp 1536w"
+             sizes="(max-width: 42rem) and (orientation: portrait) 45rem, (max-width: 66rem) calc(100vw - 5rem), 78rem"
+             width="1536" height="1024" alt="El cuarto de Copito con luz dorada en la ventana y objetos que brillan por la pared y el suelo.">
+        <button type="button" class="room-object room-object--ventana" data-secret="ventana" aria-label="Asomarse a la ventana" data-icon="media/ventana-icono.png" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/ventana-pixel.webp" alt="" width="116" height="116"></span>
+        </button>
+        <button type="button" class="room-object room-object--saturno" data-secret="saturno" aria-label="Examinar Saturno" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/saturno-pixel.webp" alt="" width="90" height="90"></span>
+        </button>
+        <button type="button" class="room-object room-object--boluda" data-secret="boluda" aria-label="Examinar el sticker de Boluda" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/boluda-pixel.webp" alt="" width="82" height="82"></span>
+        </button>
+        <button type="button" class="room-object room-object--planeta" data-secret="planeta" aria-label="Examinar la lámpara planeta" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/planeta-pixel.webp" alt="" width="76" height="76"></span>
+        </button>
+        <button type="button" class="room-object room-object--vinilo" data-secret="vinilo" aria-label="Examinar el vinilo de 11:11" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/vinilo-pixel.webp" alt="" width="78" height="78"></span>
+        </button>
+        <button type="button" class="room-object room-object--guitarra" data-secret="guitarra" aria-label="Examinar la guitarra" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/guitarra-pixel.webp" alt="" width="93" height="93"></span>
+        </button>
+        <button type="button" class="room-object room-object--jeep" data-secret="jeep" aria-label="Examinar el Jeep de juguete" aria-haspopup="dialog">
+          <span class="room-object-art"><img src="media/jeep-pixel.webp" alt="" width="76" height="76"></span>
+        </button>
+        <button type="button" class="room-object room-cat" data-secret="copito" aria-label="Acariciar a Copito" aria-haspopup="dialog">
+          <span class="cat-idle"></span><span class="cat-walk"></span>
+        </button>
+      </div>
+      </div>
+      <div class="room-pan" id="room-pan" hidden>
+        <button type="button" class="room-pan-button" id="room-pan-left" aria-label="Mirar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+        <div class="room-pan-track" aria-hidden="true"><span id="room-pan-thumb"></span></div>
+        <button type="button" class="room-pan-button" id="room-pan-right" aria-label="Mirar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+    <section class="room-album" id="room-album" aria-labelledby="album-title">
+      <div class="room-album-head">
+        <h2 id="album-title">Álbum de secretos</h2>
+        <p class="room-progress" id="room-progress" role="status">0 de 8</p>
+      </div>
+      <ul class="room-stickers" id="room-stickers"></ul>
+    </section>
+    <dialog class="room-dialog hint-dialog" id="hint-dialog" aria-labelledby="hint-title" aria-describedby="hint-copy">
+      <div class="room-dialog-head">
+        <span class="room-chip" aria-hidden="true">11:11</span>
+        <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar pista">×</button></form>
+      </div>
+      <h2 id="hint-title">Copito te dejó ocho secretos</h2>
+      <p id="hint-copy">Investiga la habitación. Toca todo lo que brilla para descubrir qué esconde. Copito también sabe algo.</p>
+      <form method="dialog"><button type="submit" class="button button-pink" autofocus>Explorar el cuarto</button></form>
+    </dialog>
+    <dialog class="room-dialog secret-dialog" id="secret-dialog" aria-labelledby="secret-title">
+      <div class="secret-details">
+        <div class="secret-heading">
+          <img id="secret-icon" alt="" width="192" height="192">
+          <h2 id="secret-title"></h2>
+          <form method="dialog"><button type="submit" class="room-close" aria-label="Cerrar secreto">×</button></form>
+        </div>
+      </div>
+      <div class="secret-player" id="secret-player">
+        <img class="player-backdrop" id="secret-backdrop" alt="" aria-hidden="true" hidden>
+        <video id="secret-video" playsinline preload="metadata" disablepictureinpicture aria-labelledby="secret-title"></video>
+        <img id="secret-photo" alt="" hidden>
+        <svg class="player-loader" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.9 6.6 4.4 10.1 11 11-6.6.9-10.1 4.4-11 11-.9-6.6-4.4-10.1-11-11 6.6-.9 10.1-4.4 11-11Z"/></svg>
+        <div class="player-controls" role="group" aria-label="Controles del vídeo">
+          <div class="player-center">
+            <button type="button" class="player-tool" id="video-back" aria-label="Retroceder 5 segundos" title="Retroceder 5 segundos" disabled>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5.5 6.5 9.5 11 13.5M7 9.5h10.5a9 9 0 1 1-8.8 11"/></svg><span aria-hidden="true">5</span>
+            </button>
+            <button type="button" class="player-tool player-play" id="video-play" aria-label="Reproducir" title="Reproducir">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path class="icon-play" d="M11.5 7.3c0-1.3 1.4-2.1 2.5-1.4l12 8.7c1 .7 1 2.1 0 2.8l-12 8.7c-1.1.7-2.5-.1-2.5-1.4Z"/>
+                <path class="icon-pause" d="M10 6h3.5a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm8.5 0H22a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>
+                <path class="icon-again" d="M24.5 6v6.5H18M24 12.3A9.5 9.5 0 1 0 25.5 18"/>
+              </svg>
+            </button>
+            <button type="button" class="player-tool" id="video-forward" aria-label="Avanzar 5 segundos" title="Avanzar 5 segundos" disabled>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m21 5.5 4.5 4-4.5 4M25 9.5H14.5a9 9 0 1 0 8.8 11"/></svg><span aria-hidden="true">5</span>
+            </button>
+          </div>
+          <div class="player-bar">
+            <input id="video-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posición del vídeo" disabled>
+            <div class="player-row">
+              <span id="video-time">0:00 / 0:00</span>
+              <button type="button" class="player-tool" id="video-sound" aria-label="Silenciar vídeo" aria-pressed="false" title="Silenciar vídeo">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path class="icon-speaker" d="M5 12.5h4.5L16 7v18l-6.5-5.5H5Z"/><path class="icon-waves" d="M20 12a5.5 5.5 0 0 1 0 8M23.5 8.5a10.5 10.5 0 0 1 0 15"/><path class="icon-mute" d="m21 13 6 6m0-6-6 6"/></svg>
+              </button>
+              <button type="button" class="player-tool" id="video-fullscreen" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path class="icon-expand" d="M6 12V6h6M20 6h6v6M26 20v6h-6M12 26H6v-6"/><path class="icon-shrink" d="M12 6v6H6M26 12h-6V6M20 26v-6h6M6 20h6v6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="player-status" id="video-status" role="status" hidden></p>
+      </div>
+      <div class="secret-files" id="secret-files" role="group" aria-label="Archivos de este secreto" hidden></div>
+    </dialog>
+  </template>
+</body>
+</html>

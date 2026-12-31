@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Copito por la ciudad... | Lenay</title>
+  <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera las cintas perdidas para desbloquear su cuarto.">
+  <meta name="theme-color" content="#f6ddec">
+  <link rel="canonical" href="https://lenay-music.com/juego/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Copito por la ciudad...">
+  <meta property="og:description" content="Copito, dos ciudades y unas cintas perdidas a las 11:11.">
+  <meta property="og:url" content="https://lenay-music.com/juego/">
+  <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
+  <link rel="stylesheet" href="juego.css?v=f871c4e90bbb">
+  <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
+  <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
+  <link rel="preload" href="assets/miami.webp" as="image">
+  <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
+  <script type="module" src="juego.js?v=41c57a3ad3d2"></script>
+</head>
+<body class="copito-page atelier-page">
+  <a class="skip-link" href="#partida">Saltar al juego</a>
+  <header class="site-header">
+    <div class="wrap subpage-header">
+      <span class="brand"><img src="../assets/once-once/lenay.webp" alt="Lenay" width="120" height="40"></span>
+      <a class="button button-pink subpage-return" href="../"><span aria-hidden="true">←</span> Volver a Lenay</a>
+    </div>
+  </header>
+  <main class="wrap copito-main" id="partida">
+    <div class="atelier-heading">
+      <h1>Copito <span>por la ciudad...</span></h1>
+      <img class="atelier-sticker" src="assets/copito-quieto.webp" alt="" width="112" height="76" decoding="async">
+    </div>
+    <div class="game-cabinet" id="cabinet" data-city="miami">
+      <div class="game-toolbar">
+        <p id="chapter-title" class="chapter-title">La cinta de la ventana</p>
+        <div class="game-tools">
+          <button type="button" class="game-tool" id="sound" aria-pressed="false" aria-label="Activar sonido">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+          </button>
+          <button type="button" class="game-tool" id="fullscreen" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path class="expand-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+              <path class="exit-icon" d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/>
+            </svg>
+          </button>
+          <button type="button" class="game-tool" id="pause" aria-label="Pausar partida" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5H6v14h3zm9 0h-3v14h3z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="game-stage" id="game-stage">
+        <div class="game-screen" id="game-screen" tabindex="-1" aria-label="Partida de Copito">
+          <div id="game-viewport" aria-hidden="true"></div>
+          <div class="game-hud" id="hud" hidden>
+            <div class="game-hud-group">
+              <span id="city-name">Miami</span>
+              <span><span class="game-cassette game-tape-icon" aria-hidden="true"></span><span id="tape-status">Busca la cinta</span></span>
+            </div>
+            <div class="game-hud-group">
+              <span id="lives" class="game-lives" role="img" aria-label="7 vidas">
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span class="pixel-heart" aria-hidden="true"></span>
+                <span id="life-count" hidden>7</span>
+              </span>
+              <span id="run-time" class="game-time" hidden><span class="mark-clock" aria-hidden="true"></span><span id="run-clock">0:00</span></span>
+              <span aria-label="Estrellas"><span class="mark-star is-on" aria-hidden="true"></span><span id="spark-score">0/3</span></span>
+            </div>
+          </div>
+          <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
+          <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
+            <div class="game-note">
+              <div class="game-note-head">
+                <div>
+                  <span class="note-clock" aria-hidden="true">11:11</span>
+                  <h2 id="overlay-title" tabindex="-1">Una cinta perdida</h2>
+                </div>
+                <span class="note-art" aria-hidden="true">
+                  <span class="note-cassette game-cassette"></span>
+                  <span class="note-pause"></span>
+                  <span class="note-heart pixel-heart is-empty"></span>
+                </span>
+              </div>
+              <p id="overlay-body">Sigue los relojes de Miami a Barcelona. Recoge la cinta y llévala a la puerta del cuarto.</p>
+              <div class="mark-card" id="overlay-score" hidden>
+                <span class="mark-stars" id="mark-stars" role="img" aria-label=""></span>
+                <span class="mark-time" id="mark-time"><span class="mark-clock" aria-hidden="true"></span><strong></strong></span>
+                <span class="mark-caption" id="mark-caption"></span>
+              </div>
+              <div class="game-actions">
+                <button type="button" class="button button-pink" id="primary" disabled>Cargando…</button>
+                <button type="button" class="button" id="secondary" hidden>Reiniciar nivel</button>
+                <a class="button" href="../cuarto/" id="archive" hidden>Entrar al cuarto</a>
+              </div>
+              <noscript><p>Activa JavaScript para jugar.</p></noscript>
+            </div>
+          </div>
+        </div>
+        <div class="game-controls" role="group" aria-label="Controles táctiles" id="touch-controls" inert>
+          <div class="game-movement">
+            <button type="button" class="game-key" data-control="left" aria-label="Mover a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10.5 5.500L4 12L10.5 18.5"/></svg></button>
+            <button type="button" class="game-key" data-control="right" aria-label="Mover a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13.5 5.500L20 12L13.5 18.5"/></svg></button>
+          </div>
+          <button type="button" class="game-key game-jump" data-control="jump" aria-label="Saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5.5 10.500L12 4L18.5 10.5"/></svg><span aria-hidden="true">Saltar</span></button>
+        </div>
+      </div>
+      <p class="game-message" id="game-message" role="status">Usa los relojes para abrir camino entre las dos ciudades.</p>
+    </div>
+    <div class="game-below">
+      <section class="game-levels" aria-labelledby="chapters-title">
+        <div class="help-heading">
+          <h2 id="chapters-title">Las cintas de Copito</h2>
+        </div>
+        <ol class="chapter-list" id="chapter-list"></ol>
+        <a class="room-door is-locked" id="room-door">
+          <svg class="door-lights" viewBox="0 0 360 40" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <path d="M-20 4Q52 44 124 21T268 14T390 12"/>
+            <g><circle cx="18" cy="21" r="4.2"/><circle cx="62" cy="29" r="4.2"/><circle cx="106" cy="26" r="4.2"/><circle cx="152" cy="17" r="4.2"/><circle cx="198" cy="16" r="4.2"/><circle cx="244" cy="16.5" r="4.2"/><circle cx="292" cy="17" r="4.2"/><circle cx="338" cy="16" r="4.2"/></g>
+          </svg>
+          <span class="door-scene" aria-hidden="true">
+            <span class="door-beam"></span>
+            <span class="door-room"><img src="assets/cuarto-puerta.webp" alt="" width="272" height="440" loading="lazy" decoding="async"></span>
+            <img class="door-frame" src="assets/puerta-marco.svg" alt="" width="84" height="104" decoding="async">
+            <img class="door-leaf" src="assets/puerta-hoja.svg" alt="" width="57" height="90" decoding="async">
+            <img class="door-cat" src="assets/copito-quieto.webp" alt="" width="112" height="76" decoding="async">
+          </span>
+          <span class="door-copy">
+            <strong>El cuarto de Copito</strong>
+            <span id="door-status">Se abre con las once cintas.</span>
+            <span class="button button-pink door-enter" aria-hidden="true">Entrar</span>
+          </span>
+        </a>
+      </section>
+      <section class="game-secrets" id="secrets" aria-labelledby="secrets-title">
+        <div class="secrets-copy">
+          <h2 id="secrets-title">Estrellas escondidas</h2>
+          <p><span class="secrets-count" id="secrets-count">0 de 11</span> <span id="secrets-hint">Solo brillan si Copito se acerca.</span></p>
+        </div>
+        <div class="constellation" aria-hidden="true">
+          <svg><path fill="none"/></svg>
+          <ol id="secret-stars"></ol>
+          <img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async">
+        </div>
+      </section>
+      <aside class="game-help" aria-labelledby="controls-title">
+        <div class="help-heading">
+          <h2 id="controls-title">Cómo jugar</h2>
+          <img src="assets/copito-quieto.webp" alt="" width="90" height="64">
+        </div>
+        <ol class="help-route" aria-label="Objetivo de cada nivel">
+          <li><span class="help-clock" aria-hidden="true">11:11</span><strong>Cambia de ciudad</strong></li>
+          <li><span class="game-cassette" aria-hidden="true"></span><strong>Recoge la cinta</strong></li>
+          <li><span class="help-door" aria-hidden="true"></span><strong>Llega a la puerta</strong></li>
+        </ol>
+        <p class="help-lives"><span class="pixel-heart" aria-hidden="true"></span><span><strong>7 vidas por nivel.</strong> Las estrellas son opcionales.</span></p>
+        <p class="help-lives"><span class="mark-clock" aria-hidden="true"></span><span><strong>Tu mejor marca.</strong> Primero cuentan las estrellas y después el tiempo.</span></p>
+        <p class="help-lives"><span class="mark-star is-secret" aria-hidden="true"></span><span><strong>Una estrella escondida por nivel.</strong> Solo se enciende si te acercas.</span></p>
+        <dl class="help-controls" aria-label="Controles">
+          <div><dt>Mover a Copito</dt><dd><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd></dd></div>
+          <div><dt>Saltar</dt><dd><kbd>↑</kbd><span>o</span><kbd>Espacio</kbd></dd></div>
+          <div><dt>Cambiar de ciudad</dt><dd><span class="help-touch-key">11:11</span><span>o</span><kbd>X</kbd></dd></div>
+          <div><dt>Pausar</dt><dd><span class="help-touch-key" role="img" aria-label="Botón de pausa">Ⅱ</span><span>o</span><kbd>Esc</kbd></dd></div>
+        </dl>
+      </aside>
+    </div>
+    <p class="game-dedication">Para Copito. ♡</p>
+  </main>
+</body>
+</html>

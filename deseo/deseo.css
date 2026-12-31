@@ -1,0 +1,169 @@
+/* La web cobra vida a las 11:11 */
+.wish-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 2.75rem;
+  margin-top: .45rem;
+  padding: .3rem .95rem;
+  border: 0;
+  border-radius: 99rem;
+  background: none;
+  color: #6b2459;
+  font: 650 var(--label-size)/1.3 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px .3rem #fff5fb;
+  cursor: pointer;
+}
+.wish-countdown[hidden] { display: none; }
+.wish-countdown > span:first-child {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: -.4rem;
+  background: url("../assets/brillos/destello.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 .1rem #d15aa9);
+  animation: glint 2.6s ease-in-out infinite;
+}
+.wish-countdown:hover { text-decoration: underline; text-underline-offset: .25em; }
+.is-1111 .wish-countdown { background: #fff6fcd9; box-shadow: 0 0 1.6rem #fff, 0 0 2.6rem #f39ad7; }
+.is-1111 .dream-tv-clock { color: #fff; text-shadow: 0 0 .35rem #fff, 0 0 .9rem #ff5fc0; }
+.sky-shooting {
+  position: absolute;
+  z-index: 2;
+  top: 8%;
+  left: -12rem;
+  width: 12rem;
+  height: .22rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, transparent, #ffc6ee 55%, #fff);
+  transform: rotate(14deg);
+  pointer-events: none;
+  animation: sky-shooting 1.5s cubic-bezier(.35, .1, .5, 1) forwards;
+}
+.sky-shooting::after {
+  position: absolute;
+  top: 50%;
+  right: -2.6rem;
+  width: 5.2rem;
+  height: 5.2rem;
+  margin-top: -2.6rem;
+  content: "";
+  background: url("../assets/brillos/destello.webp") center / contain no-repeat;
+}
+@keyframes sky-shooting {
+  0% { opacity: 0; translate: 0 0; }
+  15%, 70% { opacity: 1; }
+  100% { opacity: 0; translate: calc(100vw + 14rem) 22rem; }
+}
+
+html.wishing { overflow: hidden; }
+.wish-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: #fff;
+  background: #9f86dd;
+}
+.wish-scene[open] { animation: wish-dusk 1.5s ease-out both; }
+.wish-scene::backdrop { background: #b592ea66; }
+@keyframes wish-dusk { from { opacity: 0; } }
+.wish-sky, .wish-sky::before, .wish-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wish-sky { background: url("../assets/once-once/cielo-dream-pop.webp") center bottom / cover no-repeat; }
+.wish-sky::before {
+  content: "";
+  background: linear-gradient(180deg, #4d479f 0, #7a68c6f2 30%, #a47fd8cc 54%, #e295d680 76%, #ffb9e030 100%);
+}
+.wish-cat {
+  position: absolute;
+  left: 50%;
+  bottom: -1.2%;
+  width: min(62vw, 21rem, 40vh);
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 .6rem 1.4rem #6b3f9366);
+  animation: wish-float 7s ease-in-out infinite;
+}
+@keyframes wish-float { 50% { translate: 0 .55rem; } }
+.wish-close {
+  position: absolute;
+  z-index: 2;
+  top: max(.8rem, env(safe-area-inset-top));
+  right: max(.8rem, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #ffffff8c;
+  border-radius: 50%;
+  color: #fff;
+  background: #ffffff2b;
+  font: 500 1.6rem/1 var(--body);
+  cursor: pointer;
+}
+.wish-close:hover { background: #ffffff4d; }
+.wish-scene :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.wish-content {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--visible, 100dvh) * .45);
+  left: 50%;
+  width: min(30rem, calc(100% - 2.2rem));
+  transform: translateX(-50%);
+  text-align: center;
+}
+.wish-content > div { animation: wish-rise .9s ease-out both; }
+.wish-content > [data-wish="panel-ask"] { animation-delay: 1.5s; }
+@keyframes wish-rise { from { opacity: 0; transform: translateY(1.1rem); } }
+.wish-content h2 {
+  margin: 0;
+  font: 400 clamp(1.7rem, 7.2vw, 2.7rem)/1.35 "Homemade Apple", cursive;
+  text-shadow: 0 0 1.1rem #ff9ede, 0 .1rem .4rem #55348a99;
+}
+.wish-content h2:focus { outline: none; }
+.wish-content p { margin: .15rem 0 0; font-weight: 600; font-size: var(--label-size); line-height: 1.45; text-shadow: 0 .05rem .5rem #4b2f86; }
+.wish-content [data-wish="time"] { font-variant-numeric: tabular-nums; }
+.wish-content form { display: grid; gap: .6rem; margin-top: .8rem; }
+.wish-content input {
+  width: 100%;
+  min-height: 3.6rem;
+  padding: .5rem 1.2rem;
+  border: 1px solid #ffffffb8;
+  border-radius: 99rem;
+  outline-offset: 3px;
+  color: #fff;
+  background: #ffffff38;
+  box-shadow: inset 0 0 1.4rem #ffffff3d, 0 0 1.8rem #ffb9ea66;
+  font: 500 1.25rem/1.3 var(--display);
+  text-align: center;
+  text-shadow: 0 0 .5rem #7b4bb0;
+  backdrop-filter: blur(.35rem);
+}
+.wish-content input::placeholder { color: #ffffffd9; opacity: 1; }
+.wish-content .button:disabled { opacity: .75; }
+.wish-actions { display: grid; gap: .55rem; width: min(100%, 21rem); margin: 1rem auto 0; }
+@media (prefers-reduced-motion: reduce) {
+  .wish-scene[open], .wish-cat, .wish-content > div, .wish-countdown > span:first-child, .sky-shooting { animation-duration: .01s; animation-delay: 0s; animation-iteration-count: 1; }
+}
+@media (orientation: portrait) and (max-height: 40rem) {
+  .wish-cat { width: 9.5rem; }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .wish-cat { left: 12%; width: 11rem; }
+  .wish-content { top: calc(var(--visible, 100dvh) * .44); }
+  .wish-content h2 { font-size: 1.35rem; }
+  .wish-content form { grid-template-columns: minmax(0, 1fr) auto; }
+  .wish-content form p { grid-column: 1 / -1; margin: 0; }
+  .wish-actions { grid-template-columns: 1fr 1fr; width: 100%; margin-top: .5rem; }
+}
+/* Con el teclado abierto se esconde a Copito para dejar sitio al deseo. */
+@media (max-height: 26rem) and (orientation: portrait) { .wish-cat { display: none; } }
