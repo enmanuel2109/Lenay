@@ -295,7 +295,7 @@ export class CopitoScene extends Phaser.Scene {
     context.stroke(box(.8, 2, width - 1.6, 5.4, 2.6));
     context.globalAlpha = 1;
     const step = (width - 8) / 3;
-    const spots = city === 'barcelona' ? [-step, 0, step] : [14 - width / 2, -10.5, 10.5, width / 2 - 14];
+    const spots = city === 'barcelona' ? [-step, 0, step] : [14 - width / 2, -12.6, 12.6, width / 2 - 14];
     spots.forEach((spot, i) => {
       context.save();
       context.translate(width / 2 + spot, 24.2);
