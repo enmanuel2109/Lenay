@@ -1,24 +1,26 @@
 import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=f5130c206616';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
-// Quien llega por la puerta del juego ve el cuarto antes de que salga la pista.
-const arriving = location.hash === '#entrada' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const doorKey = 'lenay.cuarto.puerta';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const progress = readCopitoProgress();
+const recovered = roomTapeIds.filter(id => Object.hasOwn(progress, id)).length;
 const lock = document.getElementById('room-lock');
 const unlocked = hasUnlockedCopitoRoom(progress);
+// La primera vez que se entra con las once cintas, la puerta se abre delante de quien llega.
+// Con #puerta en la dirección se puede volver a ver.
+const ceremony = unlocked && !calm && (location.hash === '#puerta' || !readStored('localStorage', doorKey));
+// Quien viene de una puerta ve el cuarto antes de que salga la pista.
+const arriving = ceremony || (location.hash === '#entrada' && !calm);
 
 if (unlocked) {
+  lock.hidden = !ceremony;
   try {
-    const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
-      import('./archivos.js?v=37b6b0d1e40e'),
-      import('./reproductor.js?v=3766879bf01f'),
-      import('./paseo.js?v=d09f5c35e610'),
-      import('./album.js?v=6ac017cbd033'),
-    ]);
-    const template = document.getElementById('room-template');
-    document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
+    const room = loadRoom();
+    // Si la entrada falla, el cuarto se abre igual.
+    if (ceremony) await openDoor(room).catch(() => {});
+    (await room)();
     lock.hidden = true;
-    initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
   } catch {
     document.getElementById('room-content').replaceChildren();
     lock.hidden = false;
@@ -26,22 +28,83 @@ if (unlocked) {
     document.getElementById('lock-requirement').textContent = 'Tu progreso está guardado. Recarga la página para volver a intentar.';
   }
 } else {
-  const tapes = document.getElementById('lock-tapes');
-  const indicator = document.getElementById('lock-progress');
-  let recovered = 0;
-  for (const id of roomTapeIds) {
-    const tape = document.createElement('span');
-    const complete = Object.hasOwn(progress, id);
-    if (complete) recovered++;
-    tape.className = 'room-tape';
-    tape.classList.toggle('is-recovered', complete);
-    tapes.append(tape);
+  showDoor();
+}
+
+async function loadRoom() {
+  const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
+    import('./archivos.js?v=37b6b0d1e40e'),
+    import('./reproductor.js?v=3766879bf01f'),
+    import('./paseo.js?v=d09f5c35e610'),
+    import('./album.js?v=6ac017cbd033'),
+  ]);
+  return () => {
+    const template = document.getElementById('room-template');
+    document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
+    document.querySelector('.room-cabinet').classList.toggle('is-arriving', ceremony);
+    initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
+  };
+}
+
+function countTapes(amount) {
+  document.getElementById('lock-progress').textContent = `${amount} de ${roomTapeIds.length} cintas recuperadas`;
+}
+
+function showDoor() {
+  const missing = roomTapeIds.length - recovered;
+  countTapes(recovered);
+  if (recovered) {
+    document.getElementById('lock-requirement').textContent = missing === 1 ? 'Solo te falta una cinta para abrirla.' : `Te faltan ${missing} cintas para abrirla.`;
+    document.getElementById('lock-play').firstChild.textContent = 'Seguir jugando ';
   }
-  indicator.textContent = `${recovered} de ${roomTapeIds.length} cintas recuperadas`;
+  import('./puerta.js?v=01de49f3952e')
+    .then(({ initRoomDoor }) => initRoomDoor({ canvas: document.getElementById('door-canvas'), recovered }))
+    .then(door => calm || door.fill())
+    .catch(() => {});
+}
+
+async function openDoor(room) {
+  const title = document.getElementById('lock-title');
+  const text = document.getElementById('lock-requirement');
+  const enter = document.getElementById('lock-enter');
+  const view = document.getElementById('door-view');
+  const skip = new AbortController();
+  lock.classList.add('is-opening');
+  title.textContent = 'Las once cintas';
+  text.textContent = 'Cada una vuelve a su sitio en el arco.';
+  countTapes(0);
+  document.getElementById('lock-play').hidden = true;
+  enter.hidden = false;
+  enter.addEventListener('click', () => skip.abort(), { once: true });
+  const { initRoomDoor } = await import('./puerta.js?v=01de49f3952e');
+  const door = await initRoomDoor({ canvas: document.getElementById('door-canvas'), recovered, opening: true, onTape: countTapes });
+  try {
+    await door.fill(skip.signal);
+    title.textContent = 'La puerta se abre';
+    text.textContent = 'Copito entra primero.';
+    await door.unlock(skip.signal);
+  } catch (error) {
+    if (!skip.signal.aborted) throw error;
+  }
+  await room;
+  // La luz sale de la puerta y llena la página; detrás ya espera el cuarto.
+  const box = view.getBoundingClientRect();
+  const light = document.createElement('div');
+  light.className = 'room-light';
+  light.style.setProperty('--x', `${box.left + box.width / 2}px`);
+  light.style.setProperty('--y', `${box.top + box.height * .56}px`);
+  document.body.append(light);
+  view.classList.add('is-crossing');
+  await new Promise(done => { setTimeout(done, 980); });
+  door.finish();
+  writeStored('localStorage', doorKey, 'abierta');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  light.classList.add('is-leaving');
+  setTimeout(() => light.remove(), 1300);
 }
 
 window.addEventListener('pageshow', event => {
-  if (event.persisted && unlocked !== hasUnlockedCopitoRoom()) location.reload();
+  if (event.persisted && (unlocked !== hasUnlockedCopitoRoom() || (!unlocked && recovered !== roomTapeIds.filter(id => Object.hasOwn(readCopitoProgress(), id)).length))) location.reload();
 });
 
 function initRoom(secrets, player, view, initRoomAlbum) {

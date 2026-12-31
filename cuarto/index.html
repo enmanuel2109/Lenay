@@ -18,10 +18,10 @@
   <meta property="og:image:alt" content="Una habitación ilustrada al atardecer">
   <link rel="icon" href="../assets/icon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="cuarto.css?v=71f0272722bc">
+  <link rel="stylesheet" href="cuarto.css?v=709031dcfd54">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
-  <link rel="stylesheet" href="../experiencias.css?v=ec3bed19e232">
-  <script type="module" src="cuarto.js?v=c970f62cbe3b"></script>
+  <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
+  <script type="module" src="cuarto.js?v=e6e05a889c80"></script>
 </head>
 <body class="room-page atelier-page">
   <a class="skip-link" href="#cuarto">Saltar al cuarto</a>
@@ -40,16 +40,13 @@
       <button type="button" class="button room-hint" id="room-hint" aria-haspopup="dialog" hidden>Ver pista</button>
     </div>
     <section class="room-lock" id="room-lock" aria-labelledby="lock-title">
-      <div class="lock-illustration" aria-hidden="true">
-        <div class="lock-door"><span>11:11</span></div>
-        <img src="../juego/assets/copito-quieto.webp" alt="" width="112" height="76">
-      </div>
-      <div class="lock-copy">
+      <div class="door-view" id="door-view" aria-hidden="true"><canvas id="door-canvas" width="368" height="270"></canvas></div>
+      <div class="lock-copy" id="lock-copy">
         <h2 id="lock-title">La puerta está cerrada</h2>
         <p id="lock-requirement">Completa los once niveles de Copito para abrirla.</p>
-        <div class="lock-tapes" id="lock-tapes" aria-hidden="true"></div>
         <p class="lock-progress" id="lock-progress"></p>
-        <a class="button button-pink" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+        <a class="button button-pink" id="lock-play" href="../juego/">Jugar con Copito <span aria-hidden="true">↗</span></a>
+        <button type="button" class="button button-pink" id="lock-enter" hidden>Entrar ya</button>
         <noscript><p>Activa JavaScript para que el sitio pueda leer tu progreso.</p></noscript>
       </div>
     </section>

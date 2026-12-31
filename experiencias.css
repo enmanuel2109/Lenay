@@ -199,8 +199,6 @@
   border-radius: 1.2rem;
   background-image: linear-gradient(130deg, #fff6fc, #eee1fa);
 }
-.atelier-page .room-tape { border-color: #d8afd8; background-color: #f9e5f8; }
-.atelier-page .room-tape.is-recovered { border-color: #a94d8c; background-color: #f6bde4; }
 
 @media (max-width: 42rem) {
   .atelier-page::before {

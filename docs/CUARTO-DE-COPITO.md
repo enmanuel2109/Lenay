@@ -51,3 +51,11 @@ Se recorrieron las pantallas públicas, se abrieron objetos y ventanas, y se con
 
 
 </details>
+
+## La entrada
+
+- `cuarto/puerta.js` dibuja el rellano: un arco con once huecos, uno por cinta. Con el cuarto bloqueado se ven colocadas las cintas recuperadas.
+- La primera vez que se entra con las once, las cintas vuelan a su hueco, la puerta se abre, Copito pasa y la luz da paso al cuarto. «Entrar ya» salta la escena.
+- `lenay.cuarto.puerta` (localStorage) recuerda que la puerta ya se abrió; después se entra directamente. Para volver a verla: `/cuarto/#puerta`.
+- Con movimiento reducido no hay escena: se entra sin esperar.
+- El arte (`puerta.webp`, `puerta-hoja.webp` y `cintas.webp`) se genera con `scripts/puerta_cuarto.py`, que usa las reglas de color de `scripts/objetos_cuarto.py`.

@@ -5,7 +5,7 @@ import {
   saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
 } from '../recursos/cintas-copito.js?v=f5130c206616';
 
-import { readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
+import { readStored, readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -274,6 +274,8 @@ function enterRoom(event) {
   const link = event.currentTarget;
   if (!link.href || link.classList.contains('is-opening')) return event.preventDefault();
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // La primera vez, la puerta grande espera en la página del cuarto: aquí se pasa sin más.
+  if (!readStored('localStorage', 'lenay.cuarto.puerta')) return;
   event.preventDefault();
   link.classList.add('is-opening');
   const { left, top, width, height } = (link.querySelector('.door-room') ?? link).getBoundingClientRect();
