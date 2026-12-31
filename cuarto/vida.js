@@ -18,6 +18,9 @@ const MARGIN = 12;
 // Haces de luz en celdas: arranque, llegada y grosor.
 const RAYS = [[374, 160, 24], [410, 214, 14], [436, 252, 30]];
 
+// El final del cuarto (final.js) sube esta noche de 0 a 1.
+export const ambient = { night: 0 };
+
 const wave = (time, period, phase = 0) => Math.sin((time / period + phase) * Math.PI * 2);
 const pick = (low, high) => low + Math.random() * (high - low);
 
@@ -134,9 +137,9 @@ export async function initRoomLife() {
         if (since < 620) glow *= [.15, 1.15, .35, 1.25][Math.floor(since / 155)];
         else bulb.blink = time + pick(9000, 30000);
       }
-      light(warm, bulb.x, bulb.y, glow);
+      light(warm, bulb.x, bulb.y, Math.min(1, glow * (1 + ambient.night * .9)));
     }
-    light(sunny, SUN[0], SUN[1], .34 + .16 * wave(time, 5200));
+    light(sunny, SUN[0], SUN[1], (.34 + .16 * wave(time, 5200)) * (1 - ambient.night));
     far.fillStyle = '#fff6cf';
     for (let index = 0; index < 15; index++) {
       const spark = wave(time, 1500 + index * 170, index * .37);
@@ -149,6 +152,11 @@ export async function initRoomLife() {
   }
 
   function drawBirds(time) {
+    if (ambient.night > .2) {
+      birds.list = [];
+      birds.from = time + 5000;
+      return;
+    }
     if (time > birds.from) {
       const row = pick(126, 188);
       const count = Math.floor(pick(3, 6));
@@ -203,7 +211,7 @@ export async function initRoomLife() {
     near.globalCompositeOperation = 'lighter';
     near.fillStyle = '#ffb765';
     RAYS.forEach(([top, bottom, thick], index) => {
-      near.globalAlpha = Math.max(0, .075 + .05 * wave(time, 7600 + index * 1300, index * .31));
+      near.globalAlpha = Math.max(0, .075 + .05 * wave(time, 7600 + index * 1300, index * .31)) * (1 - ambient.night);
       near.beginPath();
       near.moveTo(top, 44);
       near.lineTo(top + thick, 44);
@@ -226,7 +234,7 @@ export async function initRoomLife() {
       const x = 372 - grain.along * 236 + grain.lane + wave(time, 7400, grain.phase) * grain.drift;
       const y = 92 + grain.along * 196 + grain.lane * .42 + wave(time, 5200, grain.phase + .3) * grain.drift;
       const shine = .5 + .5 * wave(time, grain.period, grain.phase);
-      near.globalAlpha = Math.sin(grain.along * Math.PI) * (.3 + shine * .7);
+      near.globalAlpha = Math.sin(grain.along * Math.PI) * (.3 + shine * .7) * (1 - ambient.night * .75);
       near.fillStyle = shine > .8 ? '#fff4cf' : '#ffc97a';
       near.fillRect(Math.round(x), Math.round(y), 1, 1);
       if (grain.big && shine > .72) {

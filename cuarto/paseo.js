@@ -68,6 +68,10 @@ export function initRoomView() {
   wander();
 
   return {
+    // Lleva la mirada a un punto del cuarto: 0 es la pared izquierda y 1, la derecha.
+    look(place) {
+      if (range() > 8) go(view.scrollWidth * place - view.clientWidth / 2);
+    },
     // Centra un objeto si ha quedado fuera de la vista.
     show(object) {
       const box = object.getBoundingClientRect();

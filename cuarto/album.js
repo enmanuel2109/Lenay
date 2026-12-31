@@ -68,6 +68,7 @@ export function initRoomAlbum(objects, secrets, iconOf, open) {
       sticker.classList.remove('is-coming');
       sticker.classList.add('is-new');
       sticker.addEventListener('animationend', () => sticker.classList.remove('is-new'), { once: true });
+      await new Promise(done => { setTimeout(done, 900); });
     },
   };
 }

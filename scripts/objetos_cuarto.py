@@ -461,6 +461,144 @@ def plantas(cuarto):
     return tira
 
 
+def noche(origen):
+    """La ventana a las 11:11: el cielo a rayas de la portada, con la ciudad encendida."""
+    a = np.asarray(Image.open(origen).convert('RGB')).astype(float)
+    hueco = Image.new('L', (1536, 1024))
+    ImageDraw.Draw(hueco).polygon(HUECO, fill=255)
+    m = np.asarray(hueco) > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    y, x = np.mgrid[:1024, :1536]
+    borde = m & ~filtrar(m, ImageFilter.MinFilter(17))
+    m &= ~(borde & (y < 160) & (r > b * 1.35) & (r < 170) & (g < 90))
+    m &= ~filtrar((y > 396) & (x > 1350) & (r - g > 88) & (b > 90) & (b - g > 18), ImageFilter.MedianFilter(9))
+    luz = a.mean(-1) / 255
+    casas = Image.new('L', (1536, 1024))
+    d = ImageDraw.Draw(casas)
+    d.polygon([(1320, 318), (1320, 262), (1330, 258), (1332, 232), (1346, 224), (1362, 222), (1370, 205), (1372, 184), (1382, 184),
+               (1386, 206), (1396, 196), (1410, 192), (1418, 200), (1424, 160), (1434, 160), (1434, 318)], fill=255)
+    d.polygon([(1100, 318), (1100, 298), (1130, 294), (1134, 280), (1142, 274), (1150, 280), (1154, 300), (1168, 304), (1168, 318)], fill=255)
+    cielo = (y < 316) & (np.asarray(casas) == 0) & (luz > .43)
+    gy, gx = y // REJILLA, x // REJILLA
+    trama = BAYER[gy % 4, gx % 4]
+    # Tres vetas claras cruzan en diagonal, como las del dibujo a lápiz.
+    altura = np.clip((gy * REJILLA - 60) / 256, 0, 1)
+    veta = gx * REJILLA - 1104 - (gy * REJILLA - 60) * 1.25
+    ondas = 9 * np.sin(gy / 5) + 5 * np.sin(gx / 4)
+    lechosa = sum(np.exp(-((veta + ondas - c) / w) ** 2) * f for c, w, f in ((-120, 30, .75), (24, 26, 1), (190, 34, .8)))
+    tono = np.clip(np.round((altura * .55 + lechosa * .42 + trama * .16) * 9) / 9, 0, 1)
+    color = degradado(tono, '17133f', '2c2166', '533187', '8b4a9f', 'cf7fb4', 'f7c3c9')
+    # La tierra, en sombra azulada; el mar guarda un poco del último rosa.
+    tierra = degradado(np.clip(luz * 1.05, 0, 1), '0d0a26', '1f1846', '3d2c6c', '6b4f95', '9d83bd')
+    mar = (y >= 316) & (y < 350) & (b > g * 1.12) & (x > 1160) & (x < 1330)
+    tierra[mar] = degradado(np.clip(luz * 1.2, 0, 1), '1a1547', '3b2a78', '7a4c9d', 'c886bd')[mar]
+    salida = np.where(cielo[..., None], color, tierra)
+    # Ventanas encendidas y luces al otro lado de la bahía.
+    for x0, y0, x1, y1 in ((1398, 262, 1413, 298), (1398, 362, 1413, 402), (1340, 290, 1348, 322), (1362, 372, 1370, 402),
+                           (1262, 376, 1270, 404), (1282, 376, 1289, 402), (1110, 318, 1116, 330), (1124, 316, 1130, 332), (1342, 374, 1348, 404)):
+        z = np.s_[y0:y1, x0:x1]
+        viva = luz[z] < .62
+        salida[z][viva] = degradado(np.clip(luz[z] * 1.7, 0, 1), 'd9772f', 'ffb64d', 'ffe59c')[viva]
+    azar = np.random.default_rng(1111)
+    pinta = Image.fromarray(salida.clip(0, 255).astype('uint8'))
+    d = ImageDraw.Draw(pinta)
+    for _ in range(24):
+        cx, cy = (int(azar.integers(1172, 1318)) // 3 * 3, int(azar.integers(298, 314)) // 3 * 3)
+        if not cielo[cy, cx]:
+            d.rectangle((cx, cy, cx + 2, cy + 2), fill='#ffc66b')
+    for k in range(74):
+        cx, cy = int(azar.integers(1106, 1430)) // 3 * 3, int(azar.integers(62, 286)) // 3 * 3
+        if not cielo[cy + 1, cx + 1] or not cielo[max(cy - 6, 0), cx + 1] or not cielo[cy + 7, cx + 1]:
+            continue
+        brillo = '#fffbe9' if k % 3 else '#ffd9ec'
+        d.rectangle((cx, cy, cx + 2, cy + 2), fill=brillo)
+        if k % 9 == 0:
+            d.rectangle((cx - 3, cy, cx + 5, cy + 2), fill=brillo)
+            d.rectangle((cx, cy - 3, cx + 2, cy + 5), fill=brillo)
+    pieza = np.dstack([np.asarray(pinta), m * 255]).astype('uint8')
+    Image.fromarray(pieza, 'RGBA').crop((1104, 58, 1434, 538)).save(MEDIA / 'noche.webp', quality=90, method=6)
+
+
+def reloj(cuarto):
+    """La esfera sin agujas, para que el final pueda moverlas."""
+    a = np.asarray(cuarto).astype(float)[146:230, 543:627].copy()
+    y, x = np.mgrid[:84, :84]
+    lejos = np.hypot(x - 42, y - 42)
+    falta = filtrar(a.mean(-1) < 178, ImageFilter.MaxFilter(7)) & (lejos < 41)
+    limpio = ~falta & (lejos < 41)
+    a[falta] = a[limpio].mean(0) + np.random.default_rng(2).normal(0, 3, (28, 28)).repeat(3, 0).repeat(3, 1)[falta][:, None]
+    pieza = np.dstack([a.clip(0, 255), falta * 255]).astype('uint8')
+    Image.fromarray(pieza, 'RGBA').save(MEDIA / 'reloj.webp', lossless=True)
+
+
+def copito_sentado():
+    """Copito de espaldas, como en la portada, hecho con el mismo Copito que pasea.
+
+    Conserva su cabeza, su cola, su pelo y su escala: 6 px de copito-3x.webp son una celda,
+    igual que en copito-pixel.webp. Salen cuatro pasos de cola.
+    """
+    base = Image.open(RAIZ / 'juego/assets/copito-3x.webp').convert('RGBA').crop((0, 0, 336, 228))
+    ancho, alto, suelo = 336, 252, 238
+
+    def recorte(*puntos):
+        m = Image.new('L', base.size)
+        ImageDraw.Draw(m).polygon(puntos, fill=255)
+        pieza = np.asarray(base).copy()
+        pieza[..., 3] = (pieza[..., 3] * (np.asarray(m.filter(ImageFilter.GaussianBlur(2.4))) / 255.)).astype('uint8')
+        return Image.fromarray(pieza, 'RGBA')
+
+    def mover(pieza, desde, hasta, grados):
+        """Gira la pieza alrededor de `desde` y lleva ese punto a `hasta`."""
+        a = np.radians(grados)
+        c, s = np.cos(a), np.sin(a)
+        x0, y0, x1, y1 = *desde, *hasta
+        return pieza.transform((ancho, alto), Image.Transform.AFFINE,
+                               (c, -s, x0 - c * x1 + s * y1, s, c, y0 - s * x1 - c * y1), Image.Resampling.BICUBIC)
+
+    cabeza = recorte((214, 10), (320, 10), (320, 104), (276, 104), (262, 112), (240, 112), (222, 96), (214, 70))
+    cola = recorte((10, 60), (80, 60), (84, 100), (112, 112), (112, 146), (10, 150))
+
+    # Cuerpo sentado: hombros estrechos, caderas anchas y la base redonda.
+    y, x = np.mgrid[:alto, :ancho].astype(float)
+    perfil = np.interp(y, [92, 104, 116, 130, 148, 164, 180, 196, 210, 222, 232, 238], [20, 25, 32, 37, 38, 39, 44, 50, 54, 55, 51, 40])
+    eje = np.interp(y, [92, 124, 170, 238], [200, 196, 190, 188])
+    lado = (x - eje) / perfil
+    cuerpo = (np.abs(lado) < 1) & (y > 92) & (y < suelo)
+    # El pelo es el de su lomo, puesto de pie.
+    pelo = base.crop((116, 102, 214, 156)).convert('RGB').rotate(90, expand=True).resize((124, 160), Image.Resampling.BICUBIC)
+    lomo = Image.new('RGB', (ancho, alto), (44, 40, 41))
+    lomo.paste(pelo, (128, 84))
+    piel = np.asarray(lomo).astype(float)
+    luz = 1.04 - .4 * np.abs(lado) ** 2.4
+    luz += .1 * np.exp(-(((x - 158) / 15) ** 2 + ((y - 202) / 20) ** 2)) + .1 * np.exp(-(((x - 218) / 15) ** 2 + ((y - 202) / 20) ** 2))
+    luz += .2 * np.exp(-(((x - 193) / 13) ** 2 + ((y - 140) / 20) ** 2))
+    # Los muslos se marcan con un pliegue curvo a cada lado.
+    for cx in (156, 221):
+        luz -= .2 * np.exp(-((np.hypot((x - cx) / 29, (y - 212) / 31) - 1) / .13) ** 2) * (y < 222)
+    luz -= .2 * np.exp(-(((x - 188) / 7) ** 2 + ((y - 222) / 26) ** 2)) + .22 * np.exp(-((y - 106) / 9) ** 2)
+    luz -= .22 * np.exp(-((y - 238) / 7) ** 2)
+    piel *= (luz.clip(.45, 1.3) * .84)[..., None]
+    capa_cuerpo = Image.fromarray(np.dstack([piel, cuerpo * 255.]).clip(0, 255).astype('uint8'), 'RGBA')
+
+    tira = Image.new('RGBA', (56 * 4, 42))
+    for paso, grados in enumerate((-4, 3, 10, 3)):
+        cuadro = Image.new('RGBA', (ancho, alto))
+        ImageDraw.Draw(cuadro).ellipse((118, 228, 256, 248), fill=(71, 38, 64, 90))
+        cuadro.alpha_composite(mover(cola, (108, 129), (156, 226), grados))
+        cuadro.alpha_composite(capa_cuerpo)
+        cuadro.alpha_composite(mover(cabeza, (242, 98), (200, 112), 15))
+        c = np.asarray(cuadro).astype(float)
+        c[..., :3] *= c[..., 3:] / 255
+        p = np.stack([np.asarray(Image.fromarray(c[..., k].astype('uint8')).resize((56, 42), Image.Resampling.BOX)) for k in range(4)], -1).astype(float)
+        p[..., :3] /= np.maximum(p[..., 3:] / 255, .01)
+        # Un filo de luna, apenas, por el lado de la ventana.
+        m = p[..., 3] > 120
+        canto = m & ~vecino(m, 0, -1)
+        p[canto, :3] = p[canto, :3] * .72 + np.array([176, 158, 214]) * .28
+        tira.paste(Image.fromarray(p.clip(0, 255).astype('uint8'), 'RGBA'), (paso * 56, 0))
+    tira.save(MEDIA / 'copito-sentado.webp', lossless=True)
+
+
 def guardar_cuarto(cuarto):
     cuarto.save(RAIZ / 'assets/cuarto-pixel.webp', quality=88, method=6)
     cuarto.resize((768, 512), Image.Resampling.LANCZOS).save(RAIZ / 'assets/cuarto-pixel-768.webp', quality=88, method=6)
@@ -475,5 +613,8 @@ if __name__ == '__main__':
     guardar_cuarto(escena)
     icono_ventana(escena)
     plantas(escena)
+    noche(sys.argv[1])
+    reloj(escena)
+    copito_sentado()
     for pintar in (saturno, boluda, planeta):
         pintar()

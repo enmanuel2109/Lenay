@@ -12,15 +12,13 @@ if (unlocked) {
     const [{ secrets }, { initRoomPlayer }, { initRoomView }, { initRoomAlbum }] = await Promise.all([
       import('./archivos.js?v=37b6b0d1e40e'),
       import('./reproductor.js?v=3766879bf01f'),
-      import('./paseo.js?v=fde6b7d8cc73'),
-      import('./album.js?v=361a0c15ab69'),
+      import('./paseo.js?v=d09f5c35e610'),
+      import('./album.js?v=6ac017cbd033'),
     ]);
     const template = document.getElementById('room-template');
     document.getElementById('room-content').replaceChildren(template.content.cloneNode(true));
     lock.hidden = true;
     initRoom(secrets, initRoomPlayer(), initRoomView(), initRoomAlbum);
-    // Es un adorno: si falla, el cuarto sigue igual.
-    import('./vida.js?v=84c4a78f7f55').then(({ initRoomLife }) => initRoomLife()).catch(() => {});
   } catch {
     document.getElementById('room-content').replaceChildren();
     lock.hidden = false;
@@ -47,6 +45,9 @@ window.addEventListener('pageshow', event => {
 });
 
 function initRoom(secrets, player, view, initRoomAlbum) {
+  // Los adornos se cargan aparte: si fallan, el cuarto sigue igual.
+  const life = import('./vida.js?v=8eb9139aa2e9');
+  const finaleKey = 'lenay.cuarto.final';
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
   const saved = ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, foundKey));
@@ -63,6 +64,26 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   let opener;
   let shown;
   let isNew = false;
+  let finale;
+
+  // El final solo se descarga con el álbum completo. La primera vez empieza solo; después espera en el reloj.
+  function openFinale() {
+    finale ??= Promise.all([import('./final.js?v=92602f5dd180'), life])
+      .then(([{ initRoomFinale }, { ambient }]) => initRoomFinale(view, ambient));
+    return finale;
+  }
+
+  async function celebrate() {
+    if (found.size < objects.length) return;
+    const { play, rest } = await openFinale();
+    if (readStored('localStorage', finaleKey)) {
+      rest();
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    writeStored('localStorage', finaleKey, 'visto');
+    play();
+  }
 
   function iconOf(object) {
     return object.dataset.icon ?? object.querySelector('img')?.src ?? '../juego/assets/copito-quieto.webp';
@@ -122,7 +143,7 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   dialog.addEventListener('close', () => {
     player.close();
     opener?.focus({ preventScroll: true });
-    if (isNew) album.stick(shown);
+    if (isNew) album.stick(shown).then(celebrate).catch(() => {});
     else if (opener !== shown) view.show(shown);
   });
   hintButton.hidden = false;
@@ -130,8 +151,12 @@ function initRoom(secrets, player, view, initRoomAlbum) {
   hint.addEventListener('close', () => {
     writeStored('sessionStorage', hintKey, 'seen');
     hintButton.focus({ preventScroll: true });
+    celebrate().catch(() => {});
   });
   renderDiscovery();
+  life.then(({ initRoomLife }) => initRoomLife()).catch(() => {});
+  // Quien ya tenía los ocho lo ve al entrar, cuando la vista termina de pasear.
+  setTimeout(() => celebrate().catch(() => {}), 3200);
   if (readStored('sessionStorage', hintKey)) return;
   if (!arriving) return hint.showModal();
   setTimeout(() => {
