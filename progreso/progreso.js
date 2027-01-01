@@ -1,8 +1,10 @@
 import { saveFile } from '../recursos/imagen-local.js?v=76e3785ef9f3';
 import { site } from '../recursos/historia.js?v=86ea173650cb';
-import { hasUnlockedCopitoRoom } from '../recursos/cintas-copito.js?v=e7d014bf9da2';
-import { decode, encode, tapes } from './codigo.js?v=3149437170a8';
-import { canKeep, countProgress, joinProgress, readProgress, saveProgress } from './guardado.js?v=dfa326e41337';
+import { hasUnlockedCopitoRoom, onProgressChange } from '../recursos/cintas-copito.js?v=823bcc90ba58';
+import { isInsideApp, mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
+import { decode, encode, tapes } from './codigo.js?v=e77ae3e68d30';
+import { paintCard } from './tarjeta.js?v=e0f4c731fdc7';
+import { canKeep, countProgress, joinProgress, readProgress, saveProgress } from './guardado.js?v=067652548ce4';
 
 const byId = id => document.getElementById(id);
 const keep = byId('keep');
@@ -17,6 +19,7 @@ const downloadButton = byId('download-card');
 const linkButton = byId('send-link');
 const codeButton = byId('copy-code');
 const status = byId('keep-status');
+const failure = byId('card-failure');
 const form = byId('code-form');
 const input = byId('code-input');
 const codeError = byId('code-error');
@@ -44,8 +47,8 @@ async function renderCard() {
   byId('code').textContent = code;
   shareButton.disabled = downloadButton.disabled = true;
   status.textContent = 'Preparando tu tarjeta…';
+  failure.hidden = true;
   try {
-    const { paintCard } = await import('./tarjeta.js?v=09bf6e07bb56');
     const next = await paintCard(progress, code, link);
     if (current !== revision) return;
     file = next;
@@ -54,13 +57,13 @@ async function renderCard() {
     const count = countProgress(progress);
     preview.alt = `Tu tarjeta: ${count.tapes} de 11 cintas, ${count.sparks} de 33 estrellas, ${count.hidden} de 11 estrellas escondidas, ${count.secrets} de 8 secretos y ${count.wishes} de 11 deseos. Incluye un código QR y el código ${code}.`;
     preview.hidden = false;
-    const canShare = Boolean(navigator.canShare?.({ files: [file] }));
-    shareButton.hidden = !canShare;
-    downloadButton.classList.toggle('button-pink', !canShare);
     shareButton.disabled = downloadButton.disabled = false;
     status.textContent = '';
   } catch {
-    if (current === revision) status.textContent = 'No se pudo preparar la imagen. El enlace y el código sí funcionan.';
+    if (current !== revision) return;
+    preview.hidden = true;
+    failure.hidden = false;
+    status.textContent = 'El enlace y el código sí funcionan.';
   }
 }
 
@@ -94,6 +97,11 @@ linkButton.addEventListener('click', async () => {
   }
 });
 codeButton.addEventListener('click', () => copy(code, 'Código copiado.'));
+if (mayForget) byId('keep-text').textContent = 'Safari puede borrar tu progreso si pasas una semana sin entrar. Con esta tarjeta lo recuperas, también en otro móvil.';
+// Se sabe antes de pintar la tarjeta, para que los botones no cambien de sitio.
+const canShare = Boolean(navigator.canShare?.({ files: [new File([''], 'tarjeta.jpg', { type: 'image/jpeg' })] }));
+shareButton.hidden = !canShare;
+downloadButton.classList.toggle('button-pink', !canShare);
 
 function drawTapes(mine, joined) {
   byId('restore-tapes').replaceChildren(...tapes.map(id => {
@@ -144,7 +152,7 @@ function offer(progress) {
   else if (isEmpty(mine)) say('¿Recuperar este progreso?', 'Copito lo guardará en este dispositivo y seguirás donde lo dejaste.');
   else say('¿Recuperar este progreso?', 'Se une al que ya tienes aquí. Queda lo mejor de los dos y no se borra nada.');
   if (same) pointNext();
-  else if (/Instagram|FBA[NV]|TikTok|musical_ly|BytedanceWebview|\bLine\//i.test(navigator.userAgent)) {
+  else if (isInsideApp) {
     byId('restore-note').textContent = 'Estás dentro de otra aplicación. Abre este enlace en tu navegador para que el progreso se quede donde juegas.';
     byId('restore-note').hidden = false;
   }
@@ -223,6 +231,14 @@ function readLink() {
 
 renderCard();
 readLink();
+// Hasta aquí los cuadros no se ven: aparecen todos a la vez, ya en su sitio.
+byId('contenido').classList.add('is-ready');
 addEventListener('hashchange', readLink);
-// Al volver con el botón de atrás después de jugar, la tarjeta se actualiza.
-addEventListener('pageshow', event => { if (event.persisted) renderCard(); });
+byId('card-retry').addEventListener('click', async () => {
+  await renderCard();
+  (failure.hidden ? byId('keep-title') : byId('card-retry')).focus({ preventScroll: true });
+});
+addEventListener('online', () => { if (!failure.hidden) renderCard(); });
+// La tarjeta se pone al día si se avanza en otra pestaña, al volver atrás o al pedir aquí el deseo de las 11:11.
+onProgressChange(renderCard);
+document.addEventListener('close', event => { if (event.target.id === 'wish-scene') renderCard(); }, true);

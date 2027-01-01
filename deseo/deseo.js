@@ -1,5 +1,5 @@
 import { readStored, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
-import { endRehearsal, isWishTime, nextWish, now, rehearsal, rehearsalOver, wishId } from './hora.js?v=009994619f38';
+import { endRehearsal, isWishTime, nextWish, now, rehearsal, rehearsalOver, wishId } from './hora.js?v=aabb0e9aa65a';
 
 // Vigila la hora en todas las páginas. El contador y el televisor solo están en la portada.
 const pill = document.getElementById('wish-countdown');
@@ -13,7 +13,7 @@ let resting = 0;
 let ready = !pill;
 
 const seen = () => rehearsal ? rehearsed : readStored('sessionStorage', seenKey) === wishId();
-const loadScene = () => import('./escena.js?v=a97dd9993eef');
+const loadScene = () => import('./escena.js?v=7748e344bc4c');
 // La puerta y la noche del cuarto terminan antes de que se abra el cielo, si queda minuto.
 const busy = () => now().getSeconds() < 40 && document.querySelector('.room-scene.is-finale, #lock-enter:not([hidden])');
 

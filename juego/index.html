@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Copito por la ciudad... | Lenay</title>
   <meta name="description" content="Juega con Copito, salta entre Miami y Barcelona y recupera las cintas perdidas para desbloquear su cuarto.">
@@ -15,14 +15,18 @@
   <meta property="og:url" content="https://lenay-music.com/juego/">
   <meta property="og:image" content="https://lenay-music.com/juego/assets/miami.webp">
   <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icono-180.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=0dfc73b53860">
+  <link rel="stylesheet" href="juego.css?v=c8090267301c">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=133636c96880"></script>
-  <script type="module" src="../deseo/deseo.js?v=05ea54e79d6a"></script>
+  <script type="module" src="juego.js?v=6d0fccf10c17"></script>
+  <script type="module" src="../deseo/deseo.js?v=905ceb3b14a8"></script>
 </head>
 <body class="copito-page atelier-page">
   <a class="skip-link" href="#partida">Saltar al juego</a>

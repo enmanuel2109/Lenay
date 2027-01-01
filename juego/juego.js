@@ -1,9 +1,10 @@
+import { mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
 import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
 import { createSound } from './sonido.js?v=cd20f1c3f884';
 import {
-  hasUnlockedCopitoRoom, markSeconds, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets, roomTapeIds,
-  saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
-} from '../recursos/cintas-copito.js?v=e7d014bf9da2';
+  hasUnlockedCopitoRoom, markSeconds, onProgressChange, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
+  roomTapeIds, saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
+} from '../recursos/cintas-copito.js?v=823bcc90ba58';
 
 import { readStored, readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
@@ -72,6 +73,7 @@ let displayedLives = hearts.length;
 let lossAnimation;
 let confirmFrom = 0;
 let closeUp = false;
+let pending = false; // El nivel abierto aún no tenía cinta al presentarse.
 let target; // Milisegundos de la marca que se intenta superar.
 
 function sceneWidth() {
@@ -298,6 +300,16 @@ window.addEventListener('pageshow', event => {
   renderChapters();
 });
 
+// Si el progreso se recupera en otra pestaña, la lista se pone al día sin tocar la partida en curso.
+// Cuando el nivel que esperaba ya está completo, se ofrece el primero que falte.
+onProgressChange(() => {
+  renderChapters();
+  const progress = readCopitoProgress();
+  const next = chapters.findIndex(({ id }) => !Object.hasOwn(progress, id));
+  if (state !== 'ready' || !pending || readCopitoRun() || !Object.hasOwn(progress, chapters[index].id)) return;
+  openChapter(next < 0 ? chapters.length - 1 : next, { restart: true });
+});
+
 function renderChapters() {
   const secrets = readCopitoSecrets();
   renderSecrets(secrets);
@@ -308,7 +320,7 @@ function renderChapters() {
   renderDoor(unlocked, progress);
   const started = Object.keys(progress).length + secrets.length > 0;
   byId('keep-title').textContent = started ? 'Guarda tu progreso' : 'Recupera tu progreso';
-  byId('keep-text').textContent = started ? 'Una tarjeta para seguir en otro móvil.' : '¿Vienes de otro móvil? Usa tu tarjeta.';
+  byId('keep-text').textContent = started ? mayForget ? 'Safari puede borrarlo si pasas una semana sin entrar.' : 'Una tarjeta para seguir en otro móvil.' : '¿Vienes de otro móvil? Usa tu tarjeta.';
   byId('keep-action').textContent = started ? 'Guardar' : 'Recuperar';
   byId('keep-tapes').replaceChildren(...chapters.map(({ id }) => {
     const tape = document.createElement('span');
@@ -649,6 +661,7 @@ const handlers = {
     handlers.secretSpot(null);
     resizeGame();
     state = 'ready';
+    pending = !Object.hasOwn(readCopitoProgress(), current.level.id);
     byId('chapter-title').textContent = chapters[index].name;
     byId('tape-status').textContent = current.tapeTaken ? 'Cinta encontrada' : 'Busca la cinta';
     message('Usa los relojes para abrir camino entre las dos ciudades.');

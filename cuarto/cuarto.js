@@ -1,4 +1,4 @@
-import { hasUnlockedCopitoRoom, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=e7d014bf9da2';
+import { hasUnlockedCopitoRoom, onProgressChange, readCopitoProgress, roomTapeIds } from '../recursos/cintas-copito.js?v=823bcc90ba58';
 import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const doorKey = 'lenay.cuarto.puerta';
@@ -121,8 +121,10 @@ async function openDoor(room) {
   setTimeout(() => light.remove(), 1300);
 }
 
-window.addEventListener('pageshow', event => {
-  if (event.persisted && (unlocked !== hasUnlockedCopitoRoom() || (!unlocked && recovered !== roomTapeIds.filter(id => Object.hasOwn(readCopitoProgress(), id)).length))) location.reload();
+// Si la puerta cambia mientras esta página espera (al recuperar el progreso en otra pestaña), se pone al día.
+onProgressChange(() => {
+  const now = readCopitoProgress();
+  if (!unlocked && recovered !== roomTapeIds.filter(id => Object.hasOwn(now, id)).length) location.reload();
 });
 
 function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
@@ -134,9 +136,9 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
   const finaleKey = 'lenay.cuarto.final';
   const foundKey = 'lenay.cuarto.secretos';
   const hintKey = 'lenay.cuarto.pista';
-  const saved = ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, foundKey));
-  const found = new Set(saved.flatMap(ids => Array.isArray(ids) ? ids : [])
-    .filter(id => typeof id === 'string' && Object.hasOwn(secrets, id)));
+  const readFound = () => ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, foundKey))
+    .flatMap(ids => Array.isArray(ids) ? ids : []).filter(id => typeof id === 'string' && Object.hasOwn(secrets, id));
+  const found = new Set(readFound());
   const objects = [...document.querySelectorAll('.room-object')];
   const hint = document.getElementById('hint-dialog');
   const hintButton = document.getElementById('room-hint');
@@ -221,6 +223,8 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
     renderFiles(secret.files);
     dialog.showModal();
     openFile(secret.files[0]);
+    // Otra pestaña puede haber guardado más desde que se abrió esta.
+    for (const other of readFound()) found.add(other);
     found.add(id);
     const discovery = JSON.stringify([...found]);
     if (!writeStored('localStorage', foundKey, discovery)) writeStored('sessionStorage', foundKey, discovery);
@@ -266,11 +270,17 @@ function initRoom(secrets, player, view, initRoomAlbum, initRoomHints) {
     hint.returnValue = '';
     celebrate().catch(() => {});
   });
+  onProgressChange(() => {
+    const before = found.size;
+    for (const id of readFound()) found.add(id);
+    if (found.size !== before) renderDiscovery();
+  });
   renderDiscovery();
   life.then(({ initRoomLife }) => initRoomLife()).catch(() => {});
   // Quien ya tenía los ocho lo ve al entrar, cuando la vista termina de pasear.
   setTimeout(() => celebrate().catch(() => {}), 3200);
-  if (readStored('sessionStorage', hintKey)) return;
+  // El saludo es para quien aún no conoce ningún secreto.
+  if (found.size || readStored('sessionStorage', hintKey)) return;
   if (!arriving) return hints.welcome();
   setTimeout(() => {
     if (!reacting && !document.querySelector('dialog[open]')) hints.welcome();

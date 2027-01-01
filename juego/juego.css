@@ -19,6 +19,10 @@
   background: #fffaf7;
   box-shadow: .24rem .28rem 0 #e7cbd3;
 }
+/* La misma medida que pone juego.js, para reservar el hueco antes de que cargue. */
+@media (max-width: 680px) {
+  .game-cabinet { --game-width: 580; }
+}
 .game-cabinet[data-city="barcelona"] {
   --city-ink: #295743;
   --city-paper: #e1f3ea;
@@ -633,6 +637,7 @@
   .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
   .constellation.is-double { height: auto; min-height: 9.6rem; max-height: 25rem; }
 }
+.chapter-list:empty { min-height: 35.5rem; }
 .chapter-list { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .chapter-list button {
   display: grid;

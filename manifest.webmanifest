@@ -1,0 +1,31 @@
+{
+  "name": "Lenay",
+  "short_name": "Lenay",
+  "description": "La web de Lenay: su álbum 11:11, el juego de Copito y su cuarto.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbeaf6",
+  "theme_color": "#f6ddec",
+  "icons": [
+    {
+      "src": "/assets/icono-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

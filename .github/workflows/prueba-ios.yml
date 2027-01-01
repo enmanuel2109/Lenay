@@ -1,13 +1,14 @@
 name: Prueba en iPhone
 
 on:
+  workflow_dispatch:
   push:
     branches: [codex/primer-sitio-lenay]
     paths:
       - '**.html'
       - '**.css'
       - '**.js'
-      - scripts/prueba_ios.py
+      - scripts/prueba_ios.*
       - .github/workflows/prueba-ios.yml
 
 permissions:
@@ -15,45 +16,20 @@ permissions:
 
 jobs:
   safari:
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26-intel]
-    runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    runs-on: macos-26-intel
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Arrancar un iPhone
         run: |
           nombre=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67][^(]*' | sed 's/ *$//' | sort -r | head -1)
-          echo "DISPOSITIVO=$nombre" >> "$GITHUB_ENV"
+          echo "$nombre"
           xcrun simctl boot "$nombre"
           xcrun simctl bootstatus "$nombre" -b
-          sudo safaridriver --enable
-      - name: Preparar Safari y capturar las páginas
-        run: |
-          mkdir -p resultado-ios
-          xcrun simctl spawn booted defaults write com.apple.mobilesafari AllowRemoteAutomation -bool true
-          xcrun simctl spawn booted defaults write com.apple.webinspectord RemoteAutomationEnabled -bool true
-          xcrun simctl spawn booted defaults write com.apple.webinspectord RemoteInspectorEnabled -bool true
-          python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 &
-          servidor=$!
-          for intento in 1 2 3 4 5; do xcrun simctl openurl booted http://127.0.0.1:8099/ && break; sleep 20; done
-          sleep 60
-          for ruta in ""; do
-            xcrun simctl openurl booted "http://127.0.0.1:8099/$ruta" || true
-            sleep 15
-            nombre=${ruta%/}
-            xcrun simctl io booted screenshot "resultado-ios/iphone-${nombre:-portada}.png" || true
-          done
-          kill $servidor
-      - name: Probar la web en Safari
-        run: |
-          python3 -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet selenium
-          /tmp/venv/bin/python -u scripts/prueba_ios.py --dispositivo "$DISPOSITIVO" --salida resultado-ios
+      - name: Recorrer la web en Safari
+        run: python3 -u scripts/prueba_ios.py --salida resultado-ios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-${{ matrix.mac }}
+          name: capturas-iphone
           path: resultado-ios

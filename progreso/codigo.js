@@ -8,7 +8,9 @@ const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const LENGTH = 15;
 const CHECK = 22n;
 const PAYLOAD = 53n;
+// 1, lo normal. De 2 a 8, la última estrella de deseo es de la 11:11 en la que se hizo el código (número 0 a 6).
 const VERSION = 1n;
+const LAST_VERSION = 8n;
 
 const mask = bits => (1n << bits) - 1n;
 
@@ -24,9 +26,9 @@ const veil = check => (hash(`velo ${check}`) << 32n | hash(`copito ${check}`)) &
 const checkOf = payload => hash(`11:11 ${payload}`) & mask(CHECK);
 const flags = (list, has) => list.reduce((bits, id, position) => bits | (has.includes(id) ? 1n << BigInt(position) : 0n), 0n);
 
-export function encode({ scores = {}, hidden = [], found = [], stars = 0 }) {
+export function encode({ scores = {}, hidden = [], found = [], stars = 0, lit }) {
   const grades = tapes.reduce((sum, id) => sum * 5n + BigInt(Object.hasOwn(scores, id) ? scores[id] + 1 : 0), 0n);
-  let payload = VERSION;
+  let payload = lit === undefined ? VERSION : VERSION + 1n + BigInt(lit);
   payload = payload << 26n | grades;
   payload = payload << 11n | flags(tapes, hidden);
   payload = payload << 8n | flags(secrets, found);
@@ -58,7 +60,7 @@ export function decode(text) {
   const found = take(8n);
   const hidden = take(11n);
   let grades = take(26n);
-  if (payload !== VERSION || stars > 11 || grades >= 5n ** 11n) return null;
+  if (payload < VERSION || payload > LAST_VERSION || stars > 11 || grades >= 5n ** 11n) return null;
   const scores = {};
   for (const id of [...tapes].reverse()) {
     const grade = Number(grades % 5n);
@@ -66,5 +68,5 @@ export function decode(text) {
     if (grade) scores[id] = grade - 1;
   }
   const list = (ids, bits) => ids.filter((id, position) => bits >> BigInt(position) & 1n);
-  return { scores, hidden: list(tapes, hidden), found: list(secrets, found), stars };
+  return { scores, hidden: list(tapes, hidden), found: list(secrets, found), stars, lit: payload > VERSION ? Number(payload - VERSION - 1n) : undefined };
 }

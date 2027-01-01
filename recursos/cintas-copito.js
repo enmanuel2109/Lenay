@@ -1,4 +1,4 @@
-import { readStoredJson, writeStored } from './almacenamiento.js?v=e1f94ec466d6';
+import { readStored, readStoredJson, writeStored } from './almacenamiento.js?v=e1f94ec466d6';
 
 const key = 'lenay.copito.cintas';
 const runKey = 'lenay.copito.partida';
@@ -89,4 +89,24 @@ export function readCopitoRun() {
 
 export function saveCopitoRun(run) {
   write(runKey, { run, updatedAt: Date.now() });
+}
+
+// Avisa cuando el progreso cambia en otra pestaña, y también al volver a esta: en el móvil, una página
+// dormida no se entera hasta que se mira de nuevo.
+const progressKeys = [key, markKey, secretKey, 'lenay.cuarto.secretos', 'lenay.deseos'];
+
+export function onProgressChange(update) {
+  const read = () => progressKeys.map(name => readStored('localStorage', name)).join('|');
+  let known = read();
+  const check = () => {
+    const current = read();
+    if (current === known) return;
+    known = current;
+    update();
+  };
+  window.addEventListener('storage', check);
+  window.addEventListener('pageshow', check);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
+  });
 }

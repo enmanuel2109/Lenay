@@ -1,9 +1,11 @@
 import { readStoredJson, removeStored, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
-import { readCopitoProgress, readCopitoSecrets, saveCopitoProgress, saveCopitoSecret } from '../recursos/cintas-copito.js?v=e7d014bf9da2';
-import { keepStars, readStars } from '../deseo/hora.js?v=009994619f38';
-import { secrets } from './codigo.js?v=3149437170a8';
+import { readCopitoProgress, readCopitoSecrets, saveCopitoProgress, saveCopitoSecret } from '../recursos/cintas-copito.js?v=823bcc90ba58';
+import { keepStars, litNow, readStars } from '../deseo/hora.js?v=aabb0e9aa65a';
+import { secrets } from './codigo.js?v=e77ae3e68d30';
 
 const roomKey = 'lenay.cuarto.secretos';
+const doorKey = 'lenay.cuarto.puerta';
+const finaleKey = 'lenay.cuarto.final';
 
 export function readProgress() {
   const room = ['localStorage', 'sessionStorage'].map(storage => readStoredJson(storage, roomKey)).filter(Array.isArray).flat();
@@ -12,6 +14,7 @@ export function readProgress() {
     hidden: readCopitoSecrets(),
     found: secrets.filter(id => room.includes(id)),
     stars: Math.min(11, readStars().stars),
+    lit: litNow(),
   };
 }
 
@@ -32,14 +35,17 @@ export function joinProgress(mine, other) {
   };
 }
 
-export function saveProgress({ scores, hidden, found, stars }) {
+export function saveProgress({ scores, hidden, found, stars, lit }) {
   for (const [id, grade] of Object.entries(scores)) saveCopitoProgress(id, grade);
   for (const id of hidden) saveCopitoSecret(id);
   if (found.length) {
     const room = JSON.stringify([...new Set([...readProgress().found, ...found])]);
     if (!writeStored('localStorage', roomKey, room)) writeStored('sessionStorage', roomKey, room);
   }
-  keepStars(stars);
+  // Quien trae secretos ya vio abrirse la puerta, y quien trae los ocho, el final: no se le recibe como nuevo.
+  if (found.length) writeStored('localStorage', doorKey, 'abierta');
+  if (found.length === secrets.length) writeStored('localStorage', finaleKey, 'visto');
+  keepStars(stars, lit);
 }
 
 // En una ventana privada o con los datos bloqueados, lo recuperado se perdería al cerrar.

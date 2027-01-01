@@ -1,7 +1,7 @@
 import { loadImage } from '../recursos/imagen-local.js?v=76e3785ef9f3';
 import { handwriting, paintStory, site, storyWidth } from '../recursos/historia.js?v=86ea173650cb';
-import { tapes } from './codigo.js?v=3149437170a8';
-import { countProgress } from './guardado.js?v=dfa326e41337';
+import { tapes } from './codigo.js?v=e77ae3e68d30';
+import { countProgress } from './guardado.js?v=067652548ce4';
 import { qrCells } from './qr.js?v=372b852ec38c';
 
 const left = 92;

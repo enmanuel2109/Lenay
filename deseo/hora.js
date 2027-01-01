@@ -50,6 +50,10 @@ export function nextWish(date = now()) {
   return [wishAt(date, 11), wishAt(date, 23), wishAt(tomorrow, 11)].find(time => time > date);
 }
 
+// Número de cada 11:11, de 0 a 6. Viaja en la tarjeta para reconocer la misma en otro dispositivo.
+export const wishSlots = 7;
+export const wishSlot = (date = now()) => (Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000) * 2 + (date.getHours() >= 12)) % wishSlots;
+
 export const wishId = (date = now()) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}-${date.getHours()}`;
 
 export function readStars() {
@@ -58,9 +62,16 @@ export function readStars() {
 }
 
 // Las que llegan de otro dispositivo no se suman: queda la cuenta más alta.
-export function keepStars(count) {
+// Si la última se encendió en esta misma 11:11, aquí ya cuenta y no se vuelve a sumar.
+export function keepStars(count, lit) {
   const saved = readStars();
-  if (count > saved.stars) writeStored('localStorage', key, JSON.stringify({ ...saved, stars: count }));
+  if (count <= saved.stars) return;
+  const last = isWishTime() && lit === wishSlot() ? wishId() : saved.last;
+  writeStored('localStorage', key, JSON.stringify({ stars: count, last }));
+}
+
+export function litNow() {
+  return isWishTime() && readStars().last === wishId() ? wishSlot() : undefined;
 }
 
 // Una estrella por cada 11:11. Del deseo solo se guarda que existió, nunca el texto.
