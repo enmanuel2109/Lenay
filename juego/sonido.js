@@ -3,9 +3,11 @@ import { renderArrangement } from './arreglos.js?v=0ede66f49652';
 const effects = {
   bounce: [[294, 0, .09], [440, .04, .11], [659.25, .09, .16]],
   cloud: [[349.23, 0, .3], [440, .12, .3], [523.25, .24, .5]],
+  cocodrilo: [0, .2, .4].flatMap(at => [[233.08, at, .07, 'square'], [155.56, at + .05, .11, 'square']]),
   fall: [[312, 0, .13], [234, .09, .18]],
   gust: [[174.61, 0, .7], [220, .16, .8], [196, .4, .8]],
   jump: [[330, 0, .07], [495, .035, .09]],
+  punk: [0, .17, .34].flatMap((at, i) => [[220, at, i > 1 ? .7 : .14, 'sawtooth'], [329.63, at, i > 1 ? .7 : .14, 'sawtooth'], [440, at, i > 1 ? .6 : .12, 'sawtooth']]),
   shift: [[440, 0, .22], [554.37, .1, .27], [659.26, .19, .45]],
   spark: [[783.99, 0, .19], [1046.5, .075, .27]],
   tick: [[880, 0, .07]],
@@ -64,11 +66,11 @@ export function createSound(onMusicError) {
     } catch { /* Sin acompañamiento, la música suena igual. */ }
   }
 
-  function note(frequency, delay, duration, level) {
+  function note(frequency, delay, duration, level, wave = 'sine') {
     const clock = context.currentTime + delay;
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
-    oscillator.type = 'sine';
+    oscillator.type = wave;
     oscillator.frequency.value = frequency;
     envelope.gain.setValueAtTime(.0001, clock);
     envelope.gain.exponentialRampToValueAtTime(level, clock + .027);
@@ -172,7 +174,7 @@ export function createSound(onMusicError) {
     },
     play(name) {
       if (!enabled) return;
-      effects[name].forEach(([frequency, delay, duration]) => note(frequency, delay, duration, .15));
+      effects[name].forEach(([frequency, delay, duration, wave]) => note(frequency, delay, duration, wave ? .05 : .15, wave));
     },
   };
 }

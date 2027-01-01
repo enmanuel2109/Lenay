@@ -631,20 +631,20 @@
 /* Los premios de Copito. Hasta conseguirlos se adivinan en sombra. */
 .game-prizes { border: 1px solid var(--atelier-border); border-radius: var(--border-radius); }
 .prize-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .7rem; }
-.prize { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: .28rem; padding: .7rem; border: 1px solid #e0c3e6; border-radius: 1rem; background: #fffaffb8; }
+.prize { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; gap: .28rem; padding: .7rem; border: 1px solid #e0c3e6; border-radius: 1rem; background: #fffaffb8; }
 .prize h3 { margin: .2rem 0 0; color: var(--heading-berry); font: 680 1.08rem/1.15 var(--display); }
 .prize p { margin: 0; color: #6d4582; font: 550 var(--small-size)/1.4 var(--body); }
-.prize-art { position: relative; display: grid; place-items: end center; height: 5.6rem; overflow: hidden; border-radius: .75rem; background: linear-gradient(160deg, #ffe3f3, #e2d8fb); }
+.prize-art { position: relative; display: grid; place-items: end center; height: 6.2rem; overflow: hidden; border-radius: .75rem; background: linear-gradient(160deg, #ffe3f3, #e2d8fb); }
 .prize-art img { position: relative; z-index: 1; width: 6.2rem; height: auto; margin-bottom: .5rem; }
-.prize-art .prize-cap { position: absolute; z-index: 2; bottom: 3.35rem; left: calc(50% + .83rem); width: 1.55rem; margin: 0; transform: rotate(-4deg) scaleX(1); }
-.prize-comet { position: absolute; bottom: 1.55rem; left: -6%; width: 46%; height: 1.5rem; border-radius: 0 1rem 1rem 0; background: linear-gradient(#ff8fc4 0 17%, #ffc27d 0 34%, #fff0a0 0 50%, #a6efcf 0 67%, #a9c8ff 0 84%, #d3aefc 0); -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); }
-.prize:not(.is-won) :is(.prize-cap, .prize-comet) { filter: brightness(0) invert(1) opacity(.62); }
-.prize.is-won:not(.is-on) :is(.prize-cap, .prize-comet) { opacity: 0; }
+/* Sin ganar, el disfraz es una silueta. Los que aún no están dibujados llevan una interrogación. */
+.prize:not(.is-won) .prize-art img, .prize.is-soon .prize-art img { filter: brightness(0) invert(.36) sepia(1) hue-rotate(235deg) saturate(1.6) opacity(.5); }
+.prize.is-soon .prize-art::after { content: "?"; position: absolute; z-index: 2; inset: auto 0 1.15rem; text-align: center; color: #fff; font: 700 1.9rem/1 var(--display); }
 .prize.is-won { border-color: #f0a5d3; background: #fff7fce6; box-shadow: 0 0 1rem #ff8fce4d; }
 .prize-state { display: flex; align-items: center; gap: .45rem; }
 .prize .prize-count { color: #a1307f; font-weight: 700; white-space: nowrap; }
 .prize-bar { flex: 1; height: .45rem; overflow: hidden; border-radius: 1rem; background: linear-gradient(90deg, #f08cc4, #b18cf0) 0 0 / var(--done, 0%) 100% no-repeat #ead9f2; }
 .prize.is-won .prize-bar { display: none; }
+.prize.is-won .prize-count { white-space: normal; }
 .prize .button { min-height: 2.75rem; margin-top: .2rem; }
 .prize .button[hidden] { display: none; }
 /* La lista ocupa la columna izquierda; la guía y la constelación se reparten la derecha. */
@@ -835,9 +835,10 @@
 @media (orientation: landscape) and (max-height: 530px) {
   .game-screen .game-tip { top: 2.9rem; max-width: min(92%, 30rem); padding-block: .32rem; font-size: .8rem; }
 }
-/* Al llegar a las 33 estrellas, la ventana final enseña la gorra. */
-.game-overlay[data-prize="gorra"] .note-cassette { display: none; }
-.game-overlay[data-prize="gorra"] .note-art { background: #fff4d0 url("assets/gorra.webp") center / 74% no-repeat; }
+/* Al ganar un disfraz, la ventana final lo enseña. */
+.game-overlay:is([data-prize="punk"], [data-prize="cocodrilo"]) .note-cassette { display: none; }
+.game-overlay[data-prize="punk"] .note-art { background: #ffdfee url("assets/copito-punk.webp") center / 88% no-repeat; }
+.game-overlay[data-prize="cocodrilo"] .note-art { background: #e3f3cf url("assets/copito-cocodrilo.webp") center / 88% no-repeat; }
 .game-dedication { margin-top: 1.4rem; text-align: center; color: var(--heading-berry); font: italic 550 1.06rem/1.5 var(--display); }
 @media (max-width: 680px) {
   .game-below { grid-template-columns: 1fr; }

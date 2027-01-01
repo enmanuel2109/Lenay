@@ -31,12 +31,27 @@ const secretRange = { far: 342, full: 190 }; // Distancias a las que asoma y bri
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
 const rescue = { tip: 2, from: 3, times: 3 }; // Caídas seguidas en un sitio: con dos hay consejo; con tres, nube, hasta tres veces.
-// Ojo de Copito en cada dibujo, para ponerle la gorra. Con los ojos cerrados vale el del dibujo anterior.
+// Ojo de Copito en cada dibujo, para colocarle los disfraces. Con los ojos cerrados vale el del dibujo anterior.
 const eyes = {
   copito: [[273, 75], [272, 75], [272, 76], [273, 78], [278, 97], [275, 82], [275, 77], [269, 75]],
   gestos: [[204, 57], [205, 57], [204, 57], [204, 56], [204, 56], [204, 56], [204, 56], [205, 56], [204, 56], [204, 56], [204, 57], [204, 57], [204, 56], [205, 57], [202, 55], [199, 52], [198, 51], [198, 51]],
 };
-const comet = ['#ff8fc4', '#ffc27d', '#fff0a0', '#a6efcf', '#a9c8ff', '#d3aefc'];
+// Ancho del dibujo, punto sobre el que gira y a qué distancia del ojo queda ese punto, con Copito a 336 píxeles.
+// Las piezas van detrás o delante de Copito. Si el disfraz le cubre el cuerpo, hay un dibujo por cada postura de sus dos láminas.
+const costumes = {
+  punk: {
+    width: 190, origin: [.568, .56], pivot: [-35, -25],
+    images: { detras: 'punk-cresta', delante: 'punk-capucha' },
+    // La cresta se echa hacia atrás al correr y se levanta al caer.
+    moves: 'detras', angle: ({ x, y }) => Phaser.Math.Clamp(y * .02 - Math.abs(x) * .03, -13, 11),
+  },
+  cocodrilo: {
+    width: 150, origin: [.28, .7375], pivot: [-41, 13],
+    images: { delante: 'cocodrilo-cabeza' }, sheets: { copito: 'cocodrilo-cuerpo', gestos: 'cocodrilo-gestos' },
+    // La boca se abre en el aire y mastica un poco al correr.
+    moves: 'delante', angle: ({ x, y }, grounded, time) => !grounded ? (y < 0 ? -9 : -6) : Math.abs(x) > 20 ? 1.6 * Math.sin(time / 75) - 1.6 : 0,
+  },
+};
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
 const gestures = ['parpadea', 'parpadea', 'parpadea', 'oreja', 'mira'];
 const confetti = ['confeti-rosa', 'confeti-lila', 'confeti-crema', 'confeti-menta', 'chispa', 'corazon', 'nota'];
@@ -79,7 +94,8 @@ export class CopitoScene extends Phaser.Scene {
     this.rescuing = false;
     this.cut = false;
     this.shortened = false;
-    this.tail = [];
+    this.sway = 0;
+    this.asked = new Set();
   }
 
   preload() {
@@ -87,12 +103,14 @@ export class CopitoScene extends Phaser.Scene {
     this.load.image('miami', './assets/miami.webp');
     this.load.image('barcelona', './assets/barcelona.webp');
     this.load.image('piezas', `./assets/piezas.webp?v=${sheetVersion}`);
-    this.load.image('gorra', './assets/gorra.webp');
+    const worn = this.handlers.costume();
+    if (costumes[worn]) this.queueCostume(worn);
     this.load.spritesheet('copito', './assets/copito-3x.webp', { frameWidth: 336, frameHeight: 228 });
   }
 
-  onLoadError() {
-    this.assetsFailed = true;
+  // Sin el disfraz se puede jugar; sin lo demás, no.
+  onLoadError(file) {
+    if (!file.key.startsWith('disfraz-')) this.assetsFailed = true;
   }
 
   create() {
@@ -145,8 +163,7 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
     this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
-    this.cap = this.add.image(x, y, 'gorra').setDepth(7.1);
-    this.comet = this.add.graphics().setDepth(6.5);
+    this.costumeParts = Object.fromEntries([['detras', 6.9], ['cuerpo', 7.05], ['delante', 7.1]].map(([part, depth]) => [part, this.add.image(x, y, 'copito').setDepth(depth).setVisible(false)]));
     this.pose = { stretch: 1 };
     this.fitPortrait();
     this.cameraTarget = { x, y: height / 2 };
@@ -764,46 +781,60 @@ export class CopitoScene extends Phaser.Scene {
   fitPortrait() {
     const scale = 112 / this.portrait.frame.width;
     this.portrait.setScale(scale * (2 - this.pose.stretch), scale * this.pose.stretch);
-    this.wearCap();
+    this.wearCostume();
   }
 
-  // La gorra de las 33 estrellas sigue la cabeza de Copito en cada postura.
-  wearCap() {
-    const { cap, portrait } = this;
-    cap.setVisible(this.handlers.wears('gorra') && this.textures.exists('gorra') && portrait.visible);
-    if (!cap.visible) return;
+  // Solo se descargan los dibujos del disfraz que lleva puesto.
+  queueCostume(id) {
+    const { images, sheets = {} } = costumes[id];
+    this.asked.add(id);
+    for (const [part, file] of Object.entries(images)) this.load.image(`disfraz-${id}-${part}`, `./assets/${file}.webp`);
+    for (const [sheet, file] of Object.entries(sheets)) {
+      const [frameWidth, frameHeight] = sheet === 'copito' ? [336, 228] : [252, 171];
+      this.load.spritesheet(`disfraz-${id}-${sheet}`, `./assets/${file}.webp`, { frameWidth, frameHeight });
+    }
+  }
+
+  hasCostume(id) {
+    const { images, sheets = {} } = costumes[id];
+    if (Object.keys({ ...images, ...sheets }).every(part => this.textures.exists(`disfraz-${id}-${part}`))) return true;
+    if (!this.asked.has(id)) {
+      const waiting = this.load.isLoading();
+      if (!waiting) this.queueCostume(id);
+      this.load.off('complete', this.wearCostume, this).once('complete', this.wearCostume, this);
+      if (!waiting) this.load.start();
+    }
+    return false;
+  }
+
+  // El disfraz sigue a Copito en cada postura: unas piezas acompañan su cabeza y otra, si la hay, le cubre el cuerpo.
+  wearCostume() {
+    const { portrait, costumeParts } = this;
+    const id = this.handlers.costume();
+    const costume = costumes[id];
+    const shown = Boolean(costume) && portrait.visible && this.hasCostume(id);
+    for (const [part, art] of Object.entries(costumeParts)) art.setVisible(shown && Boolean(part === 'cuerpo' ? costume.sheets : costume.images[part]));
+    if (!shown) return;
     const { width, height: tall, name } = portrait.frame;
     const [x, y] = eyes[portrait.texture.key]?.[name] ?? eyes.copito[0];
     const side = portrait.flipX ? -1 : 1;
     const size = width / 336; // Los gestos están dibujados más pequeños.
-    cap.setFlipX(portrait.flipX).setAngle(-6 * side)
-      .setPosition(portrait.x + side * (x - 8 * size - width / 2) * portrait.scaleX, portrait.y + (y - 26 * size - tall * portrait.originY) * portrait.scaleY)
-      .setScale(portrait.scaleX * 84 * size / this.cap.frame.width, portrait.scaleY * 84 * size / this.cap.frame.width);
-  }
-
-  // Con las once escondidas, Copito deja la estela de la estrella fugaz de la portada del disco.
-  paintComet(delta) {
-    const { comet: art, tail, cat } = this;
-    art.clear();
-    if (!this.handlers.wears('estela') || this.reducedMotion) {
-      tail.length = 0;
-      return false;
+    const [aside, above] = costume.pivot;
+    const body = this.cat.body;
+    const angle = this.reducedMotion ? 0 : costume.angle(body.velocity, body.blocked.down || body.touching.down || !body.enable, this.time.now);
+    this.sway += (angle - this.sway) * .16;
+    for (const part of Object.keys(costume.images)) {
+      const layer = costumeParts[part].setTexture(`disfraz-${id}-${part}`);
+      const scale = costume.width * size / layer.frame.width;
+      layer.setOrigin(side > 0 ? costume.origin[0] : 1 - costume.origin[0], costume.origin[1]).setFlipX(portrait.flipX)
+        .setPosition(portrait.x + side * (x + aside * size - width / 2) * portrait.scaleX, portrait.y + (y + above * size - tall * portrait.originY) * portrait.scaleY)
+        .setScale(portrait.scaleX * scale, portrait.scaleY * scale)
+        .setAngle(part === costume.moves ? this.sway * side : 0);
     }
-    const back = this.portrait.flipX ? 24 : -24;
-    tail.unshift({ x: cat.x + back, y: cat.y - 2, age: 0 });
-    for (const point of tail) point.age += delta;
-    while (tail.length && tail.at(-1).age > 430) tail.pop();
-    for (let i = 1; i < tail.length; i++) {
-      const [a, b] = [tail[i - 1], tail[i]];
-      if (Math.hypot(a.x - b.x, a.y - b.y) > 90) break; // Un cambio de sitio no deja estela.
-      const fade = 1 - b.age / 430;
-      comet.forEach((color, band) => {
-        const shift = (band - (comet.length - 1) / 2) * 3.5 * (.45 + .55 * fade);
-        art.lineStyle(3.9 * (.4 + .6 * fade), Phaser.Display.Color.HexStringToColor(color).color, .95 * fade);
-        art.lineBetween(a.x, a.y + shift, b.x, b.y + shift);
-      });
+    if (costume.sheets) {
+      costumeParts.cuerpo.setTexture(`disfraz-${id}-${portrait.texture.key}`, name).setOrigin(portrait.originX, portrait.originY)
+        .setFlipX(portrait.flipX).setPosition(portrait.x, portrait.y).setScale(portrait.scaleX, portrait.scaleY);
     }
-    return true;
   }
 
   // Se estira al saltar y se encoge al caer.
@@ -868,7 +899,7 @@ export class CopitoScene extends Phaser.Scene {
       onStart: () => this.portrait.setFrame(6), onYoyo: () => this.portrait.setFrame(7), onRepeat: () => this.portrait.setFrame(6),
       onUpdate: () => {
         this.paws.setVisible(this.portrait.y > foot - 4);
-        this.wearCap();
+        this.wearCostume();
       },
       onComplete: () => this.portrait.setFrame(0),
     });
@@ -1088,7 +1119,6 @@ export class CopitoScene extends Phaser.Scene {
     const from = { x: cat.x, y: height + this.below + 40 };
     const top = Math.min(y - 70, 250);
     const cloud = this.add.image(from.x, from.y, this.cloudArt()).setScale(1 / pieceScale).setDepth(6.8);
-    this.tail.length = 0;
     this.portrait.anims.stop();
     this.portrait.setTexture('copito', 0);
     const trip = { t: 0 };
@@ -1186,7 +1216,6 @@ export class CopitoScene extends Phaser.Scene {
     this.groundAt = -Infinity;
     this.fallSpeed = 0;
     this.cut = false;
-    this.tail.length = 0;
     this.mendFragile();
     const place = this.checkpoint === spawn ? 'al inicio' : 'al último reloj';
     this.handlers.message(`Vuelves ${place}. ${this.lives === 1 ? 'Te queda una vida.' : `Te quedan ${this.lives} vidas.`}`);
@@ -1304,7 +1333,7 @@ export class CopitoScene extends Phaser.Scene {
     this.runLoan(delta);
     this.watchSecret(delta);
     // Con cinco escondidas o más, Copito deja un rastro de estrellas.
-    if (!this.paintComet(delta) && this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
+    if (this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
       this.trail = time + 55;
       this.fly(Phaser.Utils.Array.GetRandom(['chispa', 'chispa', 'corazon']), cat.x - (this.portrait.flipX ? -22 : 22), foot - 14, { rise: 14, spread: 18, time: 640, scale: .85 });
     }

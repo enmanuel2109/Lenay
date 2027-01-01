@@ -20,12 +20,12 @@
   <link rel="preload" href="../assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=78132ba7de72">
+  <link rel="stylesheet" href="juego.css?v=28ca8269f459">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=287b0f666147">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=76dadb02ead4"></script>
+  <script type="module" src="juego.js?v=42192d5b10da"></script>
   <script type="module" src="../deseo/deseo.js?v=905ceb3b14a8"></script>
 </head>
 <body class="copito-page atelier-page">
@@ -173,17 +173,31 @@
       <section class="game-prizes" aria-labelledby="prizes-title">
         <h2 id="prizes-title">El armario de Copito</h2>
         <div class="prize-list">
-          <article class="prize" id="prize-gorra">
-            <div class="prize-art" aria-hidden="true"><img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async"><img class="prize-cap" src="assets/gorra.webp" alt="" width="150" height="93" loading="lazy" decoding="async"></div>
-            <h3>La gorra amarilla</h3>
-            <p>Consigue las 33 estrellas.</p>
+          <article class="prize" id="costume-punk">
+            <div class="prize-art" aria-hidden="true"><img src="assets/copito-punk.webp" alt="" width="336" height="290" loading="lazy" decoding="async"></div>
+            <h3>Copito punk</h3>
+            <p>Consigue 16 estrellas.</p>
             <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
             <button type="button" class="button" hidden></button>
           </article>
-          <article class="prize" id="prize-estela">
-            <div class="prize-art" aria-hidden="true"><span class="prize-comet"></span><img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async"></div>
-            <h3>La estela fugaz</h3>
-            <p>Encuentra las once escondidas.</p>
+          <article class="prize" id="costume-cocodrilo">
+            <div class="prize-art" aria-hidden="true"><img src="assets/copito-cocodrilo.webp" alt="" width="336" height="300" loading="lazy" decoding="async"></div>
+            <h3>Copito cocodrilo</h3>
+            <p>Consigue 17 más, hasta las 33.</p>
+            <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
+            <button type="button" class="button" hidden></button>
+          </article>
+          <article class="prize is-soon" id="costume-arcoiris">
+            <div class="prize-art" aria-hidden="true"><img src="assets/copito-quieto.webp" alt="" width="336" height="228" loading="lazy" decoding="async"></div>
+            <h3>Copito arcoíris</h3>
+            <p>Encuentra 5 estrellas escondidas.</p>
+            <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
+            <button type="button" class="button" hidden></button>
+          </article>
+          <article class="prize is-soon" id="costume-taco">
+            <div class="prize-art" aria-hidden="true"><img src="assets/copito-quieto.webp" alt="" width="336" height="228" loading="lazy" decoding="async"></div>
+            <h3>Copito taco</h3>
+            <p>Encuentra 6 más, hasta las 11.</p>
             <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
             <button type="button" class="button" hidden></button>
           </article>

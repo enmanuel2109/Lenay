@@ -82,14 +82,26 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
 
-## Premios
+## Disfraces
 
-`#prizes-title`, «El armario de Copito». Salen del progreso, sin guardar nada más, así que también llegan con la tarjeta de progreso:
+`#prizes-title`, «El armario de Copito». Son los que Lenay le probó en un vídeo. Salen del progreso, así que también llegan con la tarjeta de progreso:
 
-- **Las 33 estrellas** le ponen una gorra amarilla, como la de Lenay en la portada. `eyes`, en `juego/escena.js`, dice dónde está el ojo de Copito en cada dibujo; `wearCap()` la coloca con esa referencia.
-- **Las once escondidas** cambian el rastro por la estela de la estrella fugaz de la portada del disco (`paintComet()`).
+| Disfraz | Se gana con | Estado |
+| --- | --- | --- |
+| Punk | 16 estrellas | Dibujado |
+| Cocodrilo | 17 más, las 33 | Dibujado |
+| Arcoíris | 5 escondidas | Pendiente de sus fotos |
+| Taco | 6 más, las 11 | Pendiente de sus fotos |
 
-Se pueden quitar y poner. `lenay.copito.armario` guarda los que están quitados.
+Copito lleva uno cada vez. `lenay.copito.armario` guarda cuál, o nada si se lo han quitado. Sin elección, lleva el último ganado.
+
+`costumes`, en `juego/escena.js`, describe cada uno:
+
+- `images` son las piezas de la cabeza, detrás o delante de Copito. `eyes` dice dónde está el ojo en cada postura, y `wearCostume()` las coloca con esa referencia.
+- `sheets` es la ropa del cuerpo, con un dibujo por postura y la misma cuadrícula que `copito-3x.webp` y `copito-gestos.webp`. Si cambian esas láminas, hay que rehacerla.
+- `moves` y `angle` mueven una pieza: la cresta punk con la velocidad y la boca del cocodrilo al saltar y al correr. Con movimiento reducido no se mueven.
+
+Solo se descarga el disfraz que lleva puesto. Para añadir otro: sus dibujos, su entrada en `costumes`, su sonido con el mismo nombre en `sonido.js`, su imagen entera para el armario y `ready: true` en `juego.js`.
 
 ## Salto, ayuda y mandos
 
