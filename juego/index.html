@@ -20,12 +20,12 @@
   <link rel="preload" href="../assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=c8090267301c">
+  <link rel="stylesheet" href="juego.css?v=78132ba7de72">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
-  <link rel="stylesheet" href="../experiencias.css?v=bbc899e1119b">
+  <link rel="stylesheet" href="../experiencias.css?v=287b0f666147">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=6d0fccf10c17"></script>
+  <script type="module" src="juego.js?v=f482081d03af"></script>
   <script type="module" src="../deseo/deseo.js?v=905ceb3b14a8"></script>
 </head>
 <body class="copito-page atelier-page">
@@ -82,6 +82,7 @@
               <span aria-label="Estrellas"><span class="mark-star is-on" aria-hidden="true"></span><span id="spark-score">0/3</span></span>
             </div>
           </div>
+          <p class="game-tip" id="game-tip" aria-hidden="true" hidden></p>
           <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
           <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
             <div class="game-note">
@@ -169,6 +170,25 @@
           <img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async">
         </div>
       </section>
+      <section class="game-prizes" aria-labelledby="prizes-title">
+        <h2 id="prizes-title">El armario de Copito</h2>
+        <div class="prize-list">
+          <article class="prize" id="prize-gorra">
+            <div class="prize-art" aria-hidden="true"><img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async"><img class="prize-cap" src="assets/gorra.webp" alt="" width="150" height="93" loading="lazy" decoding="async"></div>
+            <h3>La gorra amarilla</h3>
+            <p>Consigue las 33 estrellas.</p>
+            <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
+            <button type="button" class="button" hidden></button>
+          </article>
+          <article class="prize" id="prize-estela">
+            <div class="prize-art" aria-hidden="true"><span class="prize-comet"></span><img src="assets/copito-quieto.webp" alt="" width="112" height="76" loading="lazy" decoding="async"></div>
+            <h3>La estela fugaz</h3>
+            <p>Encuentra las once escondidas.</p>
+            <p class="prize-state"><span class="prize-bar" aria-hidden="true"></span><span class="prize-count"></span></p>
+            <button type="button" class="button" hidden></button>
+          </article>
+        </div>
+      </section>
       <aside class="game-help" aria-labelledby="controls-title">
         <div class="help-heading">
           <h2 id="controls-title">Cómo jugar</h2>
@@ -183,10 +203,22 @@
         <p class="help-lives"><span class="mark-clock" aria-hidden="true"></span><span><strong>Tu mejor marca.</strong> Primero cuentan las estrellas y después el tiempo.</span></p>
         <p class="help-lives"><span class="mark-star is-secret" aria-hidden="true"></span><span><strong>Una estrella escondida por nivel.</strong> Solo se enciende si te acercas.</span></p>
         <dl class="help-controls" aria-label="Controles">
-          <div><dt>Mover a Copito</dt><dd><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd></dd></div>
-          <div><dt>Saltar</dt><dd><kbd>↑</kbd><span>o</span><kbd>Espacio</kbd></dd></div>
-          <div><dt>Cambiar de ciudad</dt><dd><span class="help-touch-key">11:11</span><span>o</span><kbd>X</kbd></dd></div>
-          <div><dt>Pausar</dt><dd><span class="help-touch-key" role="img" aria-label="Botón de pausa">Ⅱ</span><span>o</span><kbd>Esc</kbd></dd></div>
+          <div><dt>Mover a Copito</dt>
+            <dd class="with-touch"><span class="help-touch-key" role="img" aria-label="Flecha izquierda">←</span><span class="help-touch-key" role="img" aria-label="Flecha derecha">→</span></dd>
+            <dd class="with-keys"><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd></dd>
+            <dd class="with-pad">Palanca o cruceta</dd></div>
+          <div><dt>Saltar, más si mantienes</dt>
+            <dd class="with-touch"><span class="help-touch-key" role="img" aria-label="Botón de saltar">↑</span></dd>
+            <dd class="with-keys"><kbd>↑</kbd><span>o</span><kbd>Espacio</kbd></dd>
+            <dd class="with-pad">Botón de abajo</dd></div>
+          <div><dt>Cambiar de ciudad</dt>
+            <dd class="with-touch"><span class="help-touch-key">11:11</span></dd>
+            <dd class="with-keys"><kbd>X</kbd></dd>
+            <dd class="with-pad">Botón de la izquierda</dd></div>
+          <div><dt>Pausar</dt>
+            <dd class="with-touch"><span class="help-touch-key" role="img" aria-label="Botón de pausa">Ⅱ</span></dd>
+            <dd class="with-keys"><kbd>Esc</kbd></dd>
+            <dd class="with-pad">Botón de menú</dd></div>
         </dl>
       </aside>
     </div>

@@ -1,5 +1,8 @@
+import { renderArrangement } from './arreglos.js?v=0ede66f49652';
+
 const effects = {
   bounce: [[294, 0, .09], [440, .04, .11], [659.25, .09, .16]],
+  cloud: [[349.23, 0, .3], [440, .12, .3], [523.25, .24, .5]],
   fall: [[312, 0, .13], [234, .09, .18]],
   gust: [[174.61, 0, .7], [220, .16, .8], [196, .4, .8]],
   jump: [[330, 0, .07], [495, .035, .09]],
@@ -21,6 +24,45 @@ export function createSound(onMusicError) {
   let offset = 0;
   let enabled = false;
   let playing = false;
+  let level = 0;
+  let city = 'miami';
+  let arrangement; // { level, miami, barcelona }
+
+  // El acompañamiento de cada ciudad suena a la vez que la música; solo se oye el de la ciudad en la que está Copito.
+  function addLayers() {
+    if (!currentTrack || currentTrack.layers || arrangement?.level !== level) return;
+    const { gain, startedAt } = currentTrack;
+    const now = context.currentTime;
+    const place = (offset + Math.max(0, now - startedAt)) % music.duration;
+    currentTrack.layers = Object.fromEntries(['miami', 'barcelona'].map(name => {
+      const source = context.createBufferSource();
+      const volume = context.createGain();
+      source.buffer = arrangement[name];
+      source.loop = true;
+      volume.gain.setValueAtTime(0, now);
+      volume.gain.linearRampToValueAtTime(name === city ? 1 : 0, now + .6);
+      source.connect(volume).connect(gain);
+      source.start(Math.max(now, startedAt), place);
+      return [name, { source, volume }];
+    }));
+  }
+
+  async function arrange() {
+    if (!music || !enabled) return;
+    if (arrangement?.level === level) return addLayers();
+    const wanted = level;
+    try {
+      const [miami, barcelona] = await Promise.all(['miami', 'barcelona'].map(async name => {
+        const samples = await renderArrangement(wanted, name, music.length, music.sampleRate);
+        const buffer = context.createBuffer(1, music.length, music.sampleRate);
+        buffer.copyToChannel(samples, 0);
+        return buffer;
+      }));
+      if (wanted !== level) return;
+      arrangement = { level: wanted, miami, barcelona };
+      addLayers();
+    } catch { /* Sin acompañamiento, la música suena igual. */ }
+  }
 
   function note(frequency, delay, duration, level) {
     const clock = context.currentTime + delay;
@@ -52,11 +94,12 @@ export function createSound(onMusicError) {
     gain.gain.linearRampToValueAtTime(.43, now + .085);
     source.start(now, offset);
     currentTrack = { source, gain, startedAt: now };
+    arrange();
   }
 
   function stopMusic() {
     if (!currentTrack) return;
-    const { source, gain, startedAt } = currentTrack;
+    const { source, gain, startedAt, layers = {} } = currentTrack;
     const now = context.currentTime;
     currentTrack = undefined;
     offset = (offset + Math.max(0, now - startedAt)) % music.duration;
@@ -65,6 +108,7 @@ export function createSound(onMusicError) {
     gain.gain.setValueAtTime(level, now);
     gain.gain.linearRampToValueAtTime(0, now + .055);
     source.stop(now + .055);
+    for (const layer of Object.values(layers)) layer.source.stop(now + .055);
   }
 
   function loadMusic() {
@@ -95,7 +139,7 @@ export function createSound(onMusicError) {
     }
   }
 
-  async function toggle() {
+  async function set(on) {
     const Audio = window.AudioContext ?? window.webkitAudioContext;
     if (!Audio) return false;
     if (!context) {
@@ -103,9 +147,8 @@ export function createSound(onMusicError) {
       effectsVolume = context.createGain();
       effectsVolume.connect(context.destination);
     }
-    const next = !enabled;
-    if (next) await context.resume();
-    enabled = next;
+    if (on) await context.resume();
+    enabled = on;
     effectsVolume.gain.setTargetAtTime(enabled ? .36 : 0, context.currentTime, .02);
     if (enabled) loadMusic();
     ambience(playing);
@@ -113,8 +156,20 @@ export function createSound(onMusicError) {
   }
 
   return {
-    toggle,
+    set,
     ambience,
+    level(index) {
+      level = index;
+    },
+    city(name) {
+      city = name;
+      if (!currentTrack?.layers) return;
+      const now = context.currentTime;
+      for (const [key, { volume }] of Object.entries(currentTrack.layers)) {
+        volume.gain.cancelScheduledValues(now);
+        volume.gain.setTargetAtTime(key === name ? 1 : 0, now, .12);
+      }
+    },
     play(name) {
       if (!enabled) return;
       effects[name].forEach(([frequency, delay, duration]) => note(frequency, delay, duration, .15));

@@ -6,6 +6,8 @@ export const height = 520;
 export const startingLives = 7;
 const speed = 264;
 const jumpSpeed = 560;
+// Al soltar pronto el salto, sube casi tres cuartos: bastan para la mayoría de las repisas.
+const shortJump = { speed: 330, after: 90 };
 const bounceSpeed = 800; // Un toldo tensado sube a Copito el doble que un salto.
 const catWidth = 52;
 const catHeight = 32;
@@ -28,6 +30,13 @@ const neonPalm = [
 const secretRange = { far: 342, full: 190 }; // Distancias a las que asoma y brilla del todo la estrella escondida.
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
+const rescue = { tip: 2, from: 3, times: 3 }; // Caídas seguidas en un sitio: con dos hay consejo; con tres, nube, hasta tres veces.
+// Ojo de Copito en cada dibujo, para ponerle la gorra. Con los ojos cerrados vale el del dibujo anterior.
+const eyes = {
+  copito: [[273, 75], [272, 75], [272, 76], [273, 78], [278, 97], [275, 82], [275, 77], [269, 75]],
+  gestos: [[204, 57], [205, 57], [204, 57], [204, 56], [204, 56], [204, 56], [204, 56], [205, 56], [204, 56], [204, 56], [204, 57], [204, 57], [204, 56], [205, 57], [202, 55], [199, 52], [198, 51], [198, 51]],
+};
+const comet = ['#ff8fc4', '#ffc27d', '#fff0a0', '#a6efcf', '#a9c8ff', '#d3aefc'];
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
 const gestures = ['parpadea', 'parpadea', 'parpadea', 'oreja', 'mira'];
 const confetti = ['confeti-rosa', 'confeti-lila', 'confeti-crema', 'confeti-menta', 'chispa', 'corazon', 'nota'];
@@ -43,6 +52,8 @@ export class CopitoScene extends Phaser.Scene {
   init(data = {}) {
     const { index = 0, resume } = this.firstRun ?? data;
     this.firstRun = undefined;
+    // Al repetir un nivel se recuerda dónde costaba: la nube llega a la primera caída.
+    const known = this.level === chapters[index] ? [...this.falls] : [];
     this.level = chapters[index];
     this.resumed = resume?.chapter === this.level.id;
     this.city = Object.hasOwn(cities, resume?.city) ? resume.city : this.level.city;
@@ -62,6 +73,13 @@ export class CopitoScene extends Phaser.Scene {
     this.fallSpeed = 0;
     this.celebration = null;
     this.loan = null;
+    this.falls = new Map(known.map(([spot, falls]) => [spot, Math.min(rescue.from - 1, falls)]));
+    this.stand = null;
+    this.safe = null;
+    this.rescuing = false;
+    this.cut = false;
+    this.shortened = false;
+    this.tail = [];
   }
 
   preload() {
@@ -69,6 +87,7 @@ export class CopitoScene extends Phaser.Scene {
     this.load.image('miami', './assets/miami.webp');
     this.load.image('barcelona', './assets/barcelona.webp');
     this.load.image('piezas', `./assets/piezas.webp?v=${sheetVersion}`);
+    this.load.image('gorra', './assets/gorra.webp');
     this.load.spritesheet('copito', './assets/copito-3x.webp', { frameWidth: 336, frameHeight: 228 });
   }
 
@@ -126,6 +145,8 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
     this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
+    this.cap = this.add.image(x, y, 'gorra').setDepth(7.1);
+    this.comet = this.add.graphics().setDepth(6.5);
     this.pose = { stretch: 1 };
     this.fitPortrait();
     this.cameraTarget = { x, y: height / 2 };
@@ -387,6 +408,8 @@ export class CopitoScene extends Phaser.Scene {
 
   // El toldo tensado devuelve a Copito hacia arriba en cuanto lo pisa.
   spring(platform) {
+    this.cut = false;
+    this.shortened = false;
     this.cat.body.setVelocityY(-bounceSpeed);
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
@@ -739,6 +762,46 @@ export class CopitoScene extends Phaser.Scene {
   fitPortrait() {
     const scale = 112 / this.portrait.frame.width;
     this.portrait.setScale(scale * (2 - this.pose.stretch), scale * this.pose.stretch);
+    this.wearCap();
+  }
+
+  // La gorra de las 33 estrellas sigue la cabeza de Copito en cada postura.
+  wearCap() {
+    const { cap, portrait } = this;
+    cap.setVisible(this.handlers.wears('gorra') && this.textures.exists('gorra') && portrait.visible);
+    if (!cap.visible) return;
+    const { width, height: tall, name } = portrait.frame;
+    const [x, y] = eyes[portrait.texture.key]?.[name] ?? eyes.copito[0];
+    const side = portrait.flipX ? -1 : 1;
+    const size = width / 336; // Los gestos están dibujados más pequeños.
+    cap.setFlipX(portrait.flipX).setAngle(-6 * side)
+      .setPosition(portrait.x + side * (x - 8 * size - width / 2) * portrait.scaleX, portrait.y + (y - 26 * size - tall * portrait.originY) * portrait.scaleY)
+      .setScale(portrait.scaleX * 84 * size / this.cap.frame.width, portrait.scaleY * 84 * size / this.cap.frame.width);
+  }
+
+  // Con las once escondidas, Copito deja la estela de la estrella fugaz de la portada del disco.
+  paintComet(delta) {
+    const { comet: art, tail, cat } = this;
+    art.clear();
+    if (!this.handlers.wears('estela') || this.reducedMotion) {
+      tail.length = 0;
+      return false;
+    }
+    const back = this.portrait.flipX ? 24 : -24;
+    tail.unshift({ x: cat.x + back, y: cat.y - 2, age: 0 });
+    for (const point of tail) point.age += delta;
+    while (tail.length && tail.at(-1).age > 430) tail.pop();
+    for (let i = 1; i < tail.length; i++) {
+      const [a, b] = [tail[i - 1], tail[i]];
+      if (Math.hypot(a.x - b.x, a.y - b.y) > 90) break; // Un cambio de sitio no deja estela.
+      const fade = 1 - b.age / 430;
+      comet.forEach((color, band) => {
+        const shift = (band - (comet.length - 1) / 2) * 3.5 * (.45 + .55 * fade);
+        art.lineStyle(3.9 * (.4 + .6 * fade), Phaser.Display.Color.HexStringToColor(color).color, .95 * fade);
+        art.lineBetween(a.x, a.y + shift, b.x, b.y + shift);
+      });
+    }
+    return true;
   }
 
   // Se estira al saltar y se encoge al caer.
@@ -801,7 +864,10 @@ export class CopitoScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.portrait, y: foot - 40, duration: 235, delay: 120, yoyo: true, repeat: 2, repeatDelay: 70, ease: 'Quad.Out',
       onStart: () => this.portrait.setFrame(6), onYoyo: () => this.portrait.setFrame(7), onRepeat: () => this.portrait.setFrame(6),
-      onUpdate: () => this.paws.setVisible(this.portrait.y > foot - 4),
+      onUpdate: () => {
+        this.paws.setVisible(this.portrait.y > foot - 4);
+        this.wearCap();
+      },
       onComplete: () => this.portrait.setFrame(0),
     });
     if (finale) this.lightSky(x);
@@ -871,7 +937,7 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   shift() {
-    if (!this.running) return;
+    if (!this.running || this.rescuing) return;
     if (!this.clock || !this.cat.body.blocked.down) {
       this.handlers.message('Acércate a un reloj y pisa su plataforma para cambiar de ciudad.');
       return;
@@ -957,6 +1023,141 @@ export class CopitoScene extends Phaser.Scene {
     }
   }
 
+  // La repisa sobre la que está Copito. Se recuerda la última firme, para poder volver a ella.
+  remember(foot) {
+    const { cat } = this;
+    const platform = this.surfaces.find(({ width, surface }) => surface.body.enable &&
+      Math.abs(cat.x - surface.x) < (width + catWidth) / 2 && Math.abs(foot - surface.y + surface.height / 2) < 4);
+    if (!platform) return;
+    this.stand = platform;
+    const firm = !platform.fragile && !platform.bounce && !platform.travel && !platform.rise && platform.neon === undefined;
+    if (!firm || this.loan) return;
+    const edge = Math.min(platform.width / 2, catWidth / 2 + 6);
+    this.safe = { platform, x: Phaser.Math.Clamp(cat.x, platform.x + edge, platform.x + platform.width - edge) };
+  }
+
+  // Lo que conviene saber del salto que no sale: mira de dónde parte Copito y qué tiene delante.
+  advice() {
+    const { stand, city } = this;
+    if (!stand) return 'edge';
+    const ahead = this.surfaces.filter(platform => platform !== stand && platform.x > stand.x && (!platform.city || platform.city === city))
+      .sort((a, b) => a.x - b.x)[0];
+    const end = stand.x + stand.width + stand.travel;
+    if (!ahead || ahead.x - end > 330) return 'clock';
+    if (this.winds.some(({ x, width }) => x < ahead.x && x + width > end)) return 'wind';
+    for (const platform of [ahead, stand]) {
+      if (platform.neon !== undefined) return 'neon';
+      if (platform.travel) return 'ferry';
+      if (platform.rise) return 'lift';
+      if (platform.bounce) return 'bounce';
+      if (platform.fragile) return 'fragile';
+    }
+    return this.shortened ? 'hold' : 'edge';
+  }
+
+  // Una nube recoge a Copito y lo deja en la última repisa firme, sin gastar vida.
+  rescue() {
+    const { safe, cat } = this;
+    if (!safe) return false;
+    if (this.loan) {
+      this.endLoan();
+      this.swapCity();
+    }
+    const { platform, x } = safe;
+    if (platform.city && platform.city !== this.city) return false;
+    const y = platform.y - catHeight / 2 - 1;
+    const land = () => {
+      this.rescuing = false;
+      cat.body.enable = true;
+      cat.body.reset(x, y);
+      this.mendFragile();
+    };
+    this.jumpUntil = this.groundAt = -Infinity;
+    this.fallSpeed = 0;
+    this.cut = false;
+    this.handlers.clockPosition(null);
+    this.handlers.sound('cloud');
+    if (this.reducedMotion) {
+      land();
+      return true;
+    }
+    this.rescuing = true;
+    cat.body.enable = false;
+    const from = { x: cat.x, y: height + this.below + 40 };
+    const top = Math.min(y - 70, 250);
+    const cloud = this.add.image(from.x, from.y, this.cloudArt()).setScale(1 / pieceScale).setDepth(6.8);
+    this.tail.length = 0;
+    this.portrait.anims.stop();
+    this.portrait.setTexture('copito', 0);
+    const trip = { t: 0 };
+    this.tweens.add({
+      targets: trip, t: 1, duration: 1150, ease: 'Sine.InOut',
+      onUpdate: () => {
+        const { t } = trip;
+        cat.setPosition(Phaser.Math.Linear(from.x, x, Math.min(1, t * 1.15)), (1 - t) ** 2 * from.y + 2 * t * (1 - t) * top + t * t * y);
+        cloud.setPosition(cat.x, cat.y + 25);
+        this.portrait.setFlipX(from.x > x);
+      },
+      onComplete: () => {
+        land();
+        this.burst(x, y + 14, ['polvo', 'chispa', 'polvo'], 7, { rise: 12, spread: 54, time: 520 });
+        this.tweens.add({ targets: cloud, alpha: 0, y: cloud.y + 16, scaleX: 1.35 / pieceScale, duration: 380, onComplete: () => cloud.destroy() });
+      },
+    });
+    return true;
+  }
+
+  cloudArt() {
+    if (this.textures.exists('nube')) return 'nube';
+    const canvas = this.textures.createCanvas('nube', 104 * pieceScale, 46 * pieceScale);
+    const { context } = canvas;
+    context.scale(pieceScale, pieceScale);
+    const puffs = [[22, 27, 14], [40, 19, 15], [62, 18, 16], [82, 27, 14], [52, 30, 14]];
+    const shape = grow => {
+      context.beginPath();
+      for (const [x, y, r] of puffs) {
+        context.moveTo(x + r + grow, y);
+        context.arc(x, y, r + grow, 0, 2 * Math.PI);
+      }
+      context.fill();
+    };
+    context.fillStyle = '#9a6bb0';
+    shape(1.8);
+    const light = context.createLinearGradient(0, 4, 0, 44);
+    light.addColorStop(0, '#ffffff');
+    light.addColorStop(.55, '#ffe6f5');
+    light.addColorStop(1, '#d9c4f7');
+    context.fillStyle = light;
+    shape(0);
+    canvas.refresh();
+    return 'nube';
+  }
+
+  mendFragile() {
+    for (const platform of this.fragile) {
+      platform.skin.x = platform.x;
+      platform.crumbling = 0;
+      platform.missing = 0;
+      this.paintPlatform(platform);
+    }
+  }
+
+  // Al caer se cuenta el sitio. Si se repite, Copito da un consejo y después manda una nube.
+  fallDown() {
+    const spot = this.stand ? this.surfaces.indexOf(this.stand) : -1;
+    const falls = (this.falls.get(spot) ?? 0) + 1;
+    this.falls.set(spot, falls);
+    const advice = this.advice();
+    if (falls >= rescue.from && falls < rescue.from + rescue.times && this.rescue()) {
+      this.handlers.sound('fall');
+      this.handlers.message('Copito vuelve en su nube.');
+      this.handlers.tip(advice, true);
+      return;
+    }
+    this.loseLife();
+    if (this.lives && (falls >= rescue.tip || advice === 'hold')) this.handlers.tip(advice);
+  }
+
   loseLife() {
     this.lives -= 1;
     this.handlers.lives(this.lives);
@@ -982,12 +1183,9 @@ export class CopitoScene extends Phaser.Scene {
     this.jumpUntil = -Infinity;
     this.groundAt = -Infinity;
     this.fallSpeed = 0;
-    for (const platform of this.fragile) {
-      platform.skin.x = platform.x;
-      platform.crumbling = 0;
-      platform.missing = 0;
-      this.paintPlatform(platform);
-    }
+    this.cut = false;
+    this.tail.length = 0;
+    this.mendFragile();
     const place = this.checkpoint === spawn ? 'al inicio' : 'al último reloj';
     this.handlers.message(`Vuelves ${place}. ${this.lives === 1 ? 'Te queda una vida.' : `Te quedan ${this.lives} vidas.`}`);
   }
@@ -1003,6 +1201,16 @@ export class CopitoScene extends Phaser.Scene {
     const { cat, handlers } = this;
     this.elapsed += delta;
     handlers.clock(this.elapsed);
+    if (this.rescuing) {
+      handlers.takeJump();
+      this.cameraTarget.x = cat.x;
+      this.moveScenery();
+      this.updateTerrain(delta, -1, false);
+      this.paws.setVisible(false);
+      this.portrait.setPosition(cat.x, cat.y + catHeight / 2);
+      this.fitPortrait();
+      return;
+    }
     const { body } = cat;
     const grounded = body.blocked.down;
     const direction = Number(handlers.held('right')) - Number(handlers.held('left'));
@@ -1010,22 +1218,38 @@ export class CopitoScene extends Phaser.Scene {
     const gust = this.blowWinds(delta) * (grounded ? (direction ? .4 : 0) : 1);
     body.setVelocityX(direction * speed + gust);
     if (grounded) this.groundAt = time;
-    if (handlers.takeJump()) this.jumpUntil = time + 125;
+    const jump = handlers.takeJump();
+    if (jump) {
+      this.jumpUntil = time + 125;
+      this.jumpKind = jump;
+    }
     if (time <= this.jumpUntil && time - this.groundAt < 95) {
       body.setVelocityY(-jumpSpeed);
       this.jumpUntil = -Infinity;
       this.groundAt = -Infinity;
       this.squash(1.1, 260);
       handlers.sound('jump');
+      this.jumpedAt = time;
+      // Un clic de teclado o de lector de pantalla no se puede mantener: salta entero.
+      this.cut = this.jumpKind === 'press';
+      this.shortened = false;
+    } else if (this.cut && time - this.jumpedAt >= shortJump.after) {
+      if (body.velocity.y >= -shortJump.speed) this.cut = false;
+      else if (!handlers.held('jump')) {
+        body.setVelocityY(-shortJump.speed);
+        this.cut = false;
+        this.shortened = true;
+      }
     }
 
     if (cat.y > height + this.below + 95) {
-      this.loseLife();
+      this.fallDown();
       return;
     }
     const foot = cat.y + catHeight / 2;
     const springy = grounded && this.surfaces.find(platform => platform.bounce && platform.surface.body.enable && Math.abs(foot - platform.y) < 2 &&
       cat.x + catWidth / 2 > platform.x && cat.x - catWidth / 2 < platform.x + platform.width);
+    if (grounded) this.remember(foot);
     if (springy) this.spring(springy);
     this.updateTerrain(delta, foot, grounded);
     this.cameraTarget.x = cat.x;
@@ -1059,7 +1283,7 @@ export class CopitoScene extends Phaser.Scene {
         if (clock.x !== this.checkpoint[0]) {
           this.checkpoint = this.level.clocks.find(([x]) => x === clock.x);
           this.saveRun();
-          handlers.message('Toca el reloj 11:11 o pulsa X para cambiar de ciudad.');
+          handlers.clockHint();
         }
       }
     }
@@ -1078,7 +1302,7 @@ export class CopitoScene extends Phaser.Scene {
     this.runLoan(delta);
     this.watchSecret(delta);
     // Con cinco escondidas o más, Copito deja un rastro de estrellas.
-    if (this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
+    if (!this.paintComet(delta) && this.found.length >= trailFrom && (direction || !grounded) && time > this.trail) {
       this.trail = time + 55;
       this.fly(Phaser.Utils.Array.GetRandom(['chispa', 'chispa', 'corazon']), cat.x - (this.portrait.flipX ? -22 : 22), foot - 14, { rise: 14, spread: 18, time: 640, scale: .85 });
     }

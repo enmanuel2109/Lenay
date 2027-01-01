@@ -628,10 +628,30 @@
   .constellation li:nth-child(even).is-found .mark-star { animation-delay: -1.6s; }
 }
 @keyframes secret-glow { 50% { transform: scale(1.14) rotate(8deg); } }
+/* Los premios de Copito. Hasta conseguirlos se adivinan en sombra. */
+.game-prizes { border: 1px solid var(--atelier-border); border-radius: var(--border-radius); }
+.prize-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .7rem; }
+.prize { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: .28rem; padding: .7rem; border: 1px solid #e0c3e6; border-radius: 1rem; background: #fffaffb8; }
+.prize h3 { margin: .2rem 0 0; color: var(--heading-berry); font: 680 1.08rem/1.15 var(--display); }
+.prize p { margin: 0; color: #6d4582; font: 550 var(--small-size)/1.4 var(--body); }
+.prize-art { position: relative; display: grid; place-items: end center; height: 5.6rem; overflow: hidden; border-radius: .75rem; background: linear-gradient(160deg, #ffe3f3, #e2d8fb); }
+.prize-art img { position: relative; z-index: 1; width: 6.2rem; height: auto; margin-bottom: .5rem; }
+.prize-art .prize-cap { position: absolute; z-index: 2; bottom: 3.35rem; left: calc(50% + .83rem); width: 1.55rem; margin: 0; transform: rotate(-4deg) scaleX(1); }
+.prize-comet { position: absolute; bottom: 1.55rem; left: -6%; width: 46%; height: 1.5rem; border-radius: 0 1rem 1rem 0; background: linear-gradient(#ff8fc4 0 17%, #ffc27d 0 34%, #fff0a0 0 50%, #a6efcf 0 67%, #a9c8ff 0 84%, #d3aefc 0); -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); }
+.prize:not(.is-won) :is(.prize-cap, .prize-comet) { filter: brightness(0) invert(1) opacity(.62); }
+.prize.is-won:not(.is-on) :is(.prize-cap, .prize-comet) { opacity: 0; }
+.prize.is-won { border-color: #f0a5d3; background: #fff7fce6; box-shadow: 0 0 1rem #ff8fce4d; }
+.prize-state { display: flex; align-items: center; gap: .45rem; }
+.prize .prize-count { color: #a1307f; font-weight: 700; white-space: nowrap; }
+.prize-bar { flex: 1; height: .45rem; overflow: hidden; border-radius: 1rem; background: linear-gradient(90deg, #f08cc4, #b18cf0) 0 0 / var(--done, 0%) 100% no-repeat #ead9f2; }
+.prize.is-won .prize-bar { display: none; }
+.prize .button { min-height: 2.75rem; margin-top: .2rem; }
+.prize .button[hidden] { display: none; }
 /* La lista ocupa la columna izquierda; la guía y la constelación se reparten la derecha. */
 @media (min-width: 681px) {
-  .game-below { grid-template-rows: auto 1fr; }
-  .game-levels { grid-row: 1 / span 2; }
+  .game-below { grid-template-rows: auto auto 1fr; }
+  .game-levels { grid-row: 1 / span 3; }
+  .game-prizes { grid-area: 3 / 2; }
   .game-help { grid-area: 1 / 2; }
   .game-secrets { grid-area: 2 / 2; grid-template-rows: auto 1fr; }
   .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
@@ -783,6 +803,41 @@
   font: 650 .75rem/1 var(--body);
 }
 .help-touch-key { border-radius: .72rem; background: #fff0cc; }
+/* La guía enseña lo que se está usando: dedo, teclado o mando. */
+.help-controls :is(.with-touch, .with-keys, .with-pad) { display: none; }
+[data-input="touch"] .with-touch, [data-input="keys"] .with-keys, [data-input="pad"] .with-pad, html:not([data-input]) .with-keys { display: flex; }
+/* Consejo de Copito, dentro del juego. */
+.game-tip {
+  position: absolute;
+  z-index: 4;
+  top: 3.7rem;
+  left: 50%;
+  width: max-content;
+  max-width: min(88%, 27rem);
+  margin: 0;
+  padding: .5rem .95rem;
+  border: 1px solid #e3a6d2;
+  border-radius: 1.1rem;
+  background: #fff7fcf5;
+  color: #6a2460;
+  box-shadow: 0 .3rem 1rem #5b235e4d;
+  font: 650 .9rem/1.35 var(--body);
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.game-tip[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .game-tip { animation: tip-in .28s ease-out; }
+}
+@keyframes tip-in { from { opacity: 0; transform: translate(-50%, -.6rem); } }
+@media (orientation: landscape) and (max-height: 530px) {
+  .game-screen .game-tip { top: 2.9rem; max-width: min(92%, 30rem); padding-block: .32rem; font-size: .8rem; }
+}
+/* Al llegar a las 33 estrellas, la ventana final enseña la gorra. */
+.game-overlay[data-prize="gorra"] .note-cassette { display: none; }
+.game-overlay[data-prize="gorra"] .note-art { background: #fff4d0 url("assets/gorra.webp") center / 74% no-repeat; }
 .game-dedication { margin-top: 1.4rem; text-align: center; color: var(--heading-berry); font: italic 550 1.06rem/1.5 var(--display); }
 @media (max-width: 680px) {
   .game-below { grid-template-columns: 1fr; }
@@ -796,6 +851,7 @@
   .mark-card { margin-top: .46rem; padding-block: .44rem .38rem; }
   .mark-caption { margin-top: .1rem; padding-top: .18rem; }
   .game-hud { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .game-tip { top: 5.9rem; }
   .game-hud-group { justify-content: space-between; }
   .game-hud-group > span { padding-inline: .48em; }
   .game-shift { --shift-clearance: 6rem; }

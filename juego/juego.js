@@ -1,12 +1,12 @@
 import { mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
 import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
-import { createSound } from './sonido.js?v=cd20f1c3f884';
+import { initPad } from './mando.js?v=a1f8a64f8b48';
+import { createSound } from './sonido.js?v=07e603b4dd8c';
 import {
   hasUnlockedCopitoRoom, markSeconds, onProgressChange, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
   roomTapeIds, saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
 } from '../recursos/cintas-copito.js?v=823bcc90ba58';
-
-import { readStored, readStoredJson } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
+import { readStored, readStoredJson, writeStored } from '../recursos/almacenamiento.js?v=e1f94ec466d6';
 
 const byId = id => document.getElementById(id);
 const cabinet = byId('cabinet');
@@ -40,6 +40,11 @@ const constellation = document.querySelector('.constellation');
 const shiftButton = document.querySelector('[data-control="shift"]');
 const controls = [...document.querySelectorAll('[data-control]')];
 const audio = createSound(() => message('No se pudo cargar la música de Copito.'));
+const soundKey = 'lenay.copito.sonido';
+const wardrobeKey = 'lenay.copito.armario';
+// El sonido se recuerda. Los navegadores solo lo dejan empezar con un toque, así que arranca al jugar.
+let soundOn = readStored('localStorage', soundKey) === 'si';
+let soundReady = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 680px)');
 const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 530px)');
@@ -58,7 +63,7 @@ const initialProgress = readCopitoProgress();
 const nextChapter = chapters.findIndex(({ id }) => !Object.hasOwn(initialProgress, id));
 const savedRun = readCopitoRun();
 const savedChapter = chapters.findIndex(({ id }, position) => id === savedRun?.chapter && (nextChapter === -1 || position <= nextChapter));
-let jump = false;
+let jump = ''; // 'press' si se puede mantener; 'click' si llega de un clic de teclado.
 let index = savedChapter >= 0 ? savedChapter : nextChapter >= 0 ? nextChapter : chapters.length - 1;
 let state = 'loading';
 let scene;
@@ -318,6 +323,7 @@ function renderChapters() {
   const activeRun = readCopitoRun();
   const unlocked = hasUnlockedCopitoRoom(progress);
   renderDoor(unlocked, progress);
+  renderPrizes();
   const started = Object.keys(progress).length + secrets.length > 0;
   byId('keep-title').textContent = started ? 'Guarda tu progreso' : 'Recupera tu progreso';
   byId('keep-text').textContent = started ? mayForget ? 'Safari puede borrarlo si pasas una semana sin entrar.' : 'Una tarjeta para seguir en otro móvil.' : '¿Vienes de otro móvil? Usa tu tarjeta.';
@@ -366,8 +372,9 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = '', room = false, keep = false, focus = true, mark } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, keep = false, prize = '', focus = true, mark } = {}) {
   overlay.dataset.state = state;
+  overlay.dataset.prize = prize;
   overlayScore.hidden = !mark;
   if (mark) {
     drawStars(markStars, mark.stars);
@@ -386,6 +393,7 @@ function showOverlay(title, text, action, { replay = '', room = false, keep = fa
   secondary.textContent = replay;
   archive.hidden = !room;
   keepCard.hidden = !keep;
+  hideTip();
   hud.hidden = true;
   overlay.hidden = false;
   overlay.scrollTop = 0;
@@ -403,13 +411,19 @@ function updateControls() {
   if (!playing) shiftButton.hidden = true;
 }
 
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipBox.hidden = true;
+}
+
 function clearInput() {
   pressed.clear();
-  jump = false;
+  jump = '';
   controls.forEach(button => button.classList.remove('is-held'));
 }
 
 function play() {
+  if (soundOn && !soundReady) startSound();
   state = 'playing';
   clearInput();
   overlay.hidden = true;
@@ -472,8 +486,10 @@ function finish(score, elapsed) {
   // Sin tiempo solo hay marca nueva si mejoran las estrellas.
   const record = (saveCopitoMark(chapter.id, score, elapsed) || score > stars) && repeated;
   const hadRoom = hasUnlockedCopitoRoom();
+  const hadCap = prizes[0].count() >= prizes[0].total;
   saveCopitoProgress(chapter.id, score);
   const opensRoom = !hadRoom && hasUnlockedCopitoRoom();
+  const winsCap = !hadCap && prizes[0].count() >= prizes[0].total;
   saveCopitoRun(null);
   state = 'finished';
   updateControls();
@@ -486,14 +502,15 @@ function finish(score, elapsed) {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
     showOverlay(
-      record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
-      repeated ? compareMark(record, score, elapsed, stars, mark)
+      winsCap ? 'Las 33 estrellas' : record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      winsCap ? `Copito estrena gorra amarilla, como la de Lenay. Está en su armario.${opensRoom ? ' Y la puerta de su cuarto se ha abierto.' : ''}`
+        : repeated ? compareMark(record, score, elapsed, stars, mark)
         : opensRoom ? 'Copito abrió la puerta de su cuarto, con ocho secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
           : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
-      { replay: opensRoom ? '' : 'Volver a jugar', room: hasUnlockedCopitoRoom(), keep: opensRoom, mark: {
+      { replay: opensRoom ? '' : 'Volver a jugar', room: hasUnlockedCopitoRoom(), keep: opensRoom, prize: winsCap ? 'gorra' : '', mark: {
         stars: score,
         time: elapsed,
         record,
@@ -537,12 +554,12 @@ function returnToGame() {
   (state === 'playing' ? screen : heading).focus({ preventScroll: true });
 }
 
-function use(action) {
+function use(action, kind = 'press') {
   if (action === 'pause') {
     if (state === 'paused') play();
     else pause();
   } else if (action === 'jump') {
-    jump = true;
+    jump = kind;
   } else if (action === 'shift') {
     scene.shift();
   }
@@ -589,6 +606,87 @@ function error(text) {
   renderChapters();
 }
 
+// Con qué se está jugando: dedo, teclado o mando. Los mensajes y la guía hablan de eso.
+let input = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys';
+
+function useInput(kind) {
+  if (input === kind && document.documentElement.dataset.input === kind) return;
+  input = kind;
+  document.documentElement.dataset.input = kind;
+}
+useInput(input);
+
+// Un toque de vibración para lo que importa: en el móvil o en el mando, según con qué se juegue.
+const touches = {
+  fall: [[45, 40, 70], 260, .8, .4], tape: [[18, 40, 18, 40, 34], 240, .35, .7], spark: [[14], 70, 0, .45],
+  bounce: [[16], 90, .35, .3], shift: [[10], 60, 0, .35], win: [[20, 50, 20, 50, 60], 420, .5, .8],
+};
+
+function feel(name) {
+  const touch = touches[name];
+  if (!touch || reducedMotion.matches) return;
+  const [pattern, ...rumble] = touch;
+  if (input === 'touch') navigator.vibrate?.(pattern);
+  else if (input === 'pad') pad.rumble(...rumble);
+}
+
+const tips = {
+  hold: 'Mantén pulsado el salto para llegar más lejos.',
+  edge: 'Corre y salta justo desde el borde.',
+  clock: 'Aquí se acaba el camino. Vuelve al reloj y cambia de ciudad.',
+  wind: 'Mira la manga: salta cuando el viento te ayude.',
+  neon: 'Espera a que el rótulo se encienda y salta.',
+  ferry: 'Espera a que la plataforma se acerque.',
+  lift: 'Salta cuando el ascensor quede a tu altura.',
+  bounce: 'Cae en el centro del toldo y déjate llevar.',
+  fragile: 'El balcón cede enseguida: pisa y salta.',
+};
+const tipBox = byId('game-tip');
+let tipTimer;
+
+function showTip(text) {
+  tipBox.textContent = text;
+  tipBox.hidden = false;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => { tipBox.hidden = true; }, 5200);
+}
+
+// Los premios: la gorra, con las 33 estrellas, y la estela, con las once escondidas. Salen del progreso, no se guardan aparte.
+const prizes = [
+  { id: 'gorra', name: 'la gorra amarilla', total: 33, count: () => Object.values(readCopitoProgress()).reduce((sum, stars) => sum + stars, 0) },
+  { id: 'estela', name: 'la estela fugaz', total: 11, count: () => readCopitoSecrets().length },
+];
+const wearing = new Set();
+
+function renderPrizes() {
+  const off = readStoredJson('localStorage', wardrobeKey);
+  const resting = Array.isArray(off) ? off : [];
+  wearing.clear();
+  for (const { id, name, total, count } of prizes) {
+    const have = count();
+    const won = have >= total;
+    const on = won && !resting.includes(id);
+    if (on) wearing.add(id);
+    const card = byId(`prize-${id}`);
+    const button = card.querySelector('button');
+    card.classList.toggle('is-won', won);
+    card.classList.toggle('is-on', on);
+    card.querySelector('.prize-bar').style.setProperty('--done', `${Math.round(100 * have / total)}%`);
+    card.querySelector('.prize-count').textContent = won ? '¡Conseguido!' : `${have} de ${total}`;
+    button.hidden = !won;
+    button.textContent = on ? 'Quitar' : 'Poner';
+    button.setAttribute('aria-label', `${button.textContent} ${name}`);
+  }
+}
+
+for (const { id } of prizes) {
+  byId(`prize-${id}`).querySelector('button').addEventListener('click', () => {
+    writeStored('localStorage', wardrobeKey, JSON.stringify(prizes.map(prize => prize.id).filter(name => name === id ? wearing.has(id) : byId(`prize-${name}`).classList.contains('is-won') && !wearing.has(name))));
+    renderPrizes();
+    scene?.wearCap?.();
+  });
+}
+
 let spotted = false;
 const handlers = {
   held(direction) {
@@ -597,7 +695,7 @@ const handlers = {
   },
   takeJump() {
     const pending = jump;
-    jump = false;
+    jump = '';
     return pending;
   },
   message,
@@ -606,6 +704,7 @@ const handlers = {
   error,
   record: saveCopitoRun,
   city(city) {
+    audio.city(city);
     cabinet.dataset.city = city;
     byId('city-name').textContent = cities[city].name;
   },
@@ -627,7 +726,24 @@ const handlers = {
   score(score) {
     byId('spark-score').textContent = `${score}/3`;
   },
-  sound: audio.play,
+  sound(name) {
+    audio.play(name);
+    feel(name);
+  },
+  wears: id => wearing.has(id),
+  // El consejo sale dentro del juego, para que se vea también a pantalla completa.
+  tip(name, cloud = false) {
+    showTip(cloud ? `Nube de Copito: no pierdes vida. ${tips[name]}` : tips[name]);
+  },
+  clockHint() {
+    const text = {
+      touch: 'Toca el reloj 11:11 para cambiar de ciudad.',
+      keys: 'Pulsa X para cambiar de ciudad.',
+      pad: 'Pulsa el botón de la izquierda del mando para cambiar de ciudad.',
+    }[input];
+    message(text);
+    if (!Object.keys(readCopitoProgress()).length) showTip(text);
+  },
   clock: showTime,
   secrets: readCopitoSecrets,
   // Sitio de la estrella escondida mientras brilla, en proporción del juego. El letrero que la tapa se aclara.
@@ -649,9 +765,10 @@ const handlers = {
     const found = readCopitoSecrets();
     renderChapters();
     message(found.length === chapters.length
-      ? '¡Todas las estrellas escondidas! Copito está orgulloso.'
+      ? '¡Las once escondidas! Copito estrena la estela de la estrella fugaz.'
       : found.length === trailFrom ? `¡${trailFrom} estrellas escondidas! Copito ya deja un rastro de estrellas.`
       : `¡Estrella escondida! Llevas ${found.length} de ${chapters.length}.`);
+    if (found.length === chapters.length) showTip('¡Las once escondidas! Copito estrena la estela de la estrella fugaz.');
     return found;
   },
   pace: checkPace,
@@ -660,6 +777,7 @@ const handlers = {
     scene = current;
     handlers.secretSpot(null);
     resizeGame();
+    audio.level(index);
     state = 'ready';
     pending = !Object.hasOwn(readCopitoProgress(), current.level.id);
     byId('chapter-title').textContent = chapters[index].name;
@@ -721,26 +839,44 @@ resizes.observe(stage);
 new ResizeObserver(placeSecrets).observe(constellation);
 resizes.observe(screen);
 resizes.observe(cabinet.previousElementSibling);
-soundButton.addEventListener('click', async event => {
-  soundButton.disabled = true;
+function showSound() {
+  soundButton.setAttribute('aria-pressed', String(soundOn));
+  soundButton.setAttribute('aria-label', soundOn ? 'Silenciar sonido' : 'Activar sonido');
+}
+
+async function startSound() {
   try {
-    const enabled = await audio.toggle();
-    soundButton.setAttribute('aria-pressed', String(enabled));
-    soundButton.setAttribute('aria-label', enabled ? 'Silenciar sonido' : 'Activar sonido');
+    soundReady = await audio.set(true);
+    if (!soundReady) soundOn = false;
   } catch {
+    soundOn = false;
     message('El navegador no pudo activar el sonido.');
-  } finally {
-    const waiting = document.activeElement === document.body;
-    soundButton.disabled = false;
-    if (event.detail) returnToGame();
-    else if (waiting) soundButton.focus({ preventScroll: true });
   }
+  // Si se silenció mientras arrancaba, manda lo último que se pidió.
+  if (soundReady && !soundOn) {
+    soundReady = false;
+    audio.set(false);
+  }
+  showSound();
+}
+
+showSound();
+soundButton.addEventListener('click', async event => {
+  soundOn = !soundOn;
+  writeStored('localStorage', soundKey, soundOn ? 'si' : 'no');
+  showSound();
+  if (soundOn) await startSound();
+  else if (soundReady) {
+    soundReady = false;
+    audio.set(false);
+  }
+  if (event.detail) returnToGame();
 });
 
 // Las dos flechas son un solo mando: Copito va hacia el lado donde está el dedo,
 // aunque se deslice de una a otra, pase por el hueco o se salga un poco.
-const pad = document.querySelector('.game-movement');
-const arrows = [...pad.querySelectorAll('[data-control]')];
+const steering = document.querySelector('.game-movement');
+const arrows = [...steering.querySelectorAll('[data-control]')];
 
 function steer(event) {
   const [left, right] = arrows.map(arrow => arrow.getBoundingClientRect());
@@ -755,17 +891,17 @@ function showArrows() {
   arrows.forEach(arrow => arrow.classList.toggle('is-held', handlers.held(arrow.dataset.control)));
 }
 
-pad.addEventListener('pointerdown', event => {
+steering.addEventListener('pointerdown', event => {
   if (state !== 'playing' || event.button !== 0) return;
   event.preventDefault();
-  pad.setPointerCapture(event.pointerId);
+  steering.setPointerCapture(event.pointerId);
   steer(event);
 });
-pad.addEventListener('pointermove', event => {
+steering.addEventListener('pointermove', event => {
   if (pressed.has(event.pointerId)) steer(event);
 });
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  pad.addEventListener(type, event => {
+  steering.addEventListener(type, event => {
     pressed.delete(event.pointerId);
     showArrows();
   });
@@ -793,7 +929,7 @@ for (const button of controls) {
       pressed.set(press, action);
       setTimeout(() => pressed.delete(press), 175);
     } else {
-      use(action);
+      use(action, 'click');
     }
   });
 }
@@ -812,6 +948,22 @@ function confirmOverlay(key) {
   else if (!archive.hidden && key !== 'Space') archive.click();
 }
 
+const pad = initPad({
+  playing: () => state === 'playing',
+  used: () => useInput('pad'),
+  press(action) {
+    pressed.set(`pad-${action}`, action);
+    use(action);
+  },
+  release: action => pressed.delete(`pad-${action}`),
+  confirm: () => confirmOverlay('Pad'),
+  pause() {
+    if (state === 'playing' || state === 'paused') use('pause');
+  },
+});
+// Dedo o teclado: cuenta lo último que se ha usado para jugar.
+cabinet.addEventListener('pointerdown', event => useInput(event.pointerType === 'mouse' ? 'keys' : 'touch'), true);
+
 window.addEventListener('keydown', event => {
   if (event.code === 'Escape' && expanded) {
     if (cabinet.classList.contains('is-expanded')) {
@@ -827,6 +979,7 @@ window.addEventListener('keydown', event => {
   const action = keyboard[event.code];
   if (state === 'playing' ? action : state === 'paused' && action === 'pause') {
     event.preventDefault();
+    useInput('keys');
     pressed.set(event.code, action);
     if (!event.repeat) use(action);
   } else if (confirms && state !== 'playing') {
@@ -848,7 +1001,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=7220064953d3');
+    const { CopitoScene, height } = await import('./escena.js?v=82d8e4b9e310');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

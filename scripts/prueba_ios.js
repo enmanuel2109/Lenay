@@ -58,7 +58,8 @@
       down[code] = on;
       screen.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true }));
     };
-    const tap = code => { key(code, true); setTimeout(() => key(code, false), 40); };
+    // El salto se mantiene: al soltar pronto, Copito sube menos.
+    const tap = code => { key(code, true); setTimeout(() => key(code, false), code === 'Space' ? 420 : 40); };
     const go = side => { key('ArrowRight', side > 0); key('ArrowLeft', side < 0); };
     let at = 0;
     let last = 0;

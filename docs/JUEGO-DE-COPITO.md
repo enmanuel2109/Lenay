@@ -40,7 +40,8 @@ Cada nivel empieza con siete corazones pixelados. El corazón que se pierde se d
 - `juego/assets/copito-gestos.webp`. Dieciocho posturas de Copito quieto, generadas por `scripts/gestos_copito.py` moviendo su propio dibujo. Se piden al empezar a jugar.
 - [Phaser 3.90.0](https://github.com/phaserjs/phaser/releases/tag/v3.90.0). La distribución Arcade Physics se sirve desde `juego/vendor/` con su licencia MIT. [Paquete de origen](https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser-arcade-physics.min.js).
 - `juego/assets/copito-loop.flac`. Música de fondo de 14,17 segundos en un ciclo de ocho compases extraído de `Audio Juego.WAV`. El fundido de 24 ms enlaza los dos puntos de corte. El resto del ciclo conserva las muestras del WAV, a 44,1 kHz y 16 bits en estéreo.
-- `juego/sonido.js`. El altavoz habilita la música y los efectos de salto, caída, ciudad, estrella y cinta. Web Audio repite el archivo desde memoria y retoma el mismo punto al continuar después de una pausa.
+- `juego/arreglos.js`. Un acompañamiento por nivel y ciudad sobre esa música, calculado en el dispositivo: campanas en Miami y cuerda pulsada con palmas en Barcelona. Sigue sus acordes (sol menor, do menor, mi bemol y re), su afinación (−14 centésimas) y su primer golpe (78 ms), y queda unos 9 dB por debajo. Al cambiar de ciudad se pasa de uno a otro sin cortar.
+- `juego/sonido.js`. `lenay.copito.sonido` recuerda si se quiere sonido; empieza al pulsar «Jugar». El altavoz habilita la música y los efectos de salto, caída, ciudad, estrella y cinta. Web Audio repite el archivo desde memoria y retoma el mismo punto al continuar después de una pausa.
 
 ## Vida
 
@@ -80,6 +81,22 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | 11:11 | En Barcelona, saltando hacia atrás desde la plataforma de la cinta sobre el hueco del viento |
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
+
+## Premios
+
+`#prizes-title`, «El armario de Copito». Salen del progreso, sin guardar nada más, así que también llegan con la tarjeta de progreso:
+
+- **Las 33 estrellas** le ponen una gorra amarilla, como la de Lenay en la portada. `eyes`, en `juego/escena.js`, dice dónde está el ojo de Copito en cada dibujo; `wearCap()` la coloca con esa referencia.
+- **Las once escondidas** cambian el rastro por la estela de la estrella fugaz de la portada del disco (`paintComet()`).
+
+Se pueden quitar y poner. `lenay.copito.armario` guarda los que están quitados.
+
+## Salto, ayuda y mandos
+
+- **Salto corto.** Al soltar antes de tiempo sube 88 unidades en vez de 116 (`shortJump`). Basta para 116 de los 120 saltos entre repisas fijas. Un clic de teclado o de lector de pantalla salta entero, porque no se puede mantener.
+- **Ayuda.** Se cuentan las caídas desde cada repisa (`rescue`). Con dos, sale un consejo según lo que haya delante (`advice()` y `tips`). De la tercera a la quinta, una nube devuelve a Copito a la última repisa firme sin gastar vida. Al repetir el nivel, la nube llega a la primera caída en los sitios difíciles.
+- **Dedo, teclado o mando.** `data-input` en `<html>` dice qué se usó por última vez: cambian la guía y los mensajes. `juego/mando.js` lee la disposición estándar: abajo salta, izquierda cambia de ciudad y menú pausa.
+- **Vibración.** Al caer, coger algo, rebotar, cambiar de ciudad y ganar (`touches`). Solo en móviles que lo permiten (no en iPhone) y en mandos con motor. Con movimiento reducido no vibra.
 
 ## Nitidez
 
