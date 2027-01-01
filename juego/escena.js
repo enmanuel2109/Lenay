@@ -36,22 +36,50 @@ const eyes = {
   copito: [[273, 75], [272, 75], [272, 76], [273, 78], [278, 97], [275, 82], [275, 77], [269, 75]],
   gestos: [[204, 57], [205, 57], [204, 57], [204, 56], [204, 56], [204, 56], [204, 56], [205, 56], [204, 56], [204, 56], [204, 57], [204, 57], [204, 56], [205, 57], [202, 55], [199, 52], [198, 51], [198, 51]],
 };
-// Ancho del dibujo, punto sobre el que gira y a qué distancia del ojo queda ese punto, con Copito a 336 píxeles.
-// Las piezas van detrás o delante de Copito. Si el disfraz le cubre el cuerpo, hay un dibujo por cada postura de sus dos láminas.
+// Altura del lomo de Copito, en el centro de su cuerpo, e inclinación de la espalda en cada dibujo.
+const backs = {
+  copito: [[96, 2], [96, 1], [97, 0], [100, -1], [114, -1], [92, 0], [86, -6], [90, 3]],
+  gestos: [[72, 2], [72, 2], ...Array(7).fill([71, 1]), ...Array(9).fill([72, 2])],
+};
+// Cada pieza tiene su ancho, el punto sobre el que gira y a qué distancia del ojo (o del lomo, con `back`) queda, con Copito a 336 píxeles.
+// Si el disfraz le cubre el cuerpo, `sheets` tiene un dibujo por cada postura de sus dos láminas.
 const costumes = {
   punk: {
-    width: 190, origin: [.568, .56], pivot: [-35, -25],
-    images: { detras: 'punk-cresta', delante: 'punk-capucha' },
-    // La cresta se echa hacia atrás al correr y se levanta al caer.
-    moves: 'detras', angle: ({ x, y }) => Phaser.Math.Clamp(y * .02 - Math.abs(x) * .03, -13, 11),
+    pieces: {
+      // La cresta se echa hacia atrás al correr y se levanta al caer.
+      detras: { file: 'punk-cresta', width: 190, origin: [.568, .56], from: [-35, -25], angle: ({ x, y }) => Phaser.Math.Clamp(y * .02 - Math.abs(x) * .03, -13, 11) },
+      delante: { file: 'punk-capucha', width: 190, origin: [.568, .56], from: [-35, -25] },
+    },
   },
   cocodrilo: {
-    width: 150, origin: [.28, .7375], pivot: [-41, 13],
-    images: { delante: 'cocodrilo-cabeza' }, sheets: { copito: 'cocodrilo-cuerpo', gestos: 'cocodrilo-gestos' },
-    // La boca se abre en el aire y mastica un poco al correr.
-    moves: 'delante', angle: ({ x, y }, grounded, time) => !grounded ? (y < 0 ? -9 : -6) : Math.abs(x) > 20 ? 1.6 * Math.sin(time / 75) - 1.6 : 0,
+    pieces: {
+      // La boca se abre en el aire y mastica un poco al correr.
+      delante: {
+        file: 'cocodrilo-cabeza', width: 150, origin: [.28, .7375], from: [-41, 13],
+        angle: ({ x, y }, grounded, time) => !grounded ? (y < 0 ? -9 : -6) : Math.abs(x) > 20 ? 1.6 * Math.sin(time / 75) - 1.6 : 0,
+      },
+    },
+    sheets: { copito: 'cocodrilo-cuerpo', gestos: 'cocodrilo-gestos' },
+  },
+  arcoiris: {
+    // Los dos arcos se balancean sobre el lomo, cada uno a su aire.
+    pieces: {
+      detras: { file: 'arcoiris-lejos', width: 124, origin: [.5, .3036], from: [13, -9], back: true, angle: (speed, grounded, time) => swing(speed, grounded, time + 260) },
+      cuello: { file: 'arcoiris-cuello', width: 90, origin: [.8889, 0], from: [0, 0] },
+      delante: { file: 'arcoiris-cerca', width: 124, origin: [.5, .3036], from: [0, 0], back: true, angle: (speed, grounded, time) => swing(speed, grounded, time) },
+    },
+  },
+  taco: {
+    // El relleno rebota más que la tortilla.
+    pieces: {
+      detras: { file: 'taco-lejos', width: 134, origin: [.5075, .3898], from: [10, -7], back: true, angle: (speed, grounded, time) => .5 * swing(speed, grounded, time + 90) },
+      relleno: { file: 'taco-relleno', width: 134, origin: [.5075, .3898], from: [3, -2], back: true, angle: (speed, grounded, time) => 1.3 * swing(speed, grounded, time + 170) },
+      cuello: { file: 'taco-cuello', width: 100, origin: [.88, 0], from: [0, 0] },
+      delante: { file: 'taco-cerca', width: 134, origin: [.5075, .3898], from: [0, 0], back: true, angle: (speed, grounded, time) => .5 * swing(speed, grounded, time) },
+    },
   },
 };
+const swing = ({ x, y }, grounded, time) => !grounded ? Phaser.Math.Clamp(y * .016, -7, 7) : Math.abs(x) > 20 ? 3.2 * Math.sin(time / 85) : 0;
 const drop = 60; // Lo que cuelga una repisa por debajo de su borde superior.
 const gestures = ['parpadea', 'parpadea', 'parpadea', 'oreja', 'mira'];
 const confetti = ['confeti-rosa', 'confeti-lila', 'confeti-crema', 'confeti-menta', 'chispa', 'corazon', 'nota'];
@@ -94,7 +122,7 @@ export class CopitoScene extends Phaser.Scene {
     this.rescuing = false;
     this.cut = false;
     this.shortened = false;
-    this.sway = 0;
+    this.sway = { detras: 0, relleno: 0, cuello: 0, delante: 0 };
     this.asked = new Set();
   }
 
@@ -163,7 +191,7 @@ export class CopitoScene extends Phaser.Scene {
     this.physics.add.collider(this.cat, this.ferries);
     this.paws = this.add.ellipse(x, y - 1, 50, 7, 0x39263b, .27).setDepth(6);
     this.portrait = this.add.sprite(x, y, 'copito').setOrigin(.5, 72 / 76).setDepth(7);
-    this.costumeParts = Object.fromEntries([['detras', 6.9], ['cuerpo', 7.05], ['delante', 7.1]].map(([part, depth]) => [part, this.add.image(x, y, 'copito').setDepth(depth).setVisible(false)]));
+    this.costumeParts = Object.fromEntries([['detras', 6.9], ['cuerpo', 7.05], ['relleno', 7.06], ['cuello', 7.07], ['delante', 7.1]].map(([part, depth]) => [part, this.add.image(x, y, 'copito').setDepth(depth).setVisible(false)]));
     this.pose = { stretch: 1 };
     this.fitPortrait();
     this.cameraTarget = { x, y: height / 2 };
@@ -786,9 +814,9 @@ export class CopitoScene extends Phaser.Scene {
 
   // Solo se descargan los dibujos del disfraz que lleva puesto.
   queueCostume(id) {
-    const { images, sheets = {} } = costumes[id];
+    const { pieces, sheets = {} } = costumes[id];
     this.asked.add(id);
-    for (const [part, file] of Object.entries(images)) this.load.image(`disfraz-${id}-${part}`, `./assets/${file}.webp`);
+    for (const [part, { file }] of Object.entries(pieces)) this.load.image(`disfraz-${id}-${part}`, `./assets/${file}.webp`);
     for (const [sheet, file] of Object.entries(sheets)) {
       const [frameWidth, frameHeight] = sheet === 'copito' ? [336, 228] : [252, 171];
       this.load.spritesheet(`disfraz-${id}-${sheet}`, `./assets/${file}.webp`, { frameWidth, frameHeight });
@@ -796,8 +824,8 @@ export class CopitoScene extends Phaser.Scene {
   }
 
   hasCostume(id) {
-    const { images, sheets = {} } = costumes[id];
-    if (Object.keys({ ...images, ...sheets }).every(part => this.textures.exists(`disfraz-${id}-${part}`))) return true;
+    const { pieces, sheets = {} } = costumes[id];
+    if (Object.keys({ ...pieces, ...sheets }).every(part => this.textures.exists(`disfraz-${id}-${part}`))) return true;
     if (!this.asked.has(id)) {
       const waiting = this.load.isLoading();
       if (!waiting) this.queueCostume(id);
@@ -807,32 +835,35 @@ export class CopitoScene extends Phaser.Scene {
     return false;
   }
 
-  // El disfraz sigue a Copito en cada postura: unas piezas acompañan su cabeza y otra, si la hay, le cubre el cuerpo.
+  // El disfraz sigue a Copito en cada postura: unas piezas acompañan su cabeza, otras su lomo, y otra puede cubrirle el cuerpo.
   wearCostume() {
     const { portrait, costumeParts } = this;
     const id = this.handlers.costume();
     const costume = costumes[id];
     const shown = Boolean(costume) && portrait.visible && this.hasCostume(id);
-    for (const [part, art] of Object.entries(costumeParts)) art.setVisible(shown && Boolean(part === 'cuerpo' ? costume.sheets : costume.images[part]));
+    for (const [part, art] of Object.entries(costumeParts)) art.setVisible(shown && Boolean(part === 'cuerpo' ? costume.sheets : costume.pieces[part]));
     if (!shown) return;
     const { width, height: tall, name } = portrait.frame;
-    const [x, y] = eyes[portrait.texture.key]?.[name] ?? eyes.copito[0];
+    const sheet = portrait.texture.key;
+    const eye = eyes[sheet]?.[name] ?? eyes.copito[0];
+    const [spine, slope] = backs[sheet]?.[name] ?? backs.copito[0];
     const side = portrait.flipX ? -1 : 1;
     const size = width / 336; // Los gestos están dibujados más pequeños.
-    const [aside, above] = costume.pivot;
     const body = this.cat.body;
-    const angle = this.reducedMotion ? 0 : costume.angle(body.velocity, body.blocked.down || body.touching.down || !body.enable, this.time.now);
-    this.sway += (angle - this.sway) * .16;
-    for (const part of Object.keys(costume.images)) {
+    const grounded = body.blocked.down || body.touching.down || !body.enable;
+    for (const [part, { width: wide, origin, from, back, angle }] of Object.entries(costume.pieces)) {
+      const [x, y] = back ? [166 * size, spine] : eye;
       const layer = costumeParts[part].setTexture(`disfraz-${id}-${part}`);
-      const scale = costume.width * size / layer.frame.width;
-      layer.setOrigin(side > 0 ? costume.origin[0] : 1 - costume.origin[0], costume.origin[1]).setFlipX(portrait.flipX)
-        .setPosition(portrait.x + side * (x + aside * size - width / 2) * portrait.scaleX, portrait.y + (y + above * size - tall * portrait.originY) * portrait.scaleY)
+      const scale = wide * size / layer.frame.width;
+      const lean = angle && !this.reducedMotion ? angle(body.velocity, grounded, this.time.now) : 0;
+      this.sway[part] += (lean - this.sway[part]) * .16;
+      layer.setOrigin(side > 0 ? origin[0] : 1 - origin[0], origin[1]).setFlipX(portrait.flipX)
+        .setPosition(portrait.x + side * (x + from[0] * size - width / 2) * portrait.scaleX, portrait.y + (y + from[1] * size - tall * portrait.originY) * portrait.scaleY)
         .setScale(portrait.scaleX * scale, portrait.scaleY * scale)
-        .setAngle(part === costume.moves ? this.sway * side : 0);
+        .setAngle((this.sway[part] + (back ? slope : 0)) * side);
     }
     if (costume.sheets) {
-      costumeParts.cuerpo.setTexture(`disfraz-${id}-${portrait.texture.key}`, name).setOrigin(portrait.originX, portrait.originY)
+      costumeParts.cuerpo.setTexture(`disfraz-${id}-${sheet}`, name).setOrigin(portrait.originX, portrait.originY)
         .setFlipX(portrait.flipX).setPosition(portrait.x, portrait.y).setScale(portrait.scaleX, portrait.scaleY);
     }
   }

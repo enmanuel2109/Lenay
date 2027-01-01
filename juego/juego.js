@@ -1,7 +1,7 @@
 import { mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
 import { chapters, cities, trailFrom } from './niveles.js?v=e9c38fea097e';
 import { initPad } from './mando.js?v=a1f8a64f8b48';
-import { createSound } from './sonido.js?v=06f5df667677';
+import { createSound } from './sonido.js?v=60cd11071883';
 import {
   hasUnlockedCopitoRoom, markSeconds, onProgressChange, readCopitoMarks, readCopitoProgress, readCopitoRun, readCopitoSecrets,
   roomTapeIds, saveCopitoMark, saveCopitoProgress, saveCopitoRun, saveCopitoSecret,
@@ -489,7 +489,7 @@ function finish(score, elapsed) {
   const before = wonCostumes();
   saveCopitoProgress(chapter.id, score);
   const opensRoom = !hadRoom && hasUnlockedCopitoRoom();
-  const prize = wonCostumes().find(costume => costume.ready && !before.includes(costume));
+  const prize = wonCostumes().find(costume => !before.includes(costume));
   if (prize) wear(prize.id);
   saveCopitoRun(null);
   state = 'finished';
@@ -657,10 +657,10 @@ function showTip(text) {
 const countStars = () => Object.values(readCopitoProgress()).reduce((sum, stars) => sum + stars, 0);
 const countSecrets = () => readCopitoSecrets().length;
 const costumes = [
-  { id: 'punk', name: 'Copito punk', total: 16, count: countStars, ready: true, news: '¡16 estrellas! Copito estrena cresta.' },
-  { id: 'cocodrilo', name: 'Copito cocodrilo', total: 33, count: countStars, ready: true, news: '¡Las 33 estrellas! Copito se viste de cocodrilo.' },
-  { id: 'arcoiris', name: 'Copito arcoíris', total: 5, count: countSecrets },
-  { id: 'taco', name: 'Copito taco', total: 11, count: countSecrets },
+  { id: 'punk', name: 'Copito punk', total: 16, count: countStars, news: '¡16 estrellas! Copito estrena cresta.' },
+  { id: 'cocodrilo', name: 'Copito cocodrilo', total: 33, count: countStars, news: '¡Las 33 estrellas! Copito se viste de cocodrilo.' },
+  { id: 'arcoiris', name: 'Copito arcoíris', total: 5, count: countSecrets, news: '¡5 estrellas escondidas! Copito estrena arcoíris.' },
+  { id: 'taco', name: 'Copito taco', total: 11, count: countSecrets, news: '¡Las once escondidas! Copito se viste de taco.' },
 ];
 const wonCostumes = () => costumes.filter(({ total, count }) => count() >= total);
 let worn = '';
@@ -668,18 +668,18 @@ let worn = '';
 // Sin elección guardada, Copito lleva el último que ha ganado.
 function renderCostumes() {
   const won = wonCostumes();
-  const usable = costumes.filter(({ id, ready }) => ready && won.some(costume => costume.id === id)).map(({ id }) => id);
+  const usable = won.map(({ id }) => id);
   const chosen = readStoredJson('localStorage', wardrobeKey);
   worn = chosen === '' || usable.includes(chosen) ? chosen : usable.at(-1) ?? '';
-  for (const { id, name, total, count, ready } of costumes) {
-    const has = won.some(costume => costume.id === id);
+  for (const { id, name, total, count } of costumes) {
+    const has = usable.includes(id);
     const card = byId(`costume-${id}`);
     const button = card.querySelector('button');
     card.classList.toggle('is-won', has);
     card.classList.toggle('is-on', worn === id);
     card.querySelector('.prize-bar').style.setProperty('--done', `${Math.round(100 * Math.min(1, count() / total))}%`);
-    card.querySelector('.prize-count').textContent = !has ? `${count()} de ${total}` : ready ? '¡Conseguido!' : 'Conseguido. Llega pronto';
-    button.hidden = !has || !ready;
+    card.querySelector('.prize-count').textContent = has ? '¡Conseguido!' : `${count()} de ${total}`;
+    button.hidden = !has;
     button.textContent = worn === id ? 'Quitar' : 'Poner';
     button.setAttribute('aria-label', `${button.textContent} el disfraz de ${name}`);
   }
@@ -773,14 +773,20 @@ const handlers = {
     });
   },
   secret(id) {
+    const before = wonCostumes();
     saveCopitoSecret(id);
     const found = readCopitoSecrets();
+    // Estos disfraces se ganan en mitad del nivel, y Copito se los pone en el acto.
+    const prize = wonCostumes().find(costume => !before.includes(costume));
+    if (prize) {
+      wear(prize.id);
+      audio.play(prize.id);
+      showTip(prize.news);
+    }
     renderChapters();
-    message(found.length === chapters.length
-      ? '¡Las once escondidas! El disfraz de taco llega muy pronto.'
+    message(prize ? prize.news
       : found.length === trailFrom ? `¡${trailFrom} estrellas escondidas! Copito ya deja un rastro de estrellas.`
       : `¡Estrella escondida! Llevas ${found.length} de ${chapters.length}.`);
-    if (found.length === chapters.length) showTip('¡Las once escondidas! El disfraz de taco llega muy pronto.');
     return found;
   },
   pace: checkPace,
@@ -1013,7 +1019,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=870824a19ab6');
+    const { CopitoScene, height } = await import('./escena.js?v=1ea3e1b8719a');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

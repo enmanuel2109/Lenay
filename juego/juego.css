@@ -636,15 +636,13 @@
 .prize p { margin: 0; color: #6d4582; font: 550 var(--small-size)/1.4 var(--body); }
 .prize-art { position: relative; display: grid; place-items: end center; height: 6.2rem; overflow: hidden; border-radius: .75rem; background: linear-gradient(160deg, #ffe3f3, #e2d8fb); }
 .prize-art img { position: relative; z-index: 1; width: 6.2rem; height: auto; margin-bottom: .5rem; }
-/* Sin ganar, el disfraz es una silueta. Los que aún no están dibujados llevan una interrogación. */
-.prize:not(.is-won) .prize-art img, .prize.is-soon .prize-art img { filter: brightness(0) invert(.36) sepia(1) hue-rotate(235deg) saturate(1.6) opacity(.5); }
-.prize.is-soon .prize-art::after { content: "?"; position: absolute; z-index: 2; inset: auto 0 1.15rem; text-align: center; color: #fff; font: 700 1.9rem/1 var(--display); }
+/* Sin ganar, el disfraz es una silueta. */
+.prize:not(.is-won) .prize-art img { filter: brightness(0) invert(.36) sepia(1) hue-rotate(235deg) saturate(1.6) opacity(.5); }
 .prize.is-won { border-color: #f0a5d3; background: #fff7fce6; box-shadow: 0 0 1rem #ff8fce4d; }
 .prize-state { display: flex; align-items: center; gap: .45rem; }
 .prize .prize-count { color: #a1307f; font-weight: 700; white-space: nowrap; }
 .prize-bar { flex: 1; height: .45rem; overflow: hidden; border-radius: 1rem; background: linear-gradient(90deg, #f08cc4, #b18cf0) 0 0 / var(--done, 0%) 100% no-repeat #ead9f2; }
 .prize.is-won .prize-bar { display: none; }
-.prize.is-won .prize-count { white-space: normal; }
 .prize .button { min-height: 2.75rem; margin-top: .2rem; }
 .prize .button[hidden] { display: none; }
 /* La lista ocupa la columna izquierda; la guía y la constelación se reparten la derecha. */
