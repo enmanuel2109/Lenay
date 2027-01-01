@@ -93,7 +93,7 @@ Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco 
 | Arcoíris | 5 escondidas |
 | Taco | 6 más, las 11 |
 
-Copito lleva uno cada vez. `lenay.copito.armario` guarda cuál, o nada si se lo han quitado. Sin elección, lleva el último ganado.
+Copito lleva uno cada vez. `lenay.copito.armario` guarda cuál, o nada si se lo han quitado. Si no hay nada guardado, por ejemplo al recuperar el progreso en otro móvil, lleva el último ganado.
 
 `costumes`, en `juego/escena.js`, describe cada uno:
 
@@ -101,7 +101,7 @@ Copito lleva uno cada vez. `lenay.copito.armario` guarda cuál, o nada si se lo 
 - `sheets` es la ropa del cuerpo, con un dibujo por postura y la misma cuadrícula que `copito-3x.webp` y `copito-gestos.webp`. Si cambian esas láminas, hay que rehacerla.
 - `angle` mueve una pieza: la cresta punk con la velocidad, la boca del cocodrilo al saltar y los arcos al correr. Con movimiento reducido no se mueven.
 
-Los de estrellas se estrenan en la ventana final del nivel; los de escondidas, en el momento de encontrar la estrella. Solo se descarga el disfraz que lleva puesto. Para añadir otro: sus dibujos, su entrada en `costumes`, su sonido con el mismo nombre en `sonido.js` y su imagen entera para el armario, su tarjeta en `index.html` y su línea en `costumes` de `juego.js`.
+Al ganar uno, `announce()` enseña «Estilo desbloqueado» en la esquina superior derecha (`.style-unlocked`) durante 3,9 segundos, sin parar la partida. Los de estrellas avisan al acabar el nivel, y la ventana final espera; los de escondidas, al encontrar la estrella. Copito no se cambia solo: sigue con el que llevaba y el nuevo se pone en el armario. Solo se descarga el disfraz que lleva puesto. Para añadir otro: sus dibujos, su entrada en `costumes`, su sonido con el mismo nombre en `sonido.js` y su imagen entera para el armario, su tarjeta en `index.html` y su línea en `costumes` de `juego.js`.
 
 ## Salto, ayuda y mandos
 

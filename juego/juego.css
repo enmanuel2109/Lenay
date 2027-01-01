@@ -833,10 +833,56 @@
 @media (orientation: landscape) and (max-height: 530px) {
   .game-screen .game-tip { top: 2.9rem; max-width: min(92%, 30rem); padding-block: .32rem; font-size: .8rem; }
 }
-/* Al ganar un disfraz, la ventana final lo enseña. */
-.game-overlay:is([data-prize="punk"], [data-prize="cocodrilo"]) .note-cassette { display: none; }
-.game-overlay[data-prize="punk"] .note-art { background: #ffdfee url("assets/copito-punk.webp") center / 88% no-repeat; }
-.game-overlay[data-prize="cocodrilo"] .note-art { background: #e3f3cf url("assets/copito-cocodrilo.webp") center / 88% no-repeat; }
+/* Estilo desbloqueado: entra por la esquina, debajo de los marcadores. Si van en dos filas, ocupa el sitio de la cinta y las estrellas, sin tapar las vidas. */
+.style-unlocked {
+  position: absolute;
+  z-index: 4;
+  top: var(--style-top, .5rem);
+  right: .5rem;
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  max-width: calc(100% - 1rem);
+  font-size: clamp(.92rem, 1.5cqi, 1.5rem);
+  padding: .34em .95em .34em .36em;
+  overflow: hidden;
+  border: 1.5px solid #d98cc4;
+  border-radius: 1.35em;
+  background: linear-gradient(120deg, #fffafd, #ffe6f4 58%, #e8defc);
+  color: #6d4582;
+  box-shadow: 0 .35em 1.1em #5b235e52, inset 0 1px 0 #fff;
+  pointer-events: none;
+  animation: style-fade 3.9s linear both;
+}
+.style-unlocked[hidden] { display: none; }
+.style-unlocked p { margin: 0; font: 650 .74em/1.25 var(--body); white-space: nowrap; }
+.style-unlocked strong { display: block; color: var(--heading-berry); font: 680 1.12em/1.15 var(--display); }
+.style-art { position: relative; flex: none; display: grid; place-items: center; width: 3.1em; height: 2.9em; border-radius: 1em; background: radial-gradient(circle at 50% 38%, #fff6d8, #ffd3ea 58%, #d9c8f8); }
+.style-art img { width: 2.9em; height: auto; }
+.style-art::before, .style-art::after { content: ""; position: absolute; top: .1em; right: .1em; width: .85em; height: .85em; background: url("assets/estrella.webp") center / contain no-repeat; }
+.style-art::after { top: .5em; right: auto; left: .14em; width: .55em; height: .55em; }
+@keyframes style-fade { 0%, 100% { opacity: 0; } 6%, 92% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .style-unlocked { animation: style-slide 3.9s both; }
+  .style-unlocked::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, #fffc 50%, transparent 60%); transform: translateX(-100%); animation: style-shine .9s .62s ease-in-out both; }
+  .style-art img { animation: style-hop .62s .34s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .style-art::before, .style-art::after { animation: style-twinkle 1.3s .7s ease-in-out infinite alternate backwards; }
+  .style-art::after { animation-delay: 1.15s; }
+}
+@keyframes style-slide {
+  0% { transform: translateX(calc(100% + 1em)); animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
+  11% { transform: translateX(-.4em); animation-timing-function: ease-in-out; }
+  15%, 90% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  100% { transform: translateX(calc(100% + 1em)); }
+}
+@keyframes style-shine { to { transform: translateX(100%); } }
+@keyframes style-hop { from { opacity: 0; transform: translateY(.7em) scale(.6) rotate(-9deg); } }
+@keyframes style-twinkle { from { opacity: .25; transform: scale(.55) rotate(-25deg); } }
+.style-unlocked.is-compact { gap: .4rem; padding: .22rem .62rem .22rem .22rem; border-radius: 1.1rem; font-size: .8rem; }
+.style-unlocked.is-compact p { font-size: .655rem; }
+.style-unlocked.is-compact .style-art { width: 2.45rem; height: 2.45rem; border-radius: .88rem; }
+.style-unlocked.is-compact .style-art img { width: 2.3rem; }
+.game-hud.is-giving-way .game-hud-group > :last-child { opacity: 0; }
 .game-dedication { margin-top: 1.4rem; text-align: center; color: var(--heading-berry); font: italic 550 1.06rem/1.5 var(--display); }
 @media (max-width: 680px) {
   .game-below { grid-template-columns: 1fr; }

@@ -20,12 +20,12 @@
   <link rel="preload" href="../assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css?v=75f01377c82d">
-  <link rel="stylesheet" href="juego.css?v=293e830eb75f">
+  <link rel="stylesheet" href="juego.css?v=857056fd5860">
   <link rel="stylesheet" href="../once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="../experiencias.css?v=287b0f666147">
   <link rel="preload" href="assets/miami.webp" as="image">
   <script defer src="vendor/phaser-arcade-physics-3.90.0.min.js" integrity="sha384-kZgOSvban/w81R0WNX/gFvTw31yryb7xUFYsP95cnmVav5LuwnjR08gjkQvABke7"></script>
-  <script type="module" src="juego.js?v=80b27b9b0d7a"></script>
+  <script type="module" src="juego.js?v=3e0cb27ee69c"></script>
   <script type="module" src="../deseo/deseo.js?v=905ceb3b14a8"></script>
 </head>
 <body class="copito-page atelier-page">
@@ -83,6 +83,10 @@
             </div>
           </div>
           <p class="game-tip" id="game-tip" aria-hidden="true" hidden></p>
+          <div class="style-unlocked" id="style-unlocked" aria-hidden="true" hidden>
+            <span class="style-art"><img src="assets/copito-quieto.webp" alt="" width="336" height="287" decoding="async"></span>
+            <p>Estilo desbloqueado <strong id="style-name"></strong></p>
+          </div>
           <button type="button" class="game-key game-shift" data-control="shift" aria-label="Cambiar ciudad" hidden>11:11</button>
           <div class="game-overlay" id="overlay" data-state="ready" aria-labelledby="overlay-title">
             <div class="game-note">

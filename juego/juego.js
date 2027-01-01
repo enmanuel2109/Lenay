@@ -372,9 +372,8 @@ function renderChapters() {
   }));
 }
 
-function showOverlay(title, text, action, { replay = '', room = false, keep = false, prize = '', focus = true, mark } = {}) {
+function showOverlay(title, text, action, { replay = '', room = false, keep = false, focus = true, mark } = {}) {
   overlay.dataset.state = state;
-  overlay.dataset.prize = prize;
   overlayScore.hidden = !mark;
   if (mark) {
     drawStars(markStars, mark.stars);
@@ -486,11 +485,8 @@ function finish(score, elapsed) {
   // Sin tiempo solo hay marca nueva si mejoran las estrellas.
   const record = (saveCopitoMark(chapter.id, score, elapsed) || score > stars) && repeated;
   const hadRoom = hasUnlockedCopitoRoom();
-  const before = wonCostumes();
-  saveCopitoProgress(chapter.id, score);
+  const prize = unlock(() => saveCopitoProgress(chapter.id, score));
   const opensRoom = !hadRoom && hasUnlockedCopitoRoom();
-  const prize = wonCostumes().find(costume => !before.includes(costume));
-  if (prize) wear(prize.id);
   saveCopitoRun(null);
   state = 'finished';
   updateControls();
@@ -499,20 +495,19 @@ function finish(score, elapsed) {
   message(record ? '¡Nueva marca!' : '¡Cinta recuperada!');
   handlers.clockPosition(null);
   const last = index === chapters.length - 1;
-  scene.celebrate(last).then(() => {
+  // Si Copito estrena estilo, la ventana final espera a que se lea el aviso.
+  Promise.all([scene.celebrate(last), prize && announce(prize)]).then(() => {
     if (state !== 'finished' || chapters[index] !== chapter) return;
     audio.ambience(false);
-    if (prize) audio.play(prize.id);
     showOverlay(
-      prize ? prize.name : record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
-      prize ? `${prize.news}${opensRoom ? ' Y su cuarto se ha abierto.' : ''}`
-        : repeated ? compareMark(record, score, elapsed, stars, mark)
+      record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
+      repeated ? compareMark(record, score, elapsed, stars, mark)
         : opensRoom ? 'Copito abrió la puerta de su cuarto, con ocho secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
           : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,
       last ? '' : 'Siguiente cinta',
-      { replay: opensRoom ? '' : 'Volver a jugar', room: hasUnlockedCopitoRoom(), keep: opensRoom, prize: prize?.id ?? '', mark: {
+      { replay: opensRoom ? '' : 'Volver a jugar', room: hasUnlockedCopitoRoom(), keep: opensRoom, mark: {
         stars: score,
         time: elapsed,
         record,
@@ -657,10 +652,10 @@ function showTip(text) {
 const countStars = () => Object.values(readCopitoProgress()).reduce((sum, stars) => sum + stars, 0);
 const countSecrets = () => readCopitoSecrets().length;
 const costumes = [
-  { id: 'punk', name: 'Copito punk', total: 16, count: countStars, news: '¡16 estrellas! Copito estrena cresta.' },
-  { id: 'cocodrilo', name: 'Copito cocodrilo', total: 33, count: countStars, news: '¡Las 33 estrellas! Copito se viste de cocodrilo.' },
-  { id: 'arcoiris', name: 'Copito arcoíris', total: 5, count: countSecrets, news: '¡5 estrellas escondidas! Copito estrena arcoíris.' },
-  { id: 'taco', name: 'Copito taco', total: 11, count: countSecrets, news: '¡Las once escondidas! Copito se viste de taco.' },
+  { id: 'punk', name: 'Copito punk', total: 16, count: countStars },
+  { id: 'cocodrilo', name: 'Copito cocodrilo', total: 33, count: countStars },
+  { id: 'arcoiris', name: 'Copito arcoíris', total: 5, count: countSecrets },
+  { id: 'taco', name: 'Copito taco', total: 11, count: countSecrets },
 ];
 const wonCostumes = () => costumes.filter(({ total, count }) => count() >= total);
 let worn = '';
@@ -689,6 +684,49 @@ function wear(id) {
   writeStored('localStorage', wardrobeKey, JSON.stringify(id));
   renderCostumes();
   scene?.wearCostume?.();
+}
+
+// Solo hay un estilo puesto: si se cambia en otra pestaña, aquí también.
+window.addEventListener('storage', event => {
+  if (event.key !== wardrobeKey) return;
+  renderCostumes();
+  scene?.wearCostume?.();
+});
+
+// Guarda un avance y devuelve el disfraz que se gana con él. Copito sigue con el que llevaba; el nuevo espera en el armario.
+function unlock(save) {
+  const before = wonCostumes();
+  const current = worn;
+  save();
+  const prize = wonCostumes().find(costume => !before.includes(costume));
+  if (prize) wear(current);
+  return prize;
+}
+
+// El aviso de estilo desbloqueado entra por la esquina, sin parar la partida. Si se ganan dos, salen uno detrás de otro.
+const styleBox = byId('style-unlocked');
+let announced = Promise.resolve();
+
+function announce({ id, name }) {
+  message(`Estilo desbloqueado: ${name}. Está en su armario.`);
+  announced = announced.then(async () => {
+    const art = styleBox.querySelector('img');
+    art.src = `assets/copito-${id}.webp`;
+    await Promise.race([art.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1500))]);
+    byId('style-name').textContent = name;
+    const hud = byId('hud');
+    const [first, second] = [...hud.children].map(group => group.getBoundingClientRect());
+    const stacked = second.top >= first.bottom;
+    styleBox.classList.toggle('is-compact', stacked);
+    hud.classList.toggle('is-giving-way', stacked);
+    styleBox.style.setProperty('--style-top', stacked ? `${first.top - screen.getBoundingClientRect().top}px` : `${second.bottom - screen.getBoundingClientRect().top + 8}px`);
+    styleBox.hidden = false;
+    audio.play(id);
+    await new Promise(resolve => setTimeout(resolve, 3900));
+    styleBox.hidden = true;
+    hud.classList.remove('is-giving-way');
+  });
+  return announced;
 }
 
 for (const { id } of costumes) {
@@ -773,19 +811,11 @@ const handlers = {
     });
   },
   secret(id) {
-    const before = wonCostumes();
-    saveCopitoSecret(id);
+    const prize = unlock(() => saveCopitoSecret(id));
     const found = readCopitoSecrets();
-    // Estos disfraces se ganan en mitad del nivel, y Copito se los pone en el acto.
-    const prize = wonCostumes().find(costume => !before.includes(costume));
-    if (prize) {
-      wear(prize.id);
-      audio.play(prize.id);
-      showTip(prize.news);
-    }
     renderChapters();
-    message(prize ? prize.news
-      : found.length === trailFrom ? `¡${trailFrom} estrellas escondidas! Copito ya deja un rastro de estrellas.`
+    if (prize) announce(prize);
+    else message(found.length === trailFrom ? `¡${trailFrom} estrellas escondidas! Copito ya deja un rastro de estrellas.`
       : `¡Estrella escondida! Llevas ${found.length} de ${chapters.length}.`);
     return found;
   },
