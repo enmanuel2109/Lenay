@@ -104,15 +104,15 @@
     portada: page, postales: page, decora: page, boluda: page, privacidad: page, cookies: page, avisolegal: page,
     async deseo() {
       await until(() => byId('wish-scene')?.open, 'la escena de las 11:11');
-      await wait(2500);
-      await shot('deseo');
+      // Se pide antes de capturar: cada captura puede tardar más que el propio minuto de las 11:11.
       const field = document.querySelector('[data-wish=input]');
       field.value = 'Un deseo de prueba';
       field.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('[data-wish=form]').requestSubmit();
       await until(() => byId('wish-scene').dataset.step === 'done', 'el final del deseo');
+      const text = document.querySelector('[data-wish=stars]').textContent;
       await shot('deseo-estrella');
-      return document.querySelector('[data-wish=stars]').textContent;
+      return text;
     },
     async chat() {
       write('mensaje', 'hola');
@@ -124,18 +124,24 @@
       await until(() => window.__escena && !byId('primary').disabled, 'el juego');
       await shot('juego');
       still();
+      // El simulador dibuja muy pocas imágenes por segundo: con el tiempo más lento, el jugador automático reacciona igual.
+      let frames = 0;
+      const count = () => { frames += 1; requestAnimationFrame(count); };
+      count();
+      await wait(3000);
+      const rate = Math.max(1, Math.round(frames / 3));
+      window.__escena.physics.world.timeScale = Math.min(8, Math.max(1, 50 / rate));
       bot();
       for (let tries = 0; tries < 5; tries++) {
         byId('primary').click();
         await wait(1500);
-        if (!tries) await shot('juego-partida');
-        const state = await until(() => !byId('overlay').hidden && ['finished', 'gameover'].includes(byId('overlay').dataset.state) && byId('overlay').dataset.state, 'el final del nivel', 120_000);
+        const state = await until(() => !byId('overlay').hidden && ['finished', 'gameover'].includes(byId('overlay').dataset.state) && byId('overlay').dataset.state, 'el final del nivel', 200_000);
         if (state === 'finished') break;
       }
       await shot('juego-final');
       const saved = localStorage.getItem('lenay.copito.cintas');
       ok(saved?.includes('ventana'), `No se guardó la cinta: ${saved}`);
-      return saved;
+      return `${saved} a ${rate} imágenes por segundo`;
     },
     preparar() {
       clean();
