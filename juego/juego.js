@@ -1,5 +1,5 @@
 import { mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
-import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
+import { chapters, cities, trailFrom } from './niveles.js?v=e9c38fea097e';
 import { initPad } from './mando.js?v=a1f8a64f8b48';
 import { createSound } from './sonido.js?v=07e603b4dd8c';
 import {
@@ -1001,7 +1001,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=82d8e4b9e310');
+    const { CopitoScene, height } = await import('./escena.js?v=d4add8613899');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

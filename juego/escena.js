@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=fef36f888586';
+import { chapters, cities, trailFrom } from './niveles.js?v=e9c38fea097e';
 import { pieces, pieceScale, sheetVersion } from './piezas.js?v=557286cb340a';
 
 const Phaser = window.Phaser;
@@ -689,7 +689,9 @@ export class CopitoScene extends Phaser.Scene {
     secret.glow += (target - secret.glow) * (this.reducedMotion ? 1 : Math.min(1, delta / 140));
     const { glow } = secret;
     const beat = this.reducedMotion ? 0 : Math.sin(this.time.now / 260);
-    secret.art.setAlpha(Math.min(1, glow * 1.7));
+    // En el último segundo de un despertador asoma, como las plataformas de la ciudad que vuelve.
+    const coming = this.loan && this.loan.left < 1000 && secret.city === this.loan.back ? .35 + .45 * (1 - this.loan.left / 1000) : 0;
+    secret.art.setAlpha(Math.min(1, Math.max(glow * 1.7, coming)));
     secret.glint.setVisible(here && glow < .5);
     secret.halo.setPosition(secret.x, secret.art.y).setAlpha(Math.min(1, glow * 1.3)).setScale((.62 + .38 * glow + .05 * beat) / pieceScale);
     secret.rays.setPosition(secret.x, secret.art.y).setAlpha(glow * (.85 + .15 * beat)).setScale((.7 + .3 * glow) / pieceScale);

@@ -77,7 +77,7 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | Último piso | En Barcelona, saltando hacia atrás desde lo más alto del tercer ascensor |
 | Viento de levante | En Miami, saltando hacia atrás desde el segundo reloj con la racha |
 | Luces de neón | En Barcelona, saltando en el sitio sobre el rótulo más alto y cayendo antes de que se apague |
-| El tiempo no espera | En Miami, saltando en el sitio en la segunda plataforma del cuarto reloj justo antes de que acabe la cuenta |
+| El tiempo no espera | En Miami, saltando en el sitio en la segunda plataforma del cuarto reloj cuando la cuenta está a punto de acabar. Asoma en el último segundo |
 | 11:11 | En Barcelona, saltando hacia atrás desde la plataforma de la cinta sobre el hueco del viento |
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
