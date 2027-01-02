@@ -13,7 +13,7 @@ A las 11:11, Copito atraviesa dos versiones de un mismo recorrido. Miami y Barce
 | Antes de las doce | Combina las plataformas móviles con balcones que ceden poco después de pisarlos |
 | Un salto de más | Estrena los toldos tensados, que lanzan a Copito el doble de alto que un salto |
 | Último piso | Estrena los ascensores: hay que subirse a tiempo y saltar a la altura justa |
-| Viento de levante | Estrena las rachas: a favor llevan más lejos y en contra hay que esperar la calma. Las mangas avisan |
+| Viento de levante | Estrena las rachas: a favor llevan más lejos y en contra hay que esperar la calma. Las mangas avisan, y en la primera zona sale una explicación y un «¡Ahora!» con cada racha (`cueWind()`) |
 | Luces de neón | Al anochecer, los rótulos se encienden y se apagan por turnos, a compás de la música. Los de Barcelona llevan la flor de sus baldosas y los de Miami, dos flamencos entre palmeras |
 | El tiempo no espera | Los despertadores prestan la otra ciudad unos segundos. Hay que saltar justo antes del cero para caer en la que vuelve |
 | 11:11 | El último: un tramo corto de cada novedad y un reloj entre uno y otro. Al terminarlo se enciende un 11:11 en el cielo |
@@ -64,12 +64,12 @@ Cada cinta guarda tu mejor recorrido completo en `lenay.copito.marcas`: primero 
 
 Hay una por nivel (`secret` en `juego/niveles.js`), rosa y con un corazón. No cuentan para las tres estrellas ni para la marca. De lejos sueltan un destello cada par de segundos. Dentro de su ciudad empiezan a brillar cuando Copito está a 342 unidades y dan toda la luz a 190 (`secretRange` en `juego/escena.js`), con un halo y rayos que las separan del fondo. Si un letrero del marcador las tapa, se aclara mientras brillan (`secretSpot`). Se guardan al cogerlas en `lenay.copito.escondidas`, aunque no se termine el nivel. Al colocar una, el salto tiene que salir desde buena parte de la plataforma, no solo desde el borde, y con un lugar donde caer.
 
-El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. `placeSecrets()` reparte las estrellas y el hilo en una fila, o en dos si no caben, así que se adapta a los niveles que haya.
+El progreso se ve en el panel `#secrets`, una constelación con una estrella por nivel que pinta `renderSecrets()` en `juego/juego.js`. Cada estrella que falta es un botón: `showClue()` enseña un acertijo (`clue` en `juego/niveles.js`) que nunca dice el sitio ni la ciudad. De un nivel sin abrir solo dice cuál falta antes. `placeSecrets()` reparte las estrellas y el hilo en una fila, o en dos si no caben, así que se adapta a los niveles que haya.
 
 | Nivel | Dónde está |
 | --- | --- |
 | La cinta de la ventana | En Barcelona, saltando desde el segundo reloj hacia la puerta sin cambiar a Miami |
-| Debajo del toldo | En Miami, saltando al vacío desde el primer balcón y volviendo en el aire |
+| Debajo del toldo | En Miami, a unos 80 del primer balcón: saltando al vacío y volviendo en el aire |
 | Un minuto más | En Barcelona, detrás del punto de salida |
 | Cuando sube la marea | En Miami, a la izquierda del tercer reloj, saltando y volviendo |
 | Antes de las doce | Detrás de la puerta, saltando por encima sin entrar |
@@ -77,7 +77,7 @@ El progreso se ve en el panel `#secrets`, una constelación con una estrella por
 | Último piso | En Barcelona, saltando hacia atrás desde lo más alto del tercer ascensor |
 | Viento de levante | En Miami, saltando hacia atrás desde el segundo reloj con la racha |
 | Luces de neón | En Barcelona, saltando en el sitio sobre el rótulo más alto y cayendo antes de que se apague |
-| El tiempo no espera | En Miami, saltando en el sitio en la segunda plataforma del cuarto reloj cuando la cuenta está a punto de acabar. Asoma en el último segundo |
+| El tiempo no espera | En Miami, saltando en el sitio en la segunda plataforma del cuarto reloj cuando la cuenta está a punto de acabar. Asoma como un reflejo cuando faltan 2,2 segundos y se enciende a los 0,9. Desde ahí se coge aunque aún no haya sonado (`secretWake`) |
 | 11:11 | En Barcelona, saltando hacia atrás desde la plataforma de la cinta sobre el hueco del viento |
 
 Todas se alcanzan sin perder vidas y ninguna cae en el camino normal. Con cinco (`trailFrom`), Copito deja un rastro de estrellas y corazones.
@@ -101,7 +101,7 @@ Copito lleva uno cada vez. `lenay.copito.armario` guarda cuál, o nada si se lo 
 - `sheets` es la ropa del cuerpo, con un dibujo por postura y la misma cuadrícula que `copito-3x.webp` y `copito-gestos.webp`. Si cambian esas láminas, hay que rehacerla.
 - `angle` mueve una pieza: la cresta punk con la velocidad, la boca del cocodrilo al saltar y los arcos al correr. Con movimiento reducido no se mueven.
 
-Al ganar uno, `announce()` enseña «Estilo desbloqueado» en la esquina superior derecha (`.style-unlocked`) durante 3,9 segundos, sin parar la partida. Los de estrellas avisan al acabar el nivel, y la ventana final espera; los de escondidas, al encontrar la estrella. Copito no se cambia solo: sigue con el que llevaba y el nuevo se pone en el armario. Solo se descarga el disfraz que lleva puesto. Para añadir otro: sus dibujos, su entrada en `costumes`, su sonido con el mismo nombre en `sonido.js` y su imagen entera para el armario, su tarjeta en `index.html` y su línea en `costumes` de `juego.js`.
+Al ganar uno, `announce()` enseña «Estilo desbloqueado» en la esquina superior derecha (`.style-unlocked`) durante 3,9 segundos, sin parar la partida. Los de estrellas avisan al acabar el nivel, y la ventana final espera; los de escondidas, al encontrar la estrella. Copito no se cambia solo: sigue con el que llevaba. La siguiente ventana (pausa, fin de nivel o sin vidas) ofrece ponérselo (`renderOffers()`), y después queda en el armario. Solo se descarga el disfraz que lleva puesto. Para añadir otro: sus dibujos, su entrada en `costumes`, su sonido con el mismo nombre en `sonido.js` y su imagen entera para el armario, su tarjeta en `index.html` y su línea en `costumes` de `juego.js`.
 
 ## Salto, ayuda y mandos
 

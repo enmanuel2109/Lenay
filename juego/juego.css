@@ -468,6 +468,59 @@
 }
 @keyframes star-pop { from { opacity: 0; transform: scale(.2) rotate(-70deg); } }
 @keyframes mark-pop { from { transform: scale(.7); } }
+/* Las once cintas: la puerta del cuarto se abre dentro de la ventana, con las cintas debajo. */
+.game-overlay.is-finale .game-note {
+  --note-edge: #e0a2cd;
+  display: grid;
+  grid-template: "head door" auto "text door" 1fr "tapes mark" auto "offer offer" auto "go go" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 .7rem;
+  background: radial-gradient(circle at 86% 22%, #fff0c4, #ffe3c000 11rem), linear-gradient(135deg, #ffe0f1, #fff8fd 46%, #ece0ff);
+}
+.is-finale .game-note-head { grid-area: head; align-self: end; padding: 0; border: 0; }
+.is-finale .note-art { display: none; }
+.is-finale #overlay-body { grid-area: text; align-self: start; text-wrap: pretty; }
+.finale-door { grid-area: door; }
+.finale-door[hidden], .finale-tapes[hidden] { display: none; }
+.finale-door .door-scene { display: block; width: clamp(4.7rem, 17cqi, 7.6rem); margin: .2rem 1.5rem .3rem .5rem; isolation: isolate; }
+.finale-door .door-cat { left: 62%; width: 56%; }
+.finale-tapes { grid-area: tapes; display: grid; grid-template-columns: repeat(11, minmax(0, 1.5rem)); margin-top: .55rem; }
+.finale-tapes span { aspect-ratio: 1; background: url("../cuarto/media/cintas.webp") calc(var(--tape) * 10%) 0 / 1100% 100% no-repeat; image-rendering: pixelated; }
+.is-finale .mark-card { grid-area: mark; display: flex; align-items: center; gap: .5rem; margin-top: .55rem; padding: 0; border: 0; background: none; box-shadow: none; }
+.is-finale .mark-card::before, .is-finale .mark-caption { display: none; }
+.is-finale .mark-card .mark-star { --star-size: 1.15rem; }
+.is-finale .mark-time { font-size: 1rem; }
+.is-finale .mark-card[hidden] { display: none; }
+.is-finale .style-offers { grid-area: offer; }
+.is-finale .game-actions { grid-area: go; }
+.is-finale .game-actions #archive { order: -1; flex: 1 1 auto; border-color: #e58cc0; background: linear-gradient(#ffd9ec, #ffb9dc); color: #7c1459; }
+@media (prefers-reduced-motion: no-preference) {
+  .finale-door .door-leaf { animation: finale-open 1.1s .35s cubic-bezier(.3, .1, .2, 1) backwards; }
+  .finale-door .door-beam { animation: finale-light .9s .7s ease-out backwards; }
+  .finale-door .door-cat { animation: style-hop .5s 1.05s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .finale-tapes span { animation: finale-tape .3s calc(.25s + var(--tape) * 55ms) cubic-bezier(.3, 1.7, .5, 1) backwards; }
+}
+@keyframes finale-open { from { transform: none; } }
+@keyframes finale-light { from { opacity: 0; } }
+@keyframes finale-tape { from { opacity: 0; transform: translateY(.4rem) scale(.4); } }
+/* Estilos ganados en la partida: se ponen desde la misma ventana. */
+.style-offers { display: grid; gap: .3rem; margin-top: .55rem; }
+.style-offers[hidden] { display: none; }
+.style-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .28rem .34rem .28rem .4rem;
+  border: 1px solid #dba6d6;
+  border-radius: 1rem;
+  background: linear-gradient(110deg, #fff3fa, #efe4fd);
+}
+.style-offer.is-on { border-color: #e58cc0; box-shadow: 0 0 .7rem #ff8fce52; }
+.style-offer img { width: 2.9rem; height: auto; }
+.game-note .style-offer p { margin: 0; color: #6d4582; font: 600 .74rem/1.2 var(--body); }
+.style-offer strong { display: block; color: var(--heading-berry); font: 680 1.02rem/1.15 var(--display); }
+.style-offer .button { min-height: 2.75rem; padding-inline: .8rem; }
 .game-actions { display: flex; flex-wrap: wrap; gap: .34rem; margin-top: .7rem; }
 .game-actions #secondary { background: var(--pastel-lilac); border-color: #cab8db; color: #513367; }
 /* Los controles táctiles nunca tapan el juego: van debajo o, en un móvil en horizontal, a los lados. */
@@ -588,14 +641,49 @@
   left: var(--x, 50%);
   display: grid;
   place-items: center;
-  width: 2.7rem;
+  transform: translate(-50%, -50%);
+}
+.constellation-star {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
   aspect-ratio: 1;
+  padding: 0;
   border: 1px dashed #c4a2d6;
   border-radius: 50%;
   background: #f8ebfb;
-  transform: translate(-50%, -50%);
 }
+button.constellation-star { cursor: pointer; transition: transform .18s, background-color .18s; }
+.constellation .is-picked .constellation-star { border: 2px solid #b35fb0; background: #fff; box-shadow: 0 0 0 .16rem #e9c4f48c; }
+.constellation small { position: relative; z-index: 1; }
+@media (hover: hover) { button.constellation-star:hover { background: #fff; } }
 .constellation li .mark-star { --star-size: 1.5rem; }
+/* La pista de una estrella que falta: un acertijo de Copito. */
+.star-clue {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem .7rem;
+  margin-top: .5rem;
+  padding: .7rem .8rem;
+  border: 1px solid #e0b4da;
+  border-radius: 1rem;
+  background: #fffafdf0;
+  box-shadow: 0 .2rem .8rem #8a4c9a24;
+}
+.star-clue[hidden], .star-clue [hidden] { display: none; }
+.star-clue img { width: 2.9rem; height: auto; }
+.star-clue strong { color: #7a4b8e; font: 680 .84rem/1.25 var(--body); }
+.game-secrets .star-clue p { margin: .14rem 0 0; color: var(--heading-berry); font: 560 1.06rem/1.28 var(--display); text-wrap: pretty; }
+.star-clue .button { min-height: 2.75rem; }
+@media (max-width: 480px) {
+  .star-clue { grid-template-columns: auto minmax(0, 1fr); }
+  .star-clue .button { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-clue { animation: clue-in .28s ease-out; }
+}
+@keyframes clue-in { from { opacity: 0; transform: translateY(-.35rem); } }
 .constellation li small {
   position: absolute;
   top: calc(100% + .06rem);
@@ -603,7 +691,7 @@
   font: 650 .75rem/1 var(--display);
   text-shadow: 0 0 .18rem #fbe9fa, 0 0 .18rem #fbe9fa, 0 0 .3rem #fbe9fa, 0 0 .3rem #fbe9fa;
 }
-.constellation li.is-found {
+.constellation li.is-found .constellation-star {
   border: 1px solid #f0a5d3;
   background: radial-gradient(circle, #fff 0 24%, #ffd9f0 66%, #f3c6f2);
   box-shadow: 0 0 0 .22rem #ffc4e74d, 0 0 1rem #ff8fce8c;
@@ -651,7 +739,7 @@
   .game-levels { grid-row: 1 / span 3; }
   .game-prizes { grid-area: 3 / 2; }
   .game-help { grid-area: 1 / 2; }
-  .game-secrets { grid-area: 2 / 2; grid-template-rows: auto 1fr; }
+  .game-secrets { grid-area: 2 / 2; grid-template-rows: auto 1fr auto; }
   .copito-page.atelier-page .game-secrets h2 { font-size: clamp(1.6rem, 2.7vw, 2.2rem); }
   .constellation.is-double { height: auto; min-height: 9.6rem; max-height: 25rem; }
 }
@@ -804,35 +892,35 @@
 /* La guía enseña lo que se está usando: dedo, teclado o mando. */
 .help-controls :is(.with-touch, .with-keys, .with-pad) { display: none; }
 [data-input="touch"] .with-touch, [data-input="keys"] .with-keys, [data-input="pad"] .with-pad, html:not([data-input]) .with-keys { display: flex; }
-/* Consejo de Copito, dentro del juego. */
+/* Consejo de Copito: una línea al pie del juego, bajo el suelo, para no tapar el camino ni los marcadores. */
 .game-tip {
   position: absolute;
   z-index: 4;
-  top: 3.7rem;
+  bottom: .4rem;
   left: 50%;
+  display: flex;
+  align-items: center;
+  gap: .4em;
   width: max-content;
-  max-width: min(88%, 27rem);
+  max-width: calc(100% - 1rem);
   margin: 0;
-  padding: .5rem .95rem;
-  border: 1px solid #e3a6d2;
-  border-radius: 1.1rem;
-  background: #fff7fcf5;
+  padding: .3em .9em;
+  border: 1px solid #e3a6d2b3;
+  border-radius: 2em;
+  background: #fff7fce0;
   color: #6a2460;
-  box-shadow: 0 .3rem 1rem #5b235e4d;
-  font: 650 .9rem/1.35 var(--body);
+  font: 650 clamp(.76rem, 1.75cqi, 1.15rem)/1.3 var(--body);
   text-align: center;
-  text-wrap: balance;
   transform: translateX(-50%);
   pointer-events: none;
 }
 .game-tip[hidden] { display: none; }
+/* La nube ha salvado a Copito: el consejo lleva un corazón. */
+.game-tip.is-safe::before { content: "♥\FE0E"; color: #d8447f; font-size: 1.05em; }
 @media (prefers-reduced-motion: no-preference) {
-  .game-tip { animation: tip-in .28s ease-out; }
+  .game-tip { animation: tip-in .22s ease-out; }
 }
-@keyframes tip-in { from { opacity: 0; transform: translate(-50%, -.6rem); } }
-@media (orientation: landscape) and (max-height: 530px) {
-  .game-screen .game-tip { top: 2.9rem; max-width: min(92%, 30rem); padding-block: .32rem; font-size: .8rem; }
-}
+@keyframes tip-in { from { opacity: 0; transform: translate(-50%, .5rem); } }
 /* Estilo desbloqueado: entra por la esquina, debajo de los marcadores. Si van en dos filas, ocupa el sitio de la cinta y las estrellas, sin tapar las vidas. */
 .style-unlocked {
   position: absolute;
@@ -896,13 +984,18 @@
   .mark-card { margin-top: .46rem; padding-block: .44rem .38rem; }
   .mark-caption { margin-top: .1rem; padding-top: .18rem; }
   .game-hud { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .game-tip { top: 5.9rem; }
   .game-hud-group { justify-content: space-between; }
   .game-hud-group > span { padding-inline: .48em; }
   .game-shift { --shift-clearance: 6rem; }
 }
 
 @container copito-screen (max-width: 25rem) {
+  .has-offer .mark-caption { display: none; }
+  .has-offer .style-offer img { width: 2.4rem; }
+  .has-offer .style-offer { gap: .4rem; }
+  .has-offer .style-offer strong { font-size: .94rem; white-space: nowrap; }
+  .has-offer .style-offer .button { padding-inline: .62rem; font-size: .84rem; }
+  .has-offer[data-state="finished"] .game-note { padding-block: .6rem; }
   .game-overlay { padding: .5rem; }
   .game-overlay[data-state="finished"] .note-clock { display: none; }
   .game-note .note-art { width: 2.7rem; }
@@ -910,6 +1003,25 @@
   .game-note #overlay-body { margin-top: .42rem; line-height: 1.36; }
   .game-note .game-actions { gap: .3rem; margin-top: .5rem; }
   .game-note .game-actions .button { padding-inline: .72rem; }
+}
+
+@container copito-screen (max-width: 20rem) {
+  .has-offer .style-offer { gap: .3rem; }
+  .has-offer .style-offer img { width: 1.7rem; }
+  .game-note .style-offer p { font-size: .62rem; }
+  .has-offer .style-offer strong { font-size: .76rem; }
+  .has-offer .style-offer .button { padding-inline: .45rem; font-size: .76rem; }
+  .game-overlay.is-finale .game-note { gap: 0 .3rem; padding: .5rem .65rem; }
+  .is-finale.game-overlay h2 { font-size: 1.22rem; }
+  .is-finale .game-note #overlay-body { margin-top: .2rem; font-size: .76rem; line-height: 1.3; }
+  .finale-door .door-scene { width: 3.7rem; margin: 0 1.1rem .2rem .2rem; }
+  .is-finale :is(.finale-tapes, .mark-card) { margin-top: .25rem; }
+  .is-finale .mark-card { gap: .3rem; }
+  .is-finale .mark-card .mark-star { --star-size: .95rem; }
+  .is-finale .mark-time { font-size: .86rem; }
+  .is-finale .style-offers { margin-top: .3rem; }
+  .is-finale .game-note .game-actions { margin-top: .35rem; }
+  .is-finale .game-note .game-actions .button { padding-inline: .5rem; font-size: .8rem; }
 }
 
 @container copito-screen (max-width: 18.5rem) {
@@ -1048,6 +1160,8 @@ html.copito-expanded { overflow: hidden; overscroll-behavior: none; }
   .game-note .game-note-head { padding-bottom: .3rem; }
   .game-note #overlay-body { margin-top: .35rem; line-height: 1.36; }
   .game-note .mark-card { padding-block: .4rem .32rem; }
+  .finale-door .door-scene { width: 4.6rem; }
+  .is-finale :is(.finale-tapes, .mark-card) { margin-top: .3rem; padding-block: 0; }
   .game-note .mark-caption { margin-top: .06rem; padding-top: .14rem; }
 }
 /* Con poca altura Copito sale más a la izquierda: las flechas apenas pisan el juego. */

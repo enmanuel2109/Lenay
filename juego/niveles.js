@@ -14,6 +14,7 @@ export const trailFrom = 5;
 // Opciones: travel y pace la mueven, rise y pace la suben y bajan (high empieza arriba), neon la enciende un compás sí y otro no, con ese desfase, fragile la hace ceder y bounce rebota (siempre de 104 de ancho).
 // La estrella escondida (secret) [x, y, ciudad] pide salirse del camino: saltar en la ciudad que no toca,
 // volver en el aire, ir hacia atrás al empezar o tras cambiar de ciudad, o pasar por encima de la puerta.
+// Su pista (clue) es un acertijo: ayuda a pensar sin decir el sitio.
 export const chapters = [
   {
     id: 'ventana',
@@ -30,6 +31,7 @@ export const chapters = [
     sparks: [[329, 328], [674, 203], [1203, 304]],
     tape: [858, 167],
     secret: [1235, 150, 'barcelona'],
+    clue: 'No siempre hace falta cambiar de ciudad para seguir adelante.',
     exit: [1440, 440],
   },
   {
@@ -48,7 +50,8 @@ export const chapters = [
     clocks: [[115, 440], [631, 362], [1088, 292], [1733, 304]],
     sparks: [[303, 324], [935, 187], [1854, 326]],
     tape: [1404, 124],
-    secret: [350, 318, 'miami'],
+    secret: [305, 330, 'miami'],
+    clue: 'A veces el mejor salto es el que vuelve.',
     exit: [1970, 440],
   },
   {
@@ -69,6 +72,7 @@ export const chapters = [
     sparks: [[414, 246], [850, 303], [1903, 188]],
     tape: [1453, 139],
     secret: [34, 310, 'barcelona'],
+    clue: '¿Y si, antes de echar a correr, miras hacia atrás?',
     exit: [2350, 440],
   },
   {
@@ -88,7 +92,8 @@ export const chapters = [
     clocks: [[431, 284], [1049, 286], [1456, 220], [2098, 287]],
     sparks: [[287, 316], [1314, 105], [2262, 314]],
     tape: [1952, 174],
-    secret: [1275, 122, 'miami'],
+    secret: [1310, 122, 'miami'],
+    clue: 'Los relojes también tienen espalda.',
     exit: [2637, 440],
   },
   {
@@ -116,6 +121,7 @@ export const chapters = [
     sparks: [[395, 215], [1629, 192], [2819, 375]],
     tape: [2243, 131],
     secret: [3205, 332],
+    clue: 'No todo termina en la puerta.',
     exit: [3115, 440],
   },
   {
@@ -137,6 +143,7 @@ export const chapters = [
     sparks: [[324, 210], [830, 172], [2944, 172]],
     tape: [1683, 132],
     secret: [2172, 126, 'miami'],
+    clue: 'Los toldos no entienden de direcciones.',
     exit: [3310, 440],
   },
   {
@@ -159,6 +166,7 @@ export const chapters = [
     sparks: [[320, 112], [1508, 262], [2950, 352]],
     tape: [1755, 136],
     secret: [2155, 60, 'barcelona'],
+    clue: 'Cuando el ascensor ya no sube más, aún queda cielo.',
     exit: [3540, 440],
   },
   {
@@ -168,7 +176,7 @@ export const chapters = [
     width: 4330,
     city: 'barcelona',
     platforms: [
-      [0, 440, 250], [560, 420, 110, 'barcelona'], [720, 340, 110, 'barcelona'], [880, 262, 150],
+      [0, 440, 250], [505, 420, 120, 'barcelona'], [720, 340, 110, 'barcelona'], [880, 262, 150],
       [1110, 368, 100, 'miami'], [1355, 318, 100, 'miami'], [1590, 256, 150],
       [2080, 284, 110, 'barcelona'], [2240, 200, 110, 'barcelona'], [2400, 262, 150],
       [2610, 402, 104, 'miami', { bounce: true }], [3060, 300, 100, 'miami'], [3230, 258, 150],
@@ -181,6 +189,7 @@ export const chapters = [
     sparks: [[410, 300], [1910, 160], [3760, 182]],
     tape: [2295, 156],
     secret: [1410, 138, 'miami'],
+    clue: 'El viento también sopla para quien regresa.',
     exit: [4240, 440],
   },
   {
@@ -201,6 +210,7 @@ export const chapters = [
     sparks: [[476, 200], [1720, 92], [2732, 158]],
     tape: [1893, 138],
     secret: [1168, 56, 'barcelona'],
+    clue: 'Con la luz encendida todos corren. Casi nadie mira hacia arriba.',
     exit: [3780, 440],
   },
   {
@@ -222,6 +232,7 @@ export const chapters = [
     sparks: [[510, 192], [1098, 160], [3417, 78]],
     tape: [1906, 146],
     secret: [2442, 140, 'miami'],
+    clue: 'Hay cosas que solo llegan a quien espera al último segundo.',
     exit: [4060, 440],
   },
   {
@@ -245,6 +256,7 @@ export const chapters = [
     sparks: [[1000, 74], [1537, 186], [4080, 150]],
     tape: [2486, 170],
     secret: [2310, 104, 'barcelona'],
+    clue: 'Ya tienes la cinta. ¿Seguro que no dejas nada atrás?',
     exit: [4590, 440],
   },
 ];

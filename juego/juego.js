@@ -1,5 +1,5 @@
 import { mayForget } from '../recursos/dispositivo.js?v=7379b0fabcde';
-import { chapters, cities, trailFrom } from './niveles.js?v=e9c38fea097e';
+import { chapters, cities, trailFrom } from './niveles.js?v=3bb70f077251';
 import { initPad } from './mando.js?v=a1f8a64f8b48';
 import { createSound } from './sonido.js?v=60cd11071883';
 import {
@@ -224,20 +224,57 @@ function renderSecrets(found) {
   const missing = chapters.length - found.length;
   byId('secrets').classList.toggle('is-complete', !missing);
   byId('secrets-count').textContent = `${found.length} de ${chapters.length}`;
-  byId('secrets-hint').textContent = found.length < trailFrom ? 'Solo brillan si Copito se acerca.'
-    : missing ? `Copito ya deja un rastro de estrellas. ${missing === 1 ? 'Queda una.' : `Quedan ${missing}.`}` : 'Copito las tiene todas.';
-  byId('secret-stars').replaceChildren(...chapters.map(({ id }, position) => {
+  byId('secrets-hint').textContent = missing ? 'Toca una y te doy una pista.' : 'Copito las tiene todas.';
+  byId('secret-stars').replaceChildren(...chapters.map(({ id, name }, position) => {
     const item = document.createElement('li');
-    const star = document.createElement('span');
+    const has = found.includes(id);
+    const star = document.createElement(has ? 'span' : 'button');
+    const mark = document.createElement('span');
     const number = document.createElement('small');
-    star.className = found.includes(id) ? 'mark-star is-secret' : 'mark-star';
+    star.className = 'constellation-star';
+    star.setAttribute('aria-label', `${has ? 'Encontrada' : 'Pista'}: nivel ${position + 1}, ${name}`);
+    if (has) star.setAttribute('role', 'img');
+    else {
+      star.type = 'button';
+      star.setAttribute('aria-controls', 'star-clue');
+      star.addEventListener('click', () => showClue(position));
+    }
+    mark.className = has ? 'mark-star is-secret' : 'mark-star';
     number.textContent = String(position + 1).padStart(2, '0');
-    item.classList.toggle('is-found', found.includes(id));
+    number.setAttribute('aria-hidden', 'true');
+    item.classList.toggle('is-found', has);
+    star.append(mark);
     item.append(star, number);
     return item;
   }));
+  if (clue !== null && found.includes(chapters[clue].id)) showClue(null);
+  else markClue();
   placeSecrets();
 }
+
+// Pistas de la constelación: un acertijo por estrella, sin decir dónde está.
+const clueBox = byId('star-clue');
+const cluePlay = byId('clue-play');
+let clue = null;
+
+function markClue() {
+  [...byId('secret-stars').children].forEach((item, i) => item.classList.toggle('is-picked', i === clue));
+}
+
+function showClue(position) {
+  clue = position === clue ? null : position;
+  markClue();
+  clueBox.hidden = clue === null;
+  if (clue === null) return;
+  const open = clue === 0 || Object.hasOwn(readCopitoProgress(), chapters[clue - 1].id);
+  byId('clue-level').textContent = `${clue + 1}. ${chapters[clue].name}`;
+  byId('clue-text').textContent = open ? `«${chapters[clue].clue}»` : `Primero recupera «${chapters[clue - 1].name}».`;
+  cluePlay.hidden = !open;
+  const { bottom } = clueBox.getBoundingClientRect();
+  if (bottom > innerHeight) clueBox.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+
+cluePlay.addEventListener('click', () => openChapter(clue));
 
 // Reparte la constelación en una fila o, si no cabe, en dos que van y vuelven. Copito espera al final.
 function placeSecrets() {
@@ -392,6 +429,8 @@ function showOverlay(title, text, action, { replay = '', room = false, keep = fa
   secondary.textContent = replay;
   archive.hidden = !room;
   keepCard.hidden = !keep;
+  renderFinale(keep);
+  renderOffers(keep);
   hideTip();
   hud.hidden = true;
   overlay.hidden = false;
@@ -491,6 +530,7 @@ function finish(score, elapsed) {
   state = 'finished';
   updateControls();
   clearInput();
+  hideTip();
   renderChapters();
   message(record ? '¡Nueva marca!' : '¡Cinta recuperada!');
   handlers.clockPosition(null);
@@ -502,7 +542,7 @@ function finish(score, elapsed) {
     showOverlay(
       record ? '¡Nueva marca!' : last ? 'Las once cintas' : opensRoom ? 'Volviste a las 11:11' : 'Cinta recuperada',
       repeated ? compareMark(record, score, elapsed, stars, mark)
-        : opensRoom ? 'Copito abrió la puerta de su cuarto, con ocho secretos dentro. Son las 11:11: pide un deseo antes de entrar.'
+        : opensRoom ? 'El cuarto de Copito se ha abierto. Pide un deseo antes de entrar.'
           : last ? 'Copito ha recuperado las once. Son las 11:11: cierra los ojos y pide un deseo.'
           : hasUnlockedCopitoRoom() ? `Recuperaste «${chapter.name}». ${chapters.length - index - 1 === 1 ? 'Solo queda una.' : `Quedan ${chapters.length - index - 1}.`}`
             : `Recuperaste «${chapter.name}». Con las once se abre el cuarto de Copito.`,
@@ -539,6 +579,7 @@ function openChapter(position, { startNow = false, restart = false } = {}) {
   scene.setRunning(false);
   state = 'loading';
   index = position;
+  offers.length = 0;
   autoPlay = startNow;
   updateControls();
   renderChapters();
@@ -627,25 +668,27 @@ function feel(name) {
   else if (input === 'pad') pad.rumble(...rumble);
 }
 
+// Una línea corta, al pie del juego, donde nunca hay plataformas: se lee de reojo y no tapa el camino.
 const tips = {
-  hold: 'Mantén pulsado el salto para llegar más lejos.',
-  edge: 'Corre y salta justo desde el borde.',
-  clock: 'Aquí se acaba el camino. Vuelve al reloj y cambia de ciudad.',
-  wind: 'Mira la manga: salta cuando el viento te ayude.',
-  neon: 'Espera a que el rótulo se encienda y salta.',
-  ferry: 'Espera a que la plataforma se acerque.',
-  lift: 'Salta cuando el ascensor quede a tu altura.',
-  bounce: 'Cae en el centro del toldo y déjate llevar.',
-  fragile: 'El balcón cede enseguida: pisa y salta.',
+  hold: 'Mantén pulsado para llegar lejos.',
+  edge: 'Salta justo desde el borde.',
+  clock: 'Vuelve al reloj y cambia de ciudad.',
+  wind: 'Salta cuando la manga te ayude.',
+  neon: 'Salta cuando se encienda el rótulo.',
+  ferry: 'Espera a que se acerque y salta.',
+  lift: 'Salta cuando quede a tu altura.',
+  bounce: 'Cae en el centro del toldo.',
+  fragile: 'Pisa y salta: cede enseguida.',
 };
 const tipBox = byId('game-tip');
 let tipTimer;
 
-function showTip(text) {
+function showTip(text, safe = false) {
   tipBox.textContent = text;
+  tipBox.classList.toggle('is-safe', safe);
   tipBox.hidden = false;
   clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => { tipBox.hidden = true; }, 5200);
+  tipTimer = setTimeout(() => { tipBox.hidden = true; }, 3600);
 }
 
 // Los disfraces que Lenay le probó a Copito. Se ganan con estrellas y salen del progreso; solo se guarda cuál lleva puesto.
@@ -699,8 +742,75 @@ function unlock(save) {
   const current = worn;
   save();
   const prize = wonCostumes().find(costume => !before.includes(costume));
-  if (prize) wear(current);
+  if (prize) {
+    wear(current);
+    offers.push(prize);
+  }
   return prize;
+}
+
+// Al reunir las once cintas, la ventana enseña la puerta del cuarto abriéndose, con Copito vestido como vaya.
+const finaleDoor = byId('finale-door');
+const finaleTapes = byId('finale-tapes');
+
+function renderFinale(opens) {
+  overlay.classList.toggle('is-finale', opens);
+  finaleDoor.hidden = finaleTapes.hidden = !opens;
+  if (!opens) return finaleDoor.replaceChildren();
+  const scene = document.querySelector('.room-door .door-scene').cloneNode(true);
+  scene.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+  finaleDoor.replaceChildren(scene);
+  finaleTapes.replaceChildren(...chapters.map((chapter, i) => {
+    const tape = document.createElement('span');
+    tape.style.setProperty('--tape', i);
+    return tape;
+  }));
+  dressFinale();
+}
+
+function dressFinale() {
+  const cat = finaleDoor.querySelector('.door-cat');
+  if (cat) cat.src = `assets/copito-${worn || 'quieto'}.webp`;
+}
+
+// Estilos ganados en esta partida. La siguiente ventana deja ponérselos sin ir hasta el armario.
+const offers = [];
+const offerBox = byId('style-offers');
+
+function renderOffers(important) {
+  offerBox.hidden = state === 'ready' || !offers.length;
+  overlay.classList.toggle('has-offer', !offerBox.hidden);
+  // La oferta ocupa el sitio del texto, salvo si anuncia el cuarto.
+  description.hidden = !offerBox.hidden && !important;
+  offerBox.replaceChildren(...offers.map(({ id, name }) => {
+    const row = document.createElement('div');
+    const art = document.createElement('img');
+    const label = document.createElement('p');
+    const title = document.createElement('strong');
+    const button = document.createElement('button');
+    const on = worn === id;
+    row.className = 'style-offer';
+    row.classList.toggle('is-on', on);
+    Object.assign(art, { src: `assets/copito-${id}.webp`, alt: '', width: 336, height: 287, decoding: 'async' });
+    title.textContent = name;
+    label.append(on ? 'Estilo puesto' : 'Estilo nuevo', title);
+    Object.assign(button, { type: 'button', className: 'button button-pink', textContent: on ? 'Quitar' : 'Ponérselo' });
+    button.setAttribute('aria-label', `${on ? 'Quitar' : 'Poner'} el disfraz de ${name}`);
+    button.addEventListener('click', () => {
+      toggleStyle(id);
+      dressFinale();
+      renderOffers(important);
+      offerBox.children[offers.findIndex(offer => offer.id === id)].querySelector('button').focus({ preventScroll: true });
+    });
+    row.append(art, label, button);
+    return row;
+  }));
+}
+
+function toggleStyle(id) {
+  const putOn = worn !== id;
+  wear(putOn ? id : '');
+  if (putOn) audio.play(id);
 }
 
 // El aviso de estilo desbloqueado entra por la esquina, sin parar la partida. Si se ganan dos, salen uno detrás de otro.
@@ -730,11 +840,7 @@ function announce({ id, name }) {
 }
 
 for (const { id } of costumes) {
-  byId(`costume-${id}`).querySelector('button').addEventListener('click', () => {
-    const putOn = worn !== id;
-    wear(putOn ? id : '');
-    if (putOn) audio.play(id);
-  });
+  byId(`costume-${id}`).querySelector('button').addEventListener('click', () => toggleStyle(id));
 }
 
 let spotted = false;
@@ -783,13 +889,19 @@ const handlers = {
   costume: () => worn,
   // El consejo sale dentro del juego, para que se vea también a pantalla completa.
   tip(name, cloud = false) {
-    showTip(cloud ? `Nube de Copito: no pierdes vida. ${tips[name]}` : tips[name]);
+    if (cloud) message(`Nube de Copito: no pierdes vida. ${tips[name]}`);
+    showTip(tips[name], cloud);
+  },
+  // Una explicación corta, dentro del juego y para lectores de pantalla.
+  lesson(text) {
+    message(text);
+    showTip(text);
   },
   clockHint() {
     const text = {
-      touch: 'Toca el reloj 11:11 para cambiar de ciudad.',
+      touch: 'Toca el reloj para cambiar de ciudad.',
       keys: 'Pulsa X para cambiar de ciudad.',
-      pad: 'Pulsa el botón de la izquierda del mando para cambiar de ciudad.',
+      pad: 'Botón izquierdo del mando: cambiar de ciudad.',
     }[input];
     message(text);
     if (!Object.keys(readCopitoProgress()).length) showTip(text);
@@ -1049,7 +1161,7 @@ if (!window.Phaser) {
   error('Recarga la página para volver a intentar.');
 } else {
   try {
-    const { CopitoScene, height } = await import('./escena.js?v=1ea3e1b8719a');
+    const { CopitoScene, height } = await import('./escena.js?v=72005195c91e');
     const { Phaser } = window;
     baseHeight = height;
     resizeGame();

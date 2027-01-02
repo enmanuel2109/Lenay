@@ -1,4 +1,4 @@
-import { chapters, cities, trailFrom } from './niveles.js?v=e9c38fea097e';
+import { chapters, cities, trailFrom } from './niveles.js?v=3bb70f077251';
 import { pieces, pieceScale, sheetVersion } from './piezas.js?v=557286cb340a';
 
 const Phaser = window.Phaser;
@@ -27,6 +27,7 @@ const neonPalm = [
   'M9.4 25.4C8.6 19 9.2 14 11 9.4', 'M11 9.4C8.6 6 4.2 6.4 2 10.2', 'M11 9.4C9.6 5 6.4 2.6 3.4 3.6',
   'M11 9.4C13.4 6 17.8 6.4 20 10.2', 'M11 9.4C12.4 5 15.6 2.6 18.6 3.6',
 ];
+const secretWake = { peek: 2200, ripe: 900 }; // Con un despertador: milisegundos que faltan cuando asoma y cuando se puede coger.
 const secretRange = { far: 342, full: 190 }; // Distancias a las que asoma y brilla del todo la estrella escondida.
 const breeze = { calm: 2300, warn: 750, blow: 2000 }; // Una racha: calma, aviso dentro de la calma y viento.
 const rebuildDelay = 2200;
@@ -486,8 +487,16 @@ export class CopitoScene extends Phaser.Scene {
       const blowing = wind.time - breeze.calm;
       const state = blowing >= 0 ? 'blow' : blowing >= -breeze.warn ? 'warn' : 'calm';
       const inside = this.cat.x > x && this.cat.x < x + width;
-      if (state !== wind.state && state === 'blow' && inside) this.handlers.sound('gust');
+      if (state !== wind.state && state === 'blow') {
+        if (inside) this.handlers.sound('gust');
+        if (wind === this.winds[0] && push > 0) this.cueWind(wind);
+      }
       wind.state = state;
+      // La primera zona se explica antes de llegar al borde.
+      if (wind === this.winds[0] && !wind.told && this.cat.x > x - 110 && this.cat.x < x + 90) {
+        wind.told = true;
+        this.handlers.lesson(push > 0 ? 'Salta cuando se levante la manga.' : 'Espera a que amaine el viento.');
+      }
       wind.force += ((state === 'blow' ? 1 : 0) - wind.force) * Math.min(1, delta / 110);
       const side = Math.sign(push);
       const lift = state === 'blow' ? 4 : state === 'warn' ? 44 : 76;
@@ -500,6 +509,17 @@ export class CopitoScene extends Phaser.Scene {
       if (state !== 'calm') this.litter(wind, delta, state === 'blow');
     }
     return gust;
+  }
+
+  // En la primera zona, un «¡Ahora!» junto a la manga marca el momento de saltar.
+  cueWind({ x, sock }) {
+    const { cat } = this;
+    if (!this.running || cat.x < x - 190 || cat.x > x + 90 || !cat.body.blocked.down) return;
+    const cue = this.add.text(sock.x + 24, sock.y - 34, '¡Ahora!', {
+      fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: `${21 * this.detail}px`, color: '#8a2a76', stroke: '#fff5fb', strokeThickness: 6 * this.detail,
+    }).setOrigin(.5).setScale(1 / this.detail).setDepth(9);
+    if (!this.reducedMotion) this.tweens.add({ targets: cue, scale: 1.18 / this.detail, duration: 170, yoyo: true, repeat: 2, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: cue, alpha: 0, delay: 900, duration: 260, onComplete: () => cue.destroy() });
   }
 
   // Pétalos, hojas y trazos de aire que cruzan la zona.
@@ -728,14 +748,16 @@ export class CopitoScene extends Phaser.Scene {
     const { secret, cat } = this;
     if (!secret) return;
     const here = !secret.city || secret.city === this.city;
+    // Con un despertador asoma como un reflejo, y se enciende cuando ya se puede coger, un poco antes de que suene.
+    const left = this.loan && secret.city === this.loan.back ? this.loan.left : Infinity;
+    const ripe = left < secretWake.ripe;
     // Empieza a verse a media pantalla y gana luz con cada paso.
     const distance = Math.hypot(cat.x - secret.x, cat.y - secret.y);
-    const target = here ? Phaser.Math.Clamp((secretRange.far - distance) / (secretRange.far - secretRange.full), 0, 1) : 0;
+    const target = here || ripe ? Phaser.Math.Clamp((secretRange.far - distance) / (secretRange.far - secretRange.full), 0, 1) : 0;
     secret.glow += (target - secret.glow) * (this.reducedMotion ? 1 : Math.min(1, delta / 140));
     const { glow } = secret;
     const beat = this.reducedMotion ? 0 : Math.sin(this.time.now / 260);
-    // En el último segundo de un despertador asoma, como las plataformas de la ciudad que vuelve.
-    const coming = this.loan && this.loan.left < 1000 && secret.city === this.loan.back ? .35 + .45 * (1 - this.loan.left / 1000) : 0;
+    const coming = ripe ? 1 : left < secretWake.peek ? .2 + .35 * (1 - left / secretWake.peek) : 0;
     secret.art.setAlpha(Math.min(1, Math.max(glow * 1.7, coming)));
     secret.glint.setVisible(here && glow < .5);
     secret.halo.setPosition(secret.x, secret.art.y).setAlpha(Math.min(1, glow * 1.3)).setScale((.62 + .38 * glow + .05 * beat) / pieceScale);
@@ -747,7 +769,7 @@ export class CopitoScene extends Phaser.Scene {
     // Los letreros que la taparían se apartan mientras brilla.
     const corner = this.corner();
     this.handlers.secretSpot(glow > .12 ? [(secret.x - corner.x) / this.view.width, (secret.y - corner.y) / this.view.height] : null);
-    if (!here || Math.abs(cat.x - secret.x) > 39 || Math.abs(cat.y - secret.y) > 36) return;
+    if (!(here || ripe) || Math.abs(cat.x - secret.x) > 39 || Math.abs(cat.y - secret.y) > 36) return;
     this.handlers.secretSpot(null);
     secret.halo.destroy();
     secret.rays.destroy();

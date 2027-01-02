@@ -50,7 +50,8 @@
   };
 
   // Jugador automático del primer nivel: pulsa las mismas teclas que una persona.
-  const bot = () => {
+  // `now` da el tiempo del juego en milisegundos. Devuelve lo que hace en cada paso.
+  const bot = now => {
     const screen = byId('game-screen');
     const down = {};
     const key = (code, on) => {
@@ -59,12 +60,13 @@
       screen.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true }));
     };
     // El salto se mantiene: al soltar pronto, Copito sube menos.
-    const tap = code => { key(code, true); setTimeout(() => key(code, false), code === 'Space' ? 420 : 40); };
+    const release = {};
+    const tap = code => { key(code, true); release[code] = now() + (code === 'Space' ? 420 : 40); };
     const go = side => { key('ArrowRight', side > 0); key('ArrowLeft', side < 0); };
     let at = 0;
     let last = 0;
-    const turn = () => {
-      requestAnimationFrame(turn);
+    return () => {
+      for (const code of Object.keys(release)) if (now() >= release[code]) { key(code, false); delete release[code]; }
       const scene = window.__escena;
       if (!scene?.running || !scene.cat) return go(0);
       const foot = scene.cat.y + 16;
@@ -87,17 +89,16 @@
         const gap = clock.x - x;
         if (Math.abs(gap) > 12) return go(Math.sign(gap));
         go(0);
-        if (scene.clock && performance.now() - last > 400) { last = performance.now(); tap('KeyX'); }
+        if (scene.clock && now() - last > 400) { last = now(); tap('KeyX'); }
         return undefined;
       }
       const rise = Math.max(0, here.y - next.y);
       const fall = (560 - Math.sqrt(Math.max(0, 313600 - 2600 * rise))) / 1300;
       if (x < Math.min(right(here) + 14, left(next) - 26 - fall * 264 - 8) - 6) return go(1);
       go(1);
-      if (performance.now() - last > 300) { last = performance.now(); tap('Space'); }
+      if (now() - last > 300) { last = now(); tap('Space'); }
       return undefined;
     };
-    turn();
   };
 
   const tests = {
@@ -125,24 +126,40 @@
       await until(() => window.__escena && !byId('primary').disabled, 'el juego');
       await shot('juego');
       still();
-      // El simulador dibuja muy pocas imágenes por segundo: con el tiempo más lento, el jugador automático reacciona igual.
+      // El simulador va a tirones. El juego avanza a pasos fijos de 1/60 s, sin depender de las imágenes que dibuje.
+      const { game } = window.__escena;
+      const step = 1000 / 60;
+      let time = game.loop.time || performance.now();
+      const turn = bot(() => time);
+      const playing = () => byId('overlay').hidden;
       let frames = 0;
-      const count = () => { frames += 1; requestAnimationFrame(count); };
-      count();
-      await wait(3000);
-      const rate = Math.max(1, Math.round(frames / 3));
-      window.__escena.physics.world.timeScale = Math.min(8, Math.max(1, 50 / rate));
-      bot();
+      let falls = 0;
+      const begin = performance.now();
       for (let tries = 0; tries < 5; tries++) {
         byId('primary').click();
-        await wait(1500);
-        const state = await until(() => !byId('overlay').hidden && ['finished', 'gameover'].includes(byId('overlay').dataset.state) && byId('overlay').dataset.state, 'el final del nivel', 200_000);
-        if (state === 'finished') break;
+        await until(playing, 'el comienzo del nivel');
+        for (const end = performance.now() + 240_000; playing() && performance.now() < end;) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const { lives } = window.__escena;
+          game.loop.sleep();
+          for (let i = 0; i < 6 && playing(); i++) {
+            turn();
+            time += step;
+            if (i < 5) game.headlessStep(time, step);
+            else game.step(time, step);
+          }
+          falls += Math.max(0, lives - window.__escena.lives);
+          frames += 1;
+        }
+        game.loop.wake();
+        ok(!playing(), `El nivel no acaba: ${falls} caídas, x ${Math.round(window.__escena.cat.x)}`);
+        if (byId('overlay').dataset.state === 'finished') break;
       }
+      const rate = Math.round(frames * 1000 / (performance.now() - begin));
       await shot('juego-final');
       const saved = localStorage.getItem('lenay.copito.cintas');
       ok(saved?.includes('ventana'), `No se guardó la cinta: ${saved}`);
-      return `${saved} a ${rate} imágenes por segundo`;
+      return `${saved}, ${falls} caídas, ${rate} imágenes por segundo`;
     },
     preparar() {
       clean();
