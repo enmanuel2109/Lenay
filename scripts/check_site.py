@@ -134,6 +134,14 @@ def check_sitemap(path):
         yield f'URL duplicada o ajena al sitio: {url}'
 
 
+def check_robots(path):
+    lines = path.read_text(encoding='utf-8').splitlines() if path.is_file() else []
+    if f'Sitemap: {BASE_URL}sitemap.xml' not in lines:
+        yield 'Falta el enlace al mapa del sitio.'
+    if any(line.replace(' ', '').lower() == 'disallow:/' for line in lines):
+        yield 'Bloquea toda la web a los buscadores.'
+
+
 def main():
     problems = []
 
@@ -150,6 +158,7 @@ def main():
             references = ((url, None) for url in expression.findall(path.read_text(encoding='utf-8')))
             report(path, check_references(path, references, versioned=path.suffix == '.js'))
     report(ROOT / 'sitemap.xml', check_sitemap(ROOT / 'sitemap.xml'))
+    report(ROOT / 'robots.txt', check_robots(ROOT / 'robots.txt'))
     if problems:
         raise SystemExit('\n'.join(problems))
     print('Páginas, mapa del sitio, accesibilidad de referencias y versiones de recursos correctos.')

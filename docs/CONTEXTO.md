@@ -205,6 +205,7 @@ Las capturas `1000349694`, `1000349699` y `1000349700` mostraron la alineación 
 ## Cómo continuar
 
 - **Portada y estilos.** La portada vive en la sección `.album-hero` de `index.html`. La paleta, los tamaños de títulos y los brillos se mantienen en `once-once.css`. Los controles y componentes comunes se reparten entre `styles.css` y `experiencias.css`. El fondo tenue de palmeras se aplica en la portada.
+- **Imágenes de la portada.** El logo, la foto de la tele y la pegatina se sirven en AVIF con dos anchos (`lenay-gel-480.avif`, `-720`…) y el WebP original queda de respaldo. Si cambia un original, hay que volver a generar sus AVIF. El cielo se precarga en el `<head>` con el mismo corte de `42rem` que usa `once-once.css`. La ventana «Escucha 11:11» y las playlists usan `portada-208.webp`.
 - **Stickers.** La opción «Añadir a WhatsApp» abre el pack de Lenay compartido en Sticker.ly.
 - **Juego.** El acceso en «Experiencias» y el botón de la tarjeta `#juego` llevan a `juego/`. Los recorridos están en `juego/niveles.js` y los vídeos del cuarto en `cuarto/archivos.js`. Consulta la [documentación del juego](JUEGO-DE-COPITO.md) para ajustar un recorrido o una recompensa.
 - **GIFs.** Cada tarjeta tiene una imagen fija en `src` y la animación en `data-animation` del botón. `gifs.js` habilita los botones, mantiene `aria-pressed` al día y detiene las animaciones al ocultarse la pestaña. Las imágenes fijas y el desplegable siguen disponibles sin JavaScript.

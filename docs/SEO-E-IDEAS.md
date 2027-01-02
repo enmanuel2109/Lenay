@@ -44,6 +44,12 @@ Si una actividad llega a tener su propia página, como un juego o un taller de p
 - [Ubicación de robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt)
 - [Buenas prácticas de SEO para vídeos](https://developers.google.com/search/docs/appearance/video?hl=es)
 
+## Título, robots.txt y datos del álbum
+
+- El `<title>` de la portada es «Lenay — Web oficial: álbum 11:11, videoclips y GIFs». La vista previa al compartir (`og:title`) y el nombre del sitio siguen siendo «Lenay».
+- El JSON-LD de `index.html` describe cuatro cosas enlazadas entre sí: la web (`WebSite`), la portada, la artista y el álbum 11:11 con sus once canciones. Hay otros discos llamados 11:11, y así queda claro de quién es este. Si cambia la lista de canciones de la portada, hay que cambiarla también ahí.
+- `robots.txt` permite rastrear toda la web y señala el sitemap. `scripts/check_site.py` lo comprueba.
+
 ## Ideas para que la gente participe
 
 La parte que interesó de Emilia fue la posibilidad de hacer algo en la web y llevarse algo al chat. Hay otros precedentes de participación con enfoques diferentes. [Porter Robinson](https://edmidentity.com/2024/07/25/porter-robinson-smile-web-game/) convirtió una campaña en un juego de navegador. [Wonder, de Shawn Mendes](https://play.whatiswonder.com/) conecta la escucha con una colección que se va completando. [A Very Laufey Day](https://averylaufeyday.com/) propone actividades y anima a compartir fotos y canciones. Estos casos sirven para pensar en qué puede crear, descubrir o compartir una persona desde Lenay.

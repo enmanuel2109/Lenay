@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src https://open.spotify.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lenay</title>
+  <title>Lenay — Web oficial: álbum 11:11, videoclips y GIFs</title>
   <meta name="theme-color" content="#f6ddec">
   <meta name="description" content="Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.">
   <link rel="canonical" href="https://lenay-music.com/">
@@ -23,6 +23,8 @@
   <link rel="icon" href="assets/icon.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="assets/icono-180.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/once-once/cielo-dream-pop-movil.webp" as="image" media="(max-width: 42rem)">
+  <link rel="preload" href="assets/once-once/cielo-dream-pop.webp" as="image" media="(min-width: 42.01rem)">
   <link rel="stylesheet" href="styles.css?v=75f01377c82d">
   <link rel="stylesheet" href="once-once.css?v=c80e584b1368">
   <link rel="stylesheet" href="deseo/deseo.css?v=6f93bc75c2e1">
@@ -31,32 +33,194 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebPage",
-      "url": "https://lenay-music.com/",
-      "name": "Lenay",
-      "description": "Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.",
-      "inLanguage": "es",
-      "keywords": [
-        "Lenay Music",
-        "This Is Lenay",
-        "no estás invitada",
-        "miami de Lenay",
-        "heavy de Lenay",
-        "GIFs de 11:11",
-        "stickers de Lenay para WhatsApp",
-        "tienda de Lenay"
-      ],
-      "about": {
-        "@type": "MusicGroup",
-        "name": "Lenay",
-        "sameAs": [
-          "https://www.youtube.com/@LenayMusic",
-          "https://www.youtube.com/@Lenayiskindofcool",
-          "https://www.instagram.com/lenay11/",
-          "https://www.tiktok.com/@lenay",
-          "https://giphy.com/lenaychantelle"
-        ]
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://lenay-music.com/#web",
+          "url": "https://lenay-music.com/",
+          "name": "Lenay",
+          "alternateName": "Lenay Music",
+          "inLanguage": "es",
+          "publisher": { "@id": "https://lenay-music.com/#lenay" }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://lenay-music.com/",
+          "name": "Lenay",
+          "description": "Escucha 11:11 de Lenay, mira los videoclips y explora postales, GIFs y el mundo de Copito.",
+          "inLanguage": "es",
+          "keywords": [
+            "Lenay Music",
+            "This Is Lenay",
+            "no estás invitada",
+            "miami de Lenay",
+            "heavy de Lenay",
+            "GIFs de 11:11",
+            "stickers de Lenay para WhatsApp",
+            "tienda de Lenay"
+          ],
+          "@id": "https://lenay-music.com/#portada",
+          "isPartOf": { "@id": "https://lenay-music.com/#web" },
+          "about": { "@id": "https://lenay-music.com/#lenay" }
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Lenay",
+          "sameAs": [
+            "https://www.youtube.com/@LenayMusic",
+            "https://www.youtube.com/@Lenayiskindofcool",
+            "https://www.instagram.com/lenay11/",
+            "https://www.tiktok.com/@lenay",
+            "https://giphy.com/lenaychantelle"
+          ],
+          "@id": "https://lenay-music.com/#lenay",
+          "url": "https://lenay-music.com/",
+          "album": { "@id": "https://lenay-music.com/#once-once" }
+        },
+        {
+          "@type": "MusicAlbum",
+          "@id": "https://lenay-music.com/#once-once",
+          "name": "11:11",
+          "byArtist": { "@id": "https://lenay-music.com/#lenay" },
+          "image": "https://lenay-music.com/assets/once-once/portada.webp",
+          "numTracks": 11,
+          "sameAs": [
+            "https://open.spotify.com/album/3I4ZLtJ3o1dXtaQ40it6sx",
+            "https://geo.music.apple.com/us/album/11-11/6835368077",
+            "https://music.youtube.com/playlist?list=OLAK5uy_mKlUP5yhV769c40hFwtaOxFII_zSrkTPI",
+            "https://music.amazon.com/albums/B0HRV4QMHB",
+            "https://tidal.com/browse/album/579486285",
+            "https://www.deezer.com/album/1148049951"
+          ],
+          "track": {
+            "@type": "ItemList",
+            "numberOfItems": 11,
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "miami",
+                  "duration": "PT2M42S",
+                  "url": "https://open.spotify.com/track/6vWK8nS6YAOQXPFtpkKwHd",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "drive for miles",
+                  "duration": "PT3M29S",
+                  "url": "https://open.spotify.com/track/0geVaD8AEcIM7CEtMJaKoE",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "rooftops",
+                  "duration": "PT2M30S",
+                  "url": "https://open.spotify.com/track/0cIv4ufEQsvTMcUB6Itgo0",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "barcelona",
+                  "duration": "PT3M24S",
+                  "url": "https://open.spotify.com/track/3BJ3lyW3cSiyaO47Ke6Xzl",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "airplane mode",
+                  "duration": "PT2M43S",
+                  "url": "https://open.spotify.com/track/5joPPJR1BpxuFLBurV0bn2",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "no estás invitada",
+                  "duration": "PT2M29S",
+                  "url": "https://open.spotify.com/track/1S0jsuIUW8yodE9JVIYwGk",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "oh so nice",
+                  "duration": "PT3M15S",
+                  "url": "https://open.spotify.com/track/0PEQ1dcPVAF6E9FYc8jtsR",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 8,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "heavy",
+                  "duration": "PT2M52S",
+                  "url": "https://open.spotify.com/track/3VRplYx5bikws8Won9pslG",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 9,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "golden haze",
+                  "duration": "PT2M19S",
+                  "url": "https://open.spotify.com/track/0brZnpvwtnw8VqDfiryJvp",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 10,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "meet me at arrivals",
+                  "duration": "PT2M56S",
+                  "url": "https://open.spotify.com/track/7u7xkuZXGp9Ly9RGgITob2",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 11,
+                "item": {
+                  "@type": "MusicRecording",
+                  "name": "1111",
+                  "duration": "PT2M53S",
+                  "url": "https://open.spotify.com/track/5cVmhOHn2xgB3KrcBoqpl1",
+                  "byArtist": { "@id": "https://lenay-music.com/#lenay" }
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   </script>
 </head>
@@ -86,7 +250,12 @@
       <div class="wrap album-hero">
         <div class="album-intro">
           <p class="album-byline"><span aria-hidden="true">✦</span> 11:11 <span class="album-byline-label">El álbum</span></p>
-          <h1 id="hero-title"><img src="assets/once-once/lenay-gel.webp" width="836" height="900" alt="Lenay" fetchpriority="high"></h1>
+          <h1 id="hero-title">
+            <picture>
+              <source type="image/avif" srcset="assets/once-once/lenay-gel-480.avif 480w, assets/once-once/lenay-gel-720.avif 720w" sizes="(max-width: 42rem) min(58vw, 16rem), (max-width: 67rem) 36vw, 24rem">
+              <img src="assets/once-once/lenay-gel.webp" width="836" height="900" alt="Lenay" fetchpriority="high">
+            </picture>
+          </h1>
           <p class="album-wish" lang="en">Let’s make a wish</p>
           <div class="album-actions">
             <a class="button button-pink" href="#escuchar"><span class="triangle" aria-hidden="true"></span>Escuchar el álbum</a>
@@ -101,7 +270,10 @@
           <span class="sky-bubble sky-bubble--small" aria-hidden="true"></span>
           <figure class="dream-tv">
             <div class="dream-tv-screen">
-              <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada y una gorra amarilla" fetchpriority="high">
+              <picture>
+                <source type="image/avif" srcset="assets/once-once/lenay-cafe-540.avif 540w, assets/once-once/lenay-cafe-803.avif 803w" sizes="(max-width: 42rem) min(65vw, 19rem), (max-width: 75rem) 37vw, 28rem">
+                <img src="assets/once-once/lenay-cafe.webp" width="803" height="1000" alt="Lenay sonríe con una bebida helada y una gorra amarilla">
+              </picture>
             </div>
             <div class="dream-tv-trim" aria-hidden="true">
               <span class="dream-tv-dial"></span>
@@ -110,7 +282,10 @@
               <span class="dream-tv-clock">11:11</span>
             </div>
           </figure>
-          <img class="album-decal" src="assets/once-once/deseo.webp" width="580" height="511" alt="" decoding="async">
+          <picture>
+            <source type="image/avif" srcset="assets/once-once/deseo-320.avif 320w, assets/once-once/deseo-580.avif 580w" sizes="(max-width: 42rem) min(26vw, 7.2rem), (max-width: 75rem) 15vw, 11rem">
+            <img class="album-decal" src="assets/once-once/deseo.webp" width="580" height="511" alt="" decoding="async">
+          </picture>
           <span class="album-glint album-glint--one" aria-hidden="true"></span>
           <span class="album-glint album-glint--two" aria-hidden="true"></span>
           <span class="album-glint album-glint--three" aria-hidden="true"></span>
@@ -128,8 +303,8 @@
       <div class="listen-panel listen-panel--cover">
         <figure class="copito-cover">
           <div class="copito-drawing">
-            <img src="assets/once-once/portada.webp" width="640" height="640" alt="Portada de 11:11, un dibujo a lápiz de Copito mirando una estrella fugaz" decoding="async">
-            <span class="copito-alive" aria-hidden="true"><img src="assets/once-once/copito-lapiz.webp" width="2816" height="216" alt="" decoding="async"></span>
+            <img src="assets/once-once/portada.webp" width="640" height="640" alt="Portada de 11:11, un dibujo a lápiz de Copito mirando una estrella fugaz" loading="lazy" decoding="async">
+            <span class="copito-alive" aria-hidden="true"><img src="assets/once-once/copito-lapiz.webp" width="2816" height="216" alt="" loading="lazy" decoding="async"></span>
             <span class="copito-comet" aria-hidden="true"></span>
             <span class="copito-star copito-star--wish" aria-hidden="true"></span>
             <span class="copito-star copito-star--one" aria-hidden="true"></span>
@@ -260,7 +435,7 @@
       <div class="playlist-grid">
         <article class="playlist-card">
           <header class="playlist-head">
-            <img src="assets/once-once/portada.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
+            <img src="assets/once-once/portada-208.webp" width="208" height="208" alt="" loading="lazy" decoding="async">
             <div>
               <h3>11:11</h3>
               <p>Las 11 canciones del álbum</p>
@@ -703,7 +878,7 @@
   <dialog class="album-welcome" id="album-welcome" aria-labelledby="album-welcome-title">
     <div class="album-welcome-content">
       <header class="album-welcome-header">
-        <img src="assets/once-once/portada.webp" width="640" height="640" alt="" decoding="async">
+        <img src="assets/once-once/portada-208.webp" width="208" height="208" alt="" decoding="async">
         <div>
           <h2 id="album-welcome-title" tabindex="-1" autofocus>Escucha 11:11</h2>
           <p>Elige tu app</p>
